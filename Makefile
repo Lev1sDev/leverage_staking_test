@@ -1,0 +1,24 @@
+clean:
+	rm -rf dist build __pycache__ *.egg-info
+
+format:
+	poetry run isort src tests
+	poetry run black --line-length=88 src
+
+test:
+	poetry run pytest tests
+
+check-black:
+	poetry run black --check --diff --line-length=88 src
+
+check-flake8:
+	poetry run flake8 src/*
+
+check-doc:
+	poetry run pydocstyle src
+
+check-lint:
+	poetry run pylint --rcfile=.pylintrc src
+
+check-mypy:
+	poetry run mypy --explicit-package-bases src
