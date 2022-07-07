@@ -11,6 +11,9 @@ pytest = "^7.1.1"
 pytest-html = "^3.1.1"
 python-dotenv = "^0.20.0"
 mypy = "^0.961"
+solana = "^0.25.0"
+borsh-construct = "^0.1.0"
+pu = "^0.20.1"
 
 [tool.poetry.dev-dependencies]
 autoflake = "^1.4"

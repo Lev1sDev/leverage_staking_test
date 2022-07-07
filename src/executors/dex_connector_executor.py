@@ -1,7 +1,7 @@
-from .base import BaseManager
+from .base import BaseExecutor
 
 
-class DexConnectorManager(BaseManager):
+class DexConnectorExecutor(BaseExecutor):
     def initialize(self):
         pass
 
