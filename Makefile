@@ -3,16 +3,16 @@ clean:
 
 format:
 	poetry run isort src tests
-	poetry run black --line-length=88 src
+	poetry run black --line-length=88 src tests
 
 test:
 	poetry run pytest tests
 
 check-black:
-	poetry run black --check --diff --line-length=88 src
+	poetry run black --check --diff --line-length=88 src tests
 
 check-flake8:
-	poetry run flake8 src/*
+	poetry run flake8 src/* tests/*
 
 check-doc:
 	poetry run pydocstyle src

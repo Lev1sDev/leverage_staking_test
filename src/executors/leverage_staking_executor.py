@@ -90,7 +90,23 @@ class LeverageStakingExecutor(BaseExecutor):
         instructions.
         :return:
         """
-        pass
+        operational_authority = address.find_operational_authority()
+        self.__instructions.append(
+            TransactionInstruction(
+                keys=[
+                    AccountMeta(
+                        cfg.leverage_staking_state, is_writable=True, is_signer=False
+                    ),
+                    AccountMeta(
+                        operational_authority, is_writable=False, is_signer=True
+                    ),
+                ],
+                program_id=cfg.program_id,
+                data=CStruct("strategy_config" / strategy_config.get_structure()).build(
+                    {"strategy_config": vars(strategy_config)}
+                ),
+            )
+        )
 
     def deposit(self, amount: float):
         """

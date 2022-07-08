@@ -1,12 +1,12 @@
 import abc
 from dataclasses import dataclass
-from typing import List
 
 from borsh_construct import (
     U64,
     CStruct,
     String,
 )
+from solana.publickey import PublicKey
 
 
 class DataStructure(abc.ABC):
@@ -27,17 +27,17 @@ class DataStructure(abc.ABC):
 
 @dataclass
 class ReferentialKeys(DataStructure):
-    solend_id: str
-    solend_lending_market: str
-    solend_sol_reserve: str
-    solend_st_sol_reserve: str
-    solend_obligation: str
-    pyth_st_sol_price: str
-    st_sol_swap_queue: str
-    ldo_swap_queue: str
-    lido_id: str
-    lido_state: str
-    admin_authority: str
+    solend_id: PublicKey
+    solend_lending_market: PublicKey
+    solend_sol_reserve: PublicKey
+    solend_st_sol_reserve: PublicKey
+    solend_obligation: PublicKey
+    pyth_st_sol_price: PublicKey
+    st_sol_swap_queue: PublicKey
+    ldo_swap_queue: PublicKey
+    lido_id: PublicKey
+    lido_state: PublicKey
+    admin_authority: PublicKey
 
     @classmethod
     def get_structure(cls) -> CStruct:
@@ -58,12 +58,12 @@ class ReferentialKeys(DataStructure):
 
 @dataclass
 class LeverageStakingConfigExternal(DataStructure):
-    min_ltv: List[int]
-    max_ltv: List[int]
-    profit_percent: List[int]
-    profit_calc_interval: List[int]
-    max_pool_value: List[int]
-    profit_wallet: String
+    min_ltv: float
+    max_ltv: float
+    profit_percent: float
+    profit_calc_interval: float
+    max_pool_value: float
+    profit_wallet: PublicKey
 
     @classmethod
     def get_structure(cls) -> CStruct:
