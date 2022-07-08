@@ -9,7 +9,9 @@ SOL_WALLET_SEED = "SW"
 
 
 def find_txt_sol_mint() -> PublicKey:
-    return PublicKey.find_program_address(TXT_SOL_MINT_SEED, cfg.leverage_staking_statem)[0]
+    return PublicKey.find_program_address(
+        TXT_SOL_MINT_SEED, cfg.leverage_staking_statem
+    )[0]
 
 
 def find_txt_sol_mint_authority() -> PublicKey:
@@ -17,7 +19,9 @@ def find_txt_sol_mint_authority() -> PublicKey:
 
 
 def find_st_sol_wallet() -> PublicKey:
-    return PublicKey.find_program_address(ST_SOL_WALLET_SEED, cfg.leverage_staking_state)[0]
+    return PublicKey.find_program_address(
+        ST_SOL_WALLET_SEED, cfg.leverage_staking_state
+    )[0]
 
 
 def find_operational_authority() -> PublicKey:
@@ -26,7 +30,5 @@ def find_operational_authority() -> PublicKey:
 
 def create_sol_wallet_addr(operational_authority: PublicKey) -> PublicKey:
     return PublicKey.create_with_seed(
-        operational_authority,
-        SOL_WALLET_SEED,
-        cfg.program_id
+        operational_authority, SOL_WALLET_SEED, cfg.program_id
     )

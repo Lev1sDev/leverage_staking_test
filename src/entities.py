@@ -1,8 +1,12 @@
 import abc
+from dataclasses import dataclass
 from typing import List
 
-from borsh_construct import String, CStruct, U64
-from dataclasses import dataclass
+from borsh_construct import (
+    U64,
+    CStruct,
+    String,
+)
 
 
 class DataStructure(abc.ABC):
@@ -17,7 +21,7 @@ class DataStructure(abc.ABC):
     @classmethod
     def parse(cls, data: bytes) -> "DataStructure":
         parsed_data = cls.get_structure().parse(data)
-        del parsed_data['_io']
+        del parsed_data["_io"]
         return cls(**parsed_data)
 
 
@@ -48,7 +52,7 @@ class ReferentialKeys(DataStructure):
             "ldo_swap_queue" / String,
             "lido_id" / String,
             "lido_state" / String,
-            "admin_authority" / String
+            "admin_authority" / String,
         )
 
 
