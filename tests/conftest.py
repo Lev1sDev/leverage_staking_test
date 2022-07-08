@@ -1,7 +1,11 @@
 import pytest
 from solana.publickey import PublicKey
 
-from src import entities
+from src import (
+    address,
+    entities,
+)
+from src.executors import LeverageStakingExecutor
 
 
 @pytest.fixture
@@ -31,3 +35,13 @@ def strategy_config() -> entities.LeverageStakingConfigExternal:
         max_pool_value=1,
         profit_wallet=PublicKey(1),
     )
+
+
+@pytest.fixture
+def admin_authority() -> PublicKey:
+    return address.find_operational_authority()
+
+
+@pytest.fixture(scope="session")
+def la_executor() -> LeverageStakingExecutor:
+    return LeverageStakingExecutor()

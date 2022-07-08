@@ -1,4 +1,5 @@
 from borsh_construct import CStruct
+from solana.publickey import PublicKey
 from solana.transaction import (
     AccountMeta,
     TransactionInstruction,
@@ -32,8 +33,6 @@ class LeverageStakingExecutor(BaseExecutor):
         :return:
         """
 
-        operational_authority = address.find_operational_authority()
-
         self.__instructions.append(
             TransactionInstruction(
                 keys=[
@@ -41,7 +40,7 @@ class LeverageStakingExecutor(BaseExecutor):
                         cfg.leverage_staking_state, is_writable=True, is_signer=False
                     ),
                     AccountMeta(
-                        address.create_sol_wallet_addr(operational_authority),
+                        address.create_sol_wallet_addr(ref_keys.admin_authority),
                         is_writable=True,
                         is_signer=False,
                     ),
@@ -59,7 +58,7 @@ class LeverageStakingExecutor(BaseExecutor):
                         cfg.st_sol_mint_account, is_writable=False, is_signer=False
                     ),
                     AccountMeta(
-                        operational_authority, is_writable=False, is_signer=False
+                        ref_keys.admin_authority, is_writable=False, is_signer=False
                     ),
                     AccountMeta(
                         address.find_txt_sol_mint_authority(),
@@ -83,23 +82,25 @@ class LeverageStakingExecutor(BaseExecutor):
 
         return self
 
-    def set_config(self, strategy_config: entities.LeverageStakingConfigExternal):
+    def set_config(
+        self,
+        strategy_config: entities.LeverageStakingConfigExternal,
+        admin_authority: PublicKey,
+    ):
         """
         Set config
         @param strategy_config: Used to communicate config params in Init and SetConfig
         instructions.
+        @param admin_authority:
         :return:
         """
-        operational_authority = address.find_operational_authority()
         self.__instructions.append(
             TransactionInstruction(
                 keys=[
                     AccountMeta(
                         cfg.leverage_staking_state, is_writable=True, is_signer=False
                     ),
-                    AccountMeta(
-                        operational_authority, is_writable=False, is_signer=True
-                    ),
+                    AccountMeta(admin_authority, is_writable=False, is_signer=True),
                 ],
                 program_id=cfg.program_id,
                 data=CStruct("strategy_config" / strategy_config.get_structure()).build(
@@ -107,6 +108,8 @@ class LeverageStakingExecutor(BaseExecutor):
                 ),
             )
         )
+
+        return self
 
     def deposit(self, amount: float):
         """
