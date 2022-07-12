@@ -1,3 +1,8 @@
+from typing import (
+    Dict,
+    Tuple,
+)
+
 from borsh_construct import CStruct
 from solana.publickey import PublicKey
 from solana.transaction import (
@@ -18,10 +23,27 @@ class LeverageStakingExecutor(BaseExecutor):
     Execute Leverage staking smart contract instructions
     """
 
+    def __config_account_references(
+        self,
+        acc_refs: Dict[str, Tuple[PublicKey, bool, bool]],
+        extra_acc_refs: Dict[str, Tuple[PublicKey, bool, bool]],
+    ):
+        extra_acc_refs = extra_acc_refs or {}
+        result_refs = []
+
+        for key, vals in acc_refs.items():
+            key_vals = extra_acc_refs.get(key) or vals
+            result_refs.append(
+                AccountMeta(key_vals[0], is_signer=key_vals[1], is_writable=key_vals[2])
+            )
+
+        return result_refs
+
     def init(
         self,
         ref_keys: entities.ReferentialKeys,
         strategy_config: entities.LeverageStakingConfigExternal,
+        account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None,
     ):
         """
         Initialize program instance.
@@ -30,46 +52,35 @@ class LeverageStakingExecutor(BaseExecutor):
             accounts in various instructions.
         @param strategy_config: Used to communicate config params
         in Init and SetConfig instructions.
+        @param account_references:
         :return:
         """
 
+        keys = {
+            "leverage_staking_state": (cfg.leverage_staking_state, True, False),
+            "sol_wallet": (
+                address.create_sol_wallet_addr(ref_keys.admin_authority),
+                True,
+                False,
+            ),
+            "st_sol_wallet": (address.find_st_sol_wallet(), True, False),
+            "txt_sol_wallet": (address.find_txt_sol_wallet(), True, False),
+            "funding_account": (cfg.funding_account, True, True),
+            "txt_sol_mint": (address.find_txt_sol_mint(), True, False),
+            "st_sol_mint_account": (cfg.st_sol_mint_account, False, False),
+            "admin_authority": (ref_keys.admin_authority, False, False),
+            "txt_sol_mint_authority": (
+                address.find_txt_sol_mint_authority(),
+                False,
+                False,
+            ),
+            "system_program": (cfg.system_program, False, False),
+            "spl_token_program": (cfg.spl_token_program, False, False),
+        }
+
         self.__instructions.append(
             TransactionInstruction(
-                keys=[
-                    AccountMeta(
-                        cfg.leverage_staking_state, is_writable=True, is_signer=False
-                    ),
-                    AccountMeta(
-                        address.create_sol_wallet_addr(ref_keys.admin_authority),
-                        is_writable=True,
-                        is_signer=False,
-                    ),
-                    AccountMeta(
-                        address.find_st_sol_wallet(), is_writable=True, is_signer=False
-                    ),
-                    AccountMeta(
-                        cfg.txt_sol_wallet, is_writable=True, is_signer=False
-                    ),  # TODO PDA
-                    AccountMeta(cfg.funding_account, is_writable=True, is_signer=True),
-                    AccountMeta(
-                        address.find_txt_sol_mint(), is_writable=True, is_signer=False
-                    ),
-                    AccountMeta(
-                        cfg.st_sol_mint_account, is_writable=False, is_signer=False
-                    ),
-                    AccountMeta(
-                        ref_keys.admin_authority, is_writable=False, is_signer=False
-                    ),
-                    AccountMeta(
-                        address.find_txt_sol_mint_authority(),
-                        is_writable=False,
-                        is_signer=False,
-                    ),
-                    AccountMeta(cfg.system_program, is_writable=False, is_signer=False),
-                    AccountMeta(
-                        cfg.spl_token_program, is_writable=False, is_signer=False
-                    ),
-                ],
+                keys=self.__config_account_references(keys, account_references),
                 program_id=cfg.program_id,
                 data=CStruct(
                     "keys" / ref_keys.get_structure(),
@@ -86,22 +97,24 @@ class LeverageStakingExecutor(BaseExecutor):
         self,
         strategy_config: entities.LeverageStakingConfigExternal,
         admin_authority: PublicKey,
+        account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None,
     ):
         """
         Set config
         @param strategy_config: Used to communicate config params in Init and SetConfig
         instructions.
         @param admin_authority:
+        @param account_references:
         :return:
         """
+
+        keys = {
+            "leverage_staking_state": (cfg.leverage_staking_state, True, False),
+            "admin_authority": (admin_authority, False, False),
+        }
         self.__instructions.append(
             TransactionInstruction(
-                keys=[
-                    AccountMeta(
-                        cfg.leverage_staking_state, is_writable=True, is_signer=False
-                    ),
-                    AccountMeta(admin_authority, is_writable=False, is_signer=True),
-                ],
+                keys=self.__config_account_references(keys, account_references),
                 program_id=cfg.program_id,
                 data=CStruct("strategy_config" / strategy_config.get_structure()).build(
                     {"strategy_config": vars(strategy_config)}
@@ -111,15 +124,22 @@ class LeverageStakingExecutor(BaseExecutor):
 
         return self
 
-    def deposit(self, amount: float):
+    def deposit(
+        self,
+        amount: float,
+        account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None,
+    ):
         """
         Deposit SOL. Change investors SOL to txtSOL tokens.
         @param amount:
+        @param account_references:
         :return:
         """
         pass
 
-    def increase_leverage(self):
+    def increase_leverage(
+        self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
+    ):
         """
         Increases strategy leverage (i.e. borrows more) if it is allowed by config
         and desirable from business logic perspective.
@@ -127,23 +147,30 @@ class LeverageStakingExecutor(BaseExecutor):
         """
         pass
 
-    def setup_withdraw(self, amount: float):
+    def setup_withdraw(self, amount: float, **account_references):
         """
         Setup assets withdraw. Withdraw is not momentary process.
         @param amount:
+        @param account_references:
         :return:
         """
 
-    def claim_withdraw(self):
+    def claim_withdraw(
+        self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
+    ):
         """
         Claim SOL transfer(s) for all existing withdrawal requests.
+        @param account_references:
         :return:
         """
         pass
 
-    def update_exchange_rate(self):
+    def update_exchange_rate(
+        self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
+    ):
         """
         Claim SOL transfer(s) for all existing withdrawal requests.
+        @param account_references:
         :return:
         """
         pass

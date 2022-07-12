@@ -6,12 +6,12 @@ from src.executors import LeverageStakingExecutor
 
 
 def test_set_config_success(
-    executor: LeverageStakingExecutor,
+    la_executor: LeverageStakingExecutor,
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
 ):
-    result = (
-        executor.init(ref_keys, strategy_config)
+    (
+        la_executor.init(ref_keys, strategy_config)
         .set_config(strategy_config, ref_keys.admin_authority)
         .execute(cfg.funding_account)
     )
@@ -19,13 +19,13 @@ def test_set_config_success(
 
 
 def test_set_config_with_incorrect_params(
-    executor: LeverageStakingExecutor,
+    la_executor: LeverageStakingExecutor,
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
 ):
     # TODO parametrize ref_keys fields or strategy config
-    result = (
-        executor.init(ref_keys, strategy_config)
+    (
+        la_executor.init(ref_keys, strategy_config)
         .set_config(strategy_config, ref_keys.admin_authority)
         .execute(cfg.funding_account)
     )
@@ -33,14 +33,14 @@ def test_set_config_with_incorrect_params(
 
 
 def test_set_config_with_incorrect_admin_authority(
-    executor: LeverageStakingExecutor,
+    la_executor: LeverageStakingExecutor,
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
 ):
     fake_admin_authority = PublicKey(1)
 
-    result = (
-        executor.init(ref_keys, strategy_config)
+    (
+        la_executor.init(ref_keys, strategy_config)
         .set_config(strategy_config, fake_admin_authority)
         .execute(cfg.funding_account)
     )
