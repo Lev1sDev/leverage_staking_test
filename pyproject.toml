@@ -5,7 +5,7 @@ description = ""
 authors = ["Alex Solovev <a.solovjev@zubr.io>"]
 
 [tool.poetry.dependencies]
-python = "3.9.12"
+python = "3.9.13"
 betterconf = "^2.6.1"
 pytest = "^7.1.1"
 pytest-html = "^3.1.1"
