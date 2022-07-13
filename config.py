@@ -8,7 +8,13 @@ load_dotenv()
 
 class PublicKeyProvider(EnvironmentProvider):
     def get(self, name: str) -> PublicKey:
-        return PublicKey(super().get(name))
+        val = super().get(name)
+        try:
+            val = int(val)
+        except ValueError:
+            val = str(val)
+
+        return PublicKey(val)
 
 
 class LSConfig(Config):
@@ -17,10 +23,9 @@ class LSConfig(Config):
 
     validator = field('VALIDATOR', provider=__provider)
     solana_solana_cli = field('PATH_SOLANA_CLI', provider=__provider)
-    leverage_staking_state = field('LEVERAGE_STAKING_STATE', provider=__public_key_provider)
+    leverage_staking_state = field('LEVERAGE_STAKING_STATE',
+                                   provider=__public_key_provider)
     sol_wallet = field('SOL_WALLET', provider=__public_key_provider)
-    st_sol_wallet = field('ST_SOL_WALLET', provider=__public_key_provider)
-    txt_sol_wallet = field('TXT_SOL_WALLET', provider=__public_key_provider)
     funding_account = field('FUNDING_ACCOUNT', provider=__public_key_provider)
     txt_sol_mint_account = field('TXT_SOL_MINT_ACCOUNT', provider=__public_key_provider)
     st_sol_mint_account = field('ST_SOL_MINT_ACCOUNT', provider=__public_key_provider)
