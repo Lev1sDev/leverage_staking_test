@@ -10,6 +10,7 @@ log/*
 #report files
 *.html
 *.xml
+.report_results/*
 
 # vim temp files
 .~

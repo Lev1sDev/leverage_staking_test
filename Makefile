@@ -6,7 +6,7 @@ format:
 	poetry run black --line-length=88 src tests
 
 test:
-	poetry run pytest tests
+	poetry run pytest --html=reports/report.html --self-contained-html
 
 check-black:
 	poetry run black --check --diff --line-length=88 src tests
