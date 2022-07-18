@@ -1,0 +1,29 @@
+version: "3.9"
+services:
+  leverage_staking_base:
+    environment:
+      - PATH_SOLANA_CLI=$PATH_SOLANA_CLI
+      - VALIDATOR=$VALIDATOR
+      - LEVERAGE_STAKING_STATE=$LEVERAGE_STAKING_STATE
+      - SOL_WALLET=$SOL_WALLET
+      - FUNDING_ACCOUNT=$FUNDING_ACCOUNT
+      - TXT_SOL_MINT_ACCOUNT=$TXT_SOL_MINT_ACCOUNT
+      - ST_SOL_MINT_ACCOUNT=$ST_SOL_MINT_ACCOUNT
+      - SYSTEM_PROGRAM=$SYSTEM_PROGRAM
+      - PROGRAM_ID=$PROGRAM_ID
+      - SPL_TOKEN_PROGRAM=$SPL_TOKEN_PROGRAM
+    build: .
+    image: "leverage_staking_base"
+    command: [ "make", "test" ]
+
+  leverage_staking:
+    extends:
+      service: leverage_staking_base
+    volumes:
+      - ./report_results/leverage_staking:/app/reports
+
+  dex_connector:
+    extends:
+      service: leverage_staking_base
+    volumes:
+      - ./report_results/dex_connector:/app/reports
