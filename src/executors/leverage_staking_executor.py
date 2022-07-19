@@ -34,7 +34,7 @@ class LeverageStakingExecutor(BaseExecutor):
         for key, vals in acc_refs.items():
             key_vals = extra_acc_refs.get(key) or vals
             result_refs.append(
-                AccountMeta(key_vals[0], is_signer=key_vals[1], is_writable=key_vals[2])
+                AccountMeta(key_vals[0], is_writable=key_vals[1], is_signer=key_vals[2])
             )
 
         return result_refs
@@ -65,8 +65,12 @@ class LeverageStakingExecutor(BaseExecutor):
             ),
             "st_sol_wallet": (address.find_st_sol_wallet(), True, False),
             "txt_sol_wallet": (address.find_txt_sol_wallet(), True, False),
+            "obligation": (address.find_obligation(), True, False),
             "funding_account": (cfg.funding_account, True, True),
             "txt_sol_mint": (address.find_txt_sol_mint(), True, False),
+            "solend_lending_market": (ref_keys.solend_lending_market, False, False),
+            "solend_sol_reserve": (ref_keys.solend_sol_reserve, False, False),
+            "solend_st_sol_reserve": (ref_keys.solend_st_sol_reserve, False, False),
             "st_sol_mint_account": (cfg.st_sol_mint_account, False, False),
             "admin_authority": (ref_keys.admin_authority, False, False),
             "txt_sol_mint_authority": (
@@ -76,6 +80,9 @@ class LeverageStakingExecutor(BaseExecutor):
             ),
             "system_program": (cfg.system_program, False, False),
             "spl_token_program": (cfg.spl_token_program, False, False),
+            "solend_program": (ref_keys.solend_id, False, False),
+            "rent_sysvar": (cfg.rent_sysvar, False, False),
+            "clock_sysvar": (cfg.clock_sysvar, False, False),
         }
 
         self.__instructions.append(
@@ -110,7 +117,7 @@ class LeverageStakingExecutor(BaseExecutor):
 
         keys = {
             "leverage_staking_state": (cfg.leverage_staking_state, True, False),
-            "admin_authority": (admin_authority, False, False),
+            "admin_authority": (admin_authority, False, True),
         }
         self.__instructions.append(
             TransactionInstruction(

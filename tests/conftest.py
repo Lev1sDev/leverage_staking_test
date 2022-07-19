@@ -15,12 +15,12 @@ def ref_keys() -> entities.ReferentialKeys:
         solend_lending_market=PublicKey(1),
         solend_sol_reserve=PublicKey(1),
         solend_st_sol_reserve=PublicKey(1),
-        solend_obligation=PublicKey(1),
         pyth_st_sol_price=PublicKey(1),
         st_sol_swap_queue=PublicKey(1),
         ldo_swap_queue=PublicKey(1),
         lido_id=PublicKey(1),
         lido_state=PublicKey(1),
+        st_sol_mint=PublicKey(1),
         admin_authority=PublicKey(1),
     )
 
