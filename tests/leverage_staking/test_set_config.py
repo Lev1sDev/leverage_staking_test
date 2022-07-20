@@ -1,4 +1,3 @@
-from config import cfg
 from src import entities
 from src.executors import LeverageStakingExecutor
 
