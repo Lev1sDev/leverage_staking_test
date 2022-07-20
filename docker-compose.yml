@@ -1,6 +1,6 @@
 version: "3.3"
 services:
-  leverage_staking_base:
+  leverage_staking:
     environment:
       - PATH_SOLANA_CLI=$PATH_SOLANA_CLI
       - VALIDATOR=$VALIDATOR
@@ -11,17 +11,23 @@ services:
       - PROGRAM_ID=$PROGRAM_ID
 
     build: .
-    image: "leverage_staking_base"
+    image: "leverage_staking"
     command: [ "make", "test" ]
-
-  leverage_staking:
-    extends:
-      service: leverage_staking_base
     volumes:
       - ./report_results/leverage_staking:/app/reports
 
   dex_connector:
-    extends:
-      service: leverage_staking_base
+    environment:
+      - PATH_SOLANA_CLI=$PATH_SOLANA_CLI
+      - VALIDATOR=$VALIDATOR
+      - SYSTEM_PROGRAM=$SYSTEM_PROGRAM
+      - SPL_TOKEN_PROGRAM=$SPL_TOKEN_PROGRAM
+      - RENT_SYSVAR=$RENT_SYSVAR
+      - CLOCK_SYSVAR=$CLOCK_SYSVAR
+      - PROGRAM_ID=$PROGRAM_ID
+
+    build: .
+    image: "leverage_staking"
+    command: [ "make", "test" ]
     volumes:
       - ./report_results/dex_connector:/app/reports
