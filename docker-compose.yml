@@ -2,13 +2,13 @@ version: "3.3"
 services:
   leverage_staking:
     environment:
-      - PATH_SOLANA_CLI=${PATH_SOLANA_CLI}
-      - VALIDATOR=${VALIDATOR}
-      - SYSTEM_PROGRAM=${SYSTEM_PROGRAM}
-      - SPL_TOKEN_PROGRAM=${SPL_TOKEN_PROGRAM}
-      - RENT_SYSVAR=${RENT_SYSVAR}
-      - CLOCK_SYSVAR=${CLOCK_SYSVAR}
-      - PROGRAM_ID=${PROGRAM_ID}
+      - PATH_SOLANA_CLI
+      - VALIDATOR
+      - SYSTEM_PROGRAM
+      - SPL_TOKEN_PROGRAM
+      - RENT_SYSVAR
+      - CLOCK_SYSVAR
+      - PROGRAM_ID
 
     build: .
     image: "leverage_staking"
@@ -18,13 +18,13 @@ services:
 
   dex_connector:
     environment:
-      - PATH_SOLANA_CLI=${PATH_SOLANA_CLI}
-      - VALIDATOR=${VALIDATOR}
-      - SYSTEM_PROGRAM=${SYSTEM_PROGRAM}
-      - SPL_TOKEN_PROGRAM=${SPL_TOKEN_PROGRAM}
-      - RENT_SYSVAR=${RENT_SYSVAR}
-      - CLOCK_SYSVAR=${CLOCK_SYSVAR}
-      - PROGRAM_ID=${PROGRAM_ID}
+      - PATH_SOLANA_CLI
+      - VALIDATOR
+      - SYSTEM_PROGRAM
+      - SPL_TOKEN_PROGRAM
+      - RENT_SYSVAR
+      - CLOCK_SYSVAR
+      - PROGRAM_ID
 
     build: .
     image: "leverage_staking"
