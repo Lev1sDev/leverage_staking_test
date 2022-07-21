@@ -1,9 +1,13 @@
+import os
+
 from betterconf import Config, field
 from betterconf.config import EnvironmentProvider
 from dotenv import load_dotenv
 from solana.publickey import PublicKey
 
 load_dotenv()
+
+ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 class PublicKeyProvider(EnvironmentProvider):
@@ -24,7 +28,7 @@ class LSConfig(Config):
     solana_solana_cli = field('PATH_SOLANA_CLI', provider=__provider)
     validator = field('VALIDATOR', provider=__provider)
 
-    system_program = field('SYSTEM_PROGRAM', provider=__public_key_provider)
+    init_la_state = field('INIT_LEVERAGE_STAKING_STATE', provider=__public_key_provider)
     spl_token_program = field('SPL_TOKEN_PROGRAM', provider=__public_key_provider)
     rent_sysvar = field('RENT_SYSVAR', provider=__public_key_provider)
     clock_sysvar = field('CLOCK_SYSVAR', provider=__public_key_provider)

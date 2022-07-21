@@ -5,6 +5,7 @@ from typing import (
 
 from borsh_construct import CStruct
 from solana.publickey import PublicKey
+from solana.system_program import SYS_PROGRAM_ID
 from solana.transaction import (
     AccountMeta,
     TransactionInstruction,
@@ -23,10 +24,10 @@ class LeverageStakingExecutor(BaseExecutor):
     Execute Leverage staking smart contract instructions
     """
 
-    def __config_account_references(
-            self,
-            acc_refs: Dict[str, Tuple[PublicKey, bool, bool]],
-            extra_acc_refs: Dict[str, Tuple[PublicKey, bool, bool]],
+    def _config_account_references(
+        self,
+        acc_refs: Dict[str, Tuple[PublicKey, bool, bool]],
+        extra_acc_refs: Dict[str, Tuple[PublicKey, bool, bool]],
     ):
         extra_acc_refs = extra_acc_refs or {}
         result_refs = []
@@ -40,17 +41,17 @@ class LeverageStakingExecutor(BaseExecutor):
         return result_refs
 
     def init(
-            self,
-            ref_keys: entities.ReferentialKeys,
-            strategy_config: entities.LeverageStakingConfigExternal,
-            leverage_staking_state: PublicKey = None,
-            funder: PublicKey = None,
-            account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None,
+        self,
+        ref_keys: entities.ReferentialKeys,
+        strategy_config: entities.LeverageStakingConfigExternal,
+        leverage_staking_state: PublicKey = None,
+        founder: PublicKey = None,
+        account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None,
     ):
         """
         Initialize program instance.
         @param leverage_staking_state: Main state account
-        @param funder:
+        @param founder:
         @param ref_keys: keys of important accounts which
             will be used by Leverage Staking for checking input
             accounts in various instructions.
@@ -59,9 +60,6 @@ class LeverageStakingExecutor(BaseExecutor):
         @param account_references:
         :return:
         """
-
-        # TODO create leverage_staking_state and funder if not exist
-
         txt_sol_mint = address.find_txt_sol_mint(leverage_staking_state)
 
         keys = {
@@ -71,10 +69,22 @@ class LeverageStakingExecutor(BaseExecutor):
                 True,
                 False,
             ),
-            "st_sol_wallet": (address.find_st_sol_wallet(leverage_staking_state), True, False),
-            "txt_sol_wallet": (address.find_txt_sol_wallet(leverage_staking_state), True, False),
-            "obligation": (address.find_obligation(leverage_staking_state), True, False),
-            "funding_account": (funder, True, True),
+            "st_sol_wallet": (
+                address.find_st_sol_wallet(leverage_staking_state),
+                True,
+                False,
+            ),
+            "txt_sol_wallet": (
+                address.find_txt_sol_wallet(leverage_staking_state),
+                True,
+                False,
+            ),
+            "obligation": (
+                address.find_obligation(leverage_staking_state),
+                True,
+                False,
+            ),
+            "funding_account": (founder, True, True),
             "txt_sol_mint": (txt_sol_mint, True, False),
             "solend_lending_market": (ref_keys.solend_lending_market, False, False),
             "solend_sol_reserve": (ref_keys.solend_sol_reserve, False, False),
@@ -86,34 +96,48 @@ class LeverageStakingExecutor(BaseExecutor):
                 False,
                 False,
             ),
-            "system_program": (cfg.system_program, False, False),
+            "system_program": (SYS_PROGRAM_ID, False, False),
             "spl_token_program": (cfg.spl_token_program, False, False),
             "solend_program": (ref_keys.solend_id, False, False),
             "rent_sysvar": (cfg.rent_sysvar, False, False),
             "clock_sysvar": (cfg.clock_sysvar, False, False),
         }
 
-        self.__instructions.append(
+        struct = CStruct(
+            "keys" / ref_keys.get_structure(),
+            "strategy_config" / strategy_config.get_structure(),
+        )
+
+        built_struct = struct.build(
+            {
+                "keys": {k: str(v) for k, v in vars(ref_keys).items()},
+                "strategy_config": {
+                    "min_ltv": strategy_config.min_ltv,
+                    "max_ltv": strategy_config.max_ltv,
+                    "profit_percent": strategy_config.profit_percent,
+                    "profit_calc_interval": strategy_config.profit_calc_interval,
+                    "max_pool_value": strategy_config.max_pool_value,
+                    "profit_wallet": str(strategy_config.profit_wallet),
+                },
+            }
+        )
+
+        self._instructions.append(
             TransactionInstruction(
-                keys=self.__config_account_references(keys, account_references),
+                keys=self._config_account_references(keys, account_references),
                 program_id=cfg.program_id,
-                data=CStruct(
-                    "keys" / ref_keys.get_structure(),
-                    "strategy_config" / strategy_config.get_structure(),
-                ).build(
-                    {"keys": vars(ref_keys), "strategy_config": vars(strategy_config)}
-                ),
+                data=built_struct,
             )
         )
 
         return self
 
     def set_config(
-            self,
-            strategy_config: entities.LeverageStakingConfigExternal,
-            admin_authority: PublicKey,
-            leverage_staking_state: PublicKey = None,
-            account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None,
+        self,
+        strategy_config: entities.LeverageStakingConfigExternal,
+        admin_authority: PublicKey,
+        leverage_staking_state: PublicKey = None,
+        account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None,
     ):
         """
         Set config
@@ -129,9 +153,9 @@ class LeverageStakingExecutor(BaseExecutor):
             "leverage_staking_state": (leverage_staking_state, True, False),
             "admin_authority": (admin_authority, False, True),
         }
-        self.__instructions.append(
+        self._instructions.append(
             TransactionInstruction(
-                keys=self.__config_account_references(keys, account_references),
+                keys=self._config_account_references(keys, account_references),
                 program_id=cfg.program_id,
                 data=CStruct("strategy_config" / strategy_config.get_structure()).build(
                     {"strategy_config": vars(strategy_config)}
@@ -142,9 +166,9 @@ class LeverageStakingExecutor(BaseExecutor):
         return self
 
     def deposit(
-            self,
-            amount: float,
-            account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None,
+        self,
+        amount: float,
+        account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None,
     ):
         """
         Deposit SOL. Change investors SOL to txtSOL tokens.
@@ -155,7 +179,7 @@ class LeverageStakingExecutor(BaseExecutor):
         pass
 
     def increase_leverage(
-            self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
+        self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
     ):
         """
         Increases strategy leverage (i.e. borrows more) if it is allowed by config
@@ -173,7 +197,7 @@ class LeverageStakingExecutor(BaseExecutor):
         """
 
     def claim_withdraw(
-            self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
+        self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
     ):
         """
         Claim SOL transfer(s) for all existing withdrawal requests.
@@ -183,7 +207,7 @@ class LeverageStakingExecutor(BaseExecutor):
         pass
 
     def update_exchange_rate(
-            self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
+        self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
     ):
         """
         Claim SOL transfer(s) for all existing withdrawal requests.

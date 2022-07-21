@@ -1,39 +1,54 @@
+import json
+import os
+from typing import List
+
 import pytest
+import toml
+from solana.keypair import Keypair
 from solana.publickey import PublicKey
 
+from config import (
+    ROOT_DIR,
+    cfg,
+)
 from src import entities
 from src.executors import LeverageStakingExecutor
 
+CREDS_DIR = os.path.join(ROOT_DIR, ".creds")
 
-@pytest.fixture
+
+@pytest.fixture()
 def ref_keys() -> entities.ReferentialKeys:
-    return entities.ReferentialKeys(
-        solend_id=PublicKey('SLNHheGPQJTwykMrpTjj7k2PR5yp398dvC1zA4K18UG'),
-        solend_lending_market=PublicKey('LMByELqvfsMv9hT6BYPUJyj84CfHXpnbGGd4XYUJBV8'),
-        solend_sol_reserve=PublicKey('SRHbCdtJE3oBDRx14rgrq3tARZPzknnS44M6mDJMn8K'),
-        solend_st_sol_reserve=PublicKey('STR8W2dtY71DPghT6pwVzmLBHueZfDiiEbZ9ZoiSRhs'),
-        pyth_st_sol_price=PublicKey('STPGkJjUqa1vkQsMT5PsQT1Mnv1dLxkLiz2FDhqc4UK'),
-        st_sol_swap_queue=PublicKey('SSQG4fPbk9Sv1uHuxpJ7NLXJK1FesrSmSWQM1PcDu6f'),
-        ldo_swap_queue=PublicKey('LSQJHP5vcK9NMLREfN21fen9XsWuKDrUgujXFsA2tC9'),
-        lido_id=PublicKey('LiDtY2E8iHoAnZR78DJas6jzh4pL7EtgWDZEKjyz2uF'),
-        lido_state=PublicKey('LiS6tyR2CaGUHr5XLe8uXTrim22XwJLMcUcke2yjiPw'),
-        st_sol_mint=PublicKey('STMciu3NwBxLJA9bruo2TU77b1Hh5dXpKyuh4HEmDGZ'),
-        admin_authority=PublicKey('ADMFhxF5PPwJnjx9CDyXVUPuz5N4cVRw1nXsvTju27q2'),
-    )
+    with open(os.path.join(CREDS_DIR, "leveraged_staking_cli_config.toml")) as f:
+        data = toml.load(f)["ref_keys"]
+        return entities.ReferentialKeys(**{k: PublicKey(v) for k, v in data.items()})
 
 
-@pytest.fixture
+@pytest.fixture()
 def strategy_config() -> entities.LeverageStakingConfigExternal:
-    return entities.LeverageStakingConfigExternal(
-        min_ltv=10000000000,
-        max_ltv=100000000000,
-        profit_percent=20000000000,
-        profit_calc_interval=1000,
-        max_pool_value=100000000000000,
-        profit_wallet=PublicKey('PRFQ1B51pEcdiRuBmY2ej3ustmsUbznh8qiFfRUdKp6'),
-    )
+    with open(os.path.join(CREDS_DIR, "leveraged_staking_cli_config.toml")) as f:
+        data = toml.load(f)["strategy_config"]
+        return entities.LeverageStakingConfigExternal(
+            min_ltv=data["min_ltv"],
+            max_ltv=data["max_ltv"],
+            profit_percent=data["profit_percent"],
+            profit_calc_interval=data["profit_calc_interval"],
+            max_pool_value=data["max_pool_value"],
+            profit_wallet=PublicKey(data["profit_wallet"]),
+        )
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(autouse=True, scope="session")
+def initialized_leverage_staking_state():
+    return PublicKey(cfg.init_la_state)
+
+
+@pytest.fixture(autouse=True, scope="session")
 def la_executor() -> LeverageStakingExecutor:
     return LeverageStakingExecutor()
+
+
+@pytest.fixture(autouse=True, scope="session")
+def founder_keypair() -> Keypair:
+    with open(os.path.join(CREDS_DIR, "founder_keypair.json")) as f:
+        return Keypair.from_seed(json.loads(f.read())[:32])
