@@ -1,7 +1,4 @@
-import base64
-
-from solana.publickey import PublicKey
-from solana.rpc.api import Client
+from solana.system_program import create_account
 
 from config import cfg
 from src import entities
@@ -9,17 +6,20 @@ from src.executors import LeverageStakingExecutor
 
 
 def test_set_config_success(
-    la_executor: LeverageStakingExecutor,
     ref_keys: entities.ReferentialKeys,
-    initialized_leverage_staking_state: PublicKey,
-    founder_keypair: PublicKey,
     strategy_config: entities.LeverageStakingConfigExternal,
 ):
-    strategy_config.min_ltv = 10000000001
+    la_executor = LeverageStakingExecutor()
+    strategy_config.min_ltv = 10000000000
 
-    result = la_executor.set_config(strategy_config, ref_keys.admin_authority).execute(
-        founder_keypair
+    result = la_executor.set_config(
+        strategy_config, ref_keys.admin_authority,
+        leverage_staking_state=cfg.init_la_state
+    ).execute(
+        cfg.admin_authority.public_key,
+        [cfg.admin_authority]
     )
+    print(result)
 
 
 def test_set_config_with_incorrect_params(

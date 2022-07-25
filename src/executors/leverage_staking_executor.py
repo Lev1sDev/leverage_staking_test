@@ -17,6 +17,9 @@ from src import (
     entities,
 )
 from src.executors.base import BaseExecutor
+from borsh_construct import (
+    U64,
+)
 
 
 class LeverageStakingExecutor(BaseExecutor):
@@ -25,9 +28,9 @@ class LeverageStakingExecutor(BaseExecutor):
     """
 
     def _config_account_references(
-        self,
-        acc_refs: Dict[str, Tuple[PublicKey, bool, bool]],
-        extra_acc_refs: Dict[str, Tuple[PublicKey, bool, bool]],
+            self,
+            acc_refs: Dict[str, Tuple[PublicKey, bool, bool]],
+            extra_acc_refs: Dict[str, Tuple[PublicKey, bool, bool]],
     ):
         extra_acc_refs = extra_acc_refs or {}
         result_refs = []
@@ -41,15 +44,15 @@ class LeverageStakingExecutor(BaseExecutor):
         return result_refs
 
     def init(
-        self,
-        ref_keys: entities.ReferentialKeys,
-        strategy_config: entities.LeverageStakingConfigExternal,
-        leverage_staking_state: PublicKey = None,
-        founder: PublicKey = None,
-        account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None,
+            self,
+            ref_keys: entities.ReferentialKeys,
+            strategy_config: entities.LeverageStakingConfigExternal,
+            leverage_staking_state: PublicKey = None,
+            founder: PublicKey = None,
+            account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None,
     ):
         """
-        Initialize program instance.
+        First stage to initialize program instance.
         @param leverage_staking_state: Main state account
         @param founder:
         @param ref_keys: keys of important accounts which
@@ -133,11 +136,11 @@ class LeverageStakingExecutor(BaseExecutor):
         return self
 
     def set_config(
-        self,
-        strategy_config: entities.LeverageStakingConfigExternal,
-        admin_authority: PublicKey,
-        leverage_staking_state: PublicKey = None,
-        account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None,
+            self,
+            strategy_config: entities.LeverageStakingConfigExternal,
+            admin_authority: PublicKey,
+            leverage_staking_state: PublicKey = None,
+            account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None,
     ):
         """
         Set config
@@ -153,22 +156,30 @@ class LeverageStakingExecutor(BaseExecutor):
             "leverage_staking_state": (leverage_staking_state, True, False),
             "admin_authority": (admin_authority, False, True),
         }
-        self._instructions.append(
-            TransactionInstruction(
-                keys=self._config_account_references(keys, account_references),
-                program_id=cfg.program_id,
-                data=CStruct("strategy_config" / strategy_config.get_structure()).build(
-                    {"strategy_config": vars(strategy_config)}
-                ),
-            )
-        )
+
+        struct = CStruct("strategy_config" / strategy_config.get_structure())
+        data = struct.build({
+            "strategy_config": {
+                "min_ltv": strategy_config.min_ltv,
+                "max_ltv": strategy_config.max_ltv,
+                "profit_percent": strategy_config.profit_percent,
+                "profit_calc_interval": strategy_config.profit_calc_interval,
+                "max_pool_value": strategy_config.max_pool_value,
+                "profit_wallet": str(strategy_config.profit_wallet),
+            }
+        })
+
+        self._instructions.append(TransactionInstruction(
+            keys=self._config_account_references(keys, account_references),
+            program_id=cfg.program_id,
+            data=data,
+        ))
 
         return self
 
     def deposit(
-        self,
-        amount: float,
-        account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None,
+            self, amount: int, la_state: PublicKey, admin_authority: PublicKey,
+            account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None,
     ):
         """
         Deposit SOL. Change investors SOL to txtSOL tokens.
@@ -176,10 +187,32 @@ class LeverageStakingExecutor(BaseExecutor):
         @param account_references:
         :return:
         """
-        pass
+
+        txt_sol_mint = address.find_txt_sol_mint(la_state)
+
+        keys = {
+            "leverage_staking_state": (la_state, True, False),
+            "admin_authority": (admin_authority, True, True),
+            "spl_token_account": (address.find_txt_sol_wallet(la_state), True, False),
+            "sol_wallet": (address.create_sol_wallet_addr(admin_authority), True, False),
+            "txt_sol_mint": (txt_sol_mint, True, False),
+            "txt_sol_mint_authority": (address.find_txt_sol_mint_authority(txt_sol_mint), False, False),
+            "spl_token_program": (cfg.spl_token_program, False, False),
+            "system_program": (SYS_PROGRAM_ID, False, False)
+        }
+
+        self._instructions.append(TransactionInstruction(
+            keys=self._config_account_references(keys, account_references),
+            program_id=cfg.program_id,
+            data=CStruct("amount" / U64).build({
+                "amount": amount
+            })
+        ))
+
+        return self
 
     def increase_leverage(
-        self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
+            self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
     ):
         """
         Increases strategy leverage (i.e. borrows more) if it is allowed by config
@@ -197,7 +230,7 @@ class LeverageStakingExecutor(BaseExecutor):
         """
 
     def claim_withdraw(
-        self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
+            self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
     ):
         """
         Claim SOL transfer(s) for all existing withdrawal requests.
@@ -207,7 +240,7 @@ class LeverageStakingExecutor(BaseExecutor):
         pass
 
     def update_exchange_rate(
-        self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
+            self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
     ):
         """
         Claim SOL transfer(s) for all existing withdrawal requests.

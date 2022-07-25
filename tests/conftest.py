@@ -1,20 +1,11 @@
-import json
 import os
-from typing import List
 
 import pytest
 import toml
-from solana.keypair import Keypair
 from solana.publickey import PublicKey
 
-from config import (
-    ROOT_DIR,
-    cfg,
-)
+from config import CREDS_DIR
 from src import entities
-from src.executors import LeverageStakingExecutor
-
-CREDS_DIR = os.path.join(ROOT_DIR, ".creds")
 
 
 @pytest.fixture()
@@ -36,19 +27,3 @@ def strategy_config() -> entities.LeverageStakingConfigExternal:
             max_pool_value=data["max_pool_value"],
             profit_wallet=PublicKey(data["profit_wallet"]),
         )
-
-
-@pytest.fixture(autouse=True, scope="session")
-def initialized_leverage_staking_state():
-    return PublicKey(cfg.init_la_state)
-
-
-@pytest.fixture(autouse=True, scope="session")
-def la_executor() -> LeverageStakingExecutor:
-    return LeverageStakingExecutor()
-
-
-@pytest.fixture(autouse=True, scope="session")
-def founder_keypair() -> Keypair:
-    with open(os.path.join(CREDS_DIR, "founder_keypair.json")) as f:
-        return Keypair.from_seed(json.loads(f.read())[:32])

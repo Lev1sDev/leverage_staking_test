@@ -60,11 +60,11 @@ class ReferentialKeys(DataStructure):
 
 @dataclass
 class LeverageStakingConfigExternal(DataStructure):
-    min_ltv: float
-    max_ltv: float
-    profit_percent: float
-    profit_calc_interval: float
-    max_pool_value: float
+    min_ltv: int
+    max_ltv: int
+    profit_percent: int
+    profit_calc_interval: int
+    max_pool_value: int
     profit_wallet: PublicKey
 
     @classmethod
