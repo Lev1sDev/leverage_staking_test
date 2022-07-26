@@ -44,8 +44,11 @@ class LSConfig(Config):
     rent_sysvar = field('RENT_SYSVAR', provider=__public_key_provider)
     clock_sysvar = field('CLOCK_SYSVAR', provider=__public_key_provider)
     program_id = field('PROGRAM_ID', provider=__public_key_provider)
+
     founder_keypair = field('FOUNDER_KEYPAIR_FILE_NAME', provider=__keypair_provider)
     admin_authority = field('ADMIN_AUTHORITY_FILE_NAME', provider=__keypair_provider)
 
+    source_keypair = field('SOURCE_KEYPAIR_FILE_NAME', provider=__keypair_provider)
+    target_keypair = field('TARGET_KEYPAIR_FILE_NAME', provider=__keypair_provider)
 
 cfg = LSConfig()

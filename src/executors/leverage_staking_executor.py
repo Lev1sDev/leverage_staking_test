@@ -3,13 +3,8 @@ from typing import (
     Tuple,
 )
 
-from borsh_construct import CStruct
 from solana.publickey import PublicKey
 from solana.system_program import SYS_PROGRAM_ID
-from solana.transaction import (
-    AccountMeta,
-    TransactionInstruction,
-)
 
 from config import cfg
 from src import (
@@ -17,9 +12,7 @@ from src import (
     entities,
 )
 from src.executors.base import BaseExecutor
-from borsh_construct import (
-    U64,
-)
+from src.instructions import ls_instructions
 
 
 class LeverageStakingExecutor(BaseExecutor):
@@ -27,63 +20,47 @@ class LeverageStakingExecutor(BaseExecutor):
     Execute Leverage staking smart contract instructions
     """
 
-    def _config_account_references(
-            self,
-            acc_refs: Dict[str, Tuple[PublicKey, bool, bool]],
-            extra_acc_refs: Dict[str, Tuple[PublicKey, bool, bool]],
-    ):
-        extra_acc_refs = extra_acc_refs or {}
-        result_refs = []
-
-        for key, vals in acc_refs.items():
-            key_vals = extra_acc_refs.get(key) or vals
-            result_refs.append(
-                AccountMeta(key_vals[0], is_writable=key_vals[1], is_signer=key_vals[2])
-            )
-
-        return result_refs
+    INSTRUCTION_ENUM = ls_instructions
 
     def init(
             self,
             ref_keys: entities.ReferentialKeys,
             strategy_config: entities.LeverageStakingConfigExternal,
-            leverage_staking_state: PublicKey = None,
-            founder: PublicKey = None,
-            account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None,
+            la_state: PublicKey,
+            founder: PublicKey,
     ):
         """
         First stage to initialize program instance.
-        @param leverage_staking_state: Main state account
+        @param la_state: Main state account
         @param founder:
         @param ref_keys: keys of important accounts which
             will be used by Leverage Staking for checking input
             accounts in various instructions.
         @param strategy_config: Used to communicate config params
         in Init and SetConfig instructions.
-        @param account_references:
         :return:
         """
-        txt_sol_mint = address.find_txt_sol_mint(leverage_staking_state)
+        txt_sol_mint = address.find_txt_sol_mint(la_state)
 
-        keys = {
-            "leverage_staking_state": (leverage_staking_state, True, False),
+        acc_keys = {
+            "leverage_staking_state": (la_state, True, False),
             "sol_wallet": (
                 address.create_sol_wallet_addr(ref_keys.admin_authority),
                 True,
                 False,
             ),
             "st_sol_wallet": (
-                address.find_st_sol_wallet(leverage_staking_state),
+                address.find_st_sol_wallet(la_state),
                 True,
                 False,
             ),
             "txt_sol_wallet": (
-                address.find_txt_sol_wallet(leverage_staking_state),
+                address.find_txt_sol_wallet(la_state),
                 True,
                 False,
             ),
             "obligation": (
-                address.find_obligation(leverage_staking_state),
+                address.find_obligation(la_state),
                 True,
                 False,
             ),
@@ -106,31 +83,22 @@ class LeverageStakingExecutor(BaseExecutor):
             "clock_sysvar": (cfg.clock_sysvar, False, False),
         }
 
-        struct = CStruct(
-            "keys" / ref_keys.get_structure(),
-            "strategy_config" / strategy_config.get_structure(),
+        ref_keys_params = entities.ReferentialKeysParams(
+            pyth_st_sol_price=ref_keys.pyth_st_sol_price,
+            pyth_sol_price=ref_keys.pyth_sol_price,
+            st_sol_swap_queue=ref_keys.st_sol_swap_queue,
+            ldo_swap_queue=ref_keys.ldo_swap_queue,
+            lido_id=ref_keys.lido_id,
+            lido_state=ref_keys.lido_state,
         )
 
-        built_struct = struct.build(
-            {
-                "keys": {k: str(v) for k, v in vars(ref_keys).items()},
-                "strategy_config": {
-                    "min_ltv": strategy_config.min_ltv,
-                    "max_ltv": strategy_config.max_ltv,
-                    "profit_percent": strategy_config.profit_percent,
-                    "profit_calc_interval": strategy_config.profit_calc_interval,
-                    "max_pool_value": strategy_config.max_pool_value,
-                    "profit_wallet": str(strategy_config.profit_wallet),
-                },
-            }
-        )
-
-        self._instructions.append(
-            TransactionInstruction(
-                keys=self._config_account_references(keys, account_references),
-                program_id=cfg.program_id,
-                data=built_struct,
-            )
+        self._append_instruction(
+            instruction=self.INSTRUCTION_ENUM.enum.Init,
+            acc_keys=acc_keys,
+            data=dict(
+                keys=ref_keys_params.as_dict(),
+                strategy_config=strategy_config.as_dict(),
+            ),
         )
 
         return self
@@ -139,75 +107,70 @@ class LeverageStakingExecutor(BaseExecutor):
             self,
             strategy_config: entities.LeverageStakingConfigExternal,
             admin_authority: PublicKey,
-            leverage_staking_state: PublicKey = None,
-            account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None,
+            la_state: PublicKey = None,
     ):
         """
         Set config
         @param strategy_config: Used to communicate config params in Init and SetConfig
         instructions.
         @param admin_authority:
-        @param account_references:
-        @param leverage_staking_state:
+        @param la_state:
         :return:
         """
 
-        keys = {
-            "leverage_staking_state": (leverage_staking_state, True, False),
-            "admin_authority": (admin_authority, False, True),
-        }
-
-        struct = CStruct("strategy_config" / strategy_config.get_structure())
-        data = struct.build({
-            "strategy_config": {
-                "min_ltv": strategy_config.min_ltv,
-                "max_ltv": strategy_config.max_ltv,
-                "profit_percent": strategy_config.profit_percent,
-                "profit_calc_interval": strategy_config.profit_calc_interval,
-                "max_pool_value": strategy_config.max_pool_value,
-                "profit_wallet": str(strategy_config.profit_wallet),
-            }
-        })
-
-        self._instructions.append(TransactionInstruction(
-            keys=self._config_account_references(keys, account_references),
-            program_id=cfg.program_id,
-            data=data,
-        ))
+        self._append_instruction(
+            instruction=self.INSTRUCTION_ENUM.enum.SetConfig,
+            acc_keys={
+                "leverage_staking_state": (la_state, True, False),
+                "admin_authority": (admin_authority, False, True),
+            },
+            data=dict(strategy_config=strategy_config.as_dict()),
+        )
 
         return self
 
     def deposit(
-            self, amount: int, la_state: PublicKey, admin_authority: PublicKey,
-            account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None,
+            self,
+            amount: int,
+            la_state: PublicKey,
+            admin_authority: PublicKey,
+            source_wallet: PublicKey,
+            target_wallet: PublicKey,
     ):
         """
         Deposit SOL. Change investors SOL to txtSOL tokens.
         @param amount:
-        @param account_references:
+        @param la_state:
+        @param admin_authority:
+        @param source_wallet:
+        @param target_wallet:
         :return:
         """
 
         txt_sol_mint = address.find_txt_sol_mint(la_state)
 
-        keys = {
-            "leverage_staking_state": (la_state, True, False),
-            "admin_authority": (admin_authority, True, True),
-            "spl_token_account": (address.find_txt_sol_wallet(la_state), True, False),
-            "sol_wallet": (address.create_sol_wallet_addr(admin_authority), True, False),
-            "txt_sol_mint": (txt_sol_mint, True, False),
-            "txt_sol_mint_authority": (address.find_txt_sol_mint_authority(txt_sol_mint), False, False),
-            "spl_token_program": (cfg.spl_token_program, False, False),
-            "system_program": (SYS_PROGRAM_ID, False, False)
-        }
-
-        self._instructions.append(TransactionInstruction(
-            keys=self._config_account_references(keys, account_references),
-            program_id=cfg.program_id,
-            data=CStruct("amount" / U64).build({
-                "amount": amount
-            })
-        ))
+        self._append_instruction(
+            instruction=self.INSTRUCTION_ENUM.enum.Deposit,
+            acc_keys={
+                "leverage_staking_state": (la_state, True, False),
+                "source_wallet": (source_wallet, True, True),
+                "target_wallet": (target_wallet, True, False),
+                "sol_wallet": (
+                    address.create_sol_wallet_addr(admin_authority),
+                    True,
+                    False,
+                ),
+                "txt_sol_mint": (txt_sol_mint, True, False),
+                "txt_sol_mint_authority": (
+                    address.find_txt_sol_mint_authority(txt_sol_mint),
+                    False,
+                    False,
+                ),
+                "spl_token_account": (cfg.spl_token_program, False, False),
+                "system_program": (SYS_PROGRAM_ID, False, False),
+            },
+            data=dict(amount=amount),
+        )
 
         return self
 

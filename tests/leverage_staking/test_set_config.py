@@ -1,5 +1,3 @@
-from solana.system_program import create_account
-
 from config import cfg
 from src import entities
 from src.executors import LeverageStakingExecutor
@@ -10,15 +8,12 @@ def test_set_config_success(
     strategy_config: entities.LeverageStakingConfigExternal,
 ):
     la_executor = LeverageStakingExecutor()
-    strategy_config.min_ltv = 10000000000
 
     result = la_executor.set_config(
-        strategy_config, ref_keys.admin_authority,
-        leverage_staking_state=cfg.init_la_state
-    ).execute(
-        cfg.admin_authority.public_key,
-        [cfg.admin_authority]
-    )
+        strategy_config=strategy_config,
+        admin_authority=ref_keys.admin_authority,
+        la_state=cfg.init_la_state,
+    ).execute(fee_payer=cfg.admin_authority.public_key, signers=[cfg.admin_authority])
     print(result)
 
 
