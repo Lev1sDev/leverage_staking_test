@@ -1,3 +1,4 @@
+from solana import system_program
 from solana.publickey import PublicKey
 
 from config import cfg
@@ -11,7 +12,7 @@ SOL_WALLET_SEED = "SW"
 
 def find_txt_sol_mint(leverage_staking_state: PublicKey) -> PublicKey:
     seed = [bytes(leverage_staking_state), TXT_SOL_MINT_SEED]
-    return PublicKey.find_program_address(seed, leverage_staking_state)[0]
+    return PublicKey.find_program_address(seed, cfg.program_id)[0]
 
 
 def find_txt_sol_mint_authority(txt_sol_mint: PublicKey) -> PublicKey:
@@ -32,7 +33,7 @@ def find_operational_authority(leverage_staking_state: PublicKey) -> PublicKey:
 
 def create_sol_wallet_addr(operational_authority: PublicKey) -> PublicKey:
     return PublicKey.create_with_seed(
-        operational_authority, SOL_WALLET_SEED, cfg.program_id
+        operational_authority, SOL_WALLET_SEED, system_program.SYS_PROGRAM_ID
     )
 
 

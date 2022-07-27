@@ -5,6 +5,7 @@ from typing import (
 
 from solana.publickey import PublicKey
 from solana.system_program import SYS_PROGRAM_ID
+from spl.token import constants as spl_consts
 
 from config import cfg
 from src import (
@@ -23,11 +24,11 @@ class LeverageStakingExecutor(BaseExecutor):
     INSTRUCTION_ENUM = ls_instructions
 
     def init(
-            self,
-            ref_keys: entities.ReferentialKeys,
-            strategy_config: entities.LeverageStakingConfigExternal,
-            la_state: PublicKey,
-            founder: PublicKey,
+        self,
+        ref_keys: entities.ReferentialKeys,
+        strategy_config: entities.LeverageStakingConfigExternal,
+        la_state: PublicKey,
+        founder: PublicKey,
     ):
         """
         First stage to initialize program instance.
@@ -104,10 +105,10 @@ class LeverageStakingExecutor(BaseExecutor):
         return self
 
     def set_config(
-            self,
-            strategy_config: entities.LeverageStakingConfigExternal,
-            admin_authority: PublicKey,
-            la_state: PublicKey = None,
+        self,
+        strategy_config: entities.LeverageStakingConfigExternal,
+        admin_authority: PublicKey,
+        la_state: PublicKey = None,
     ):
         """
         Set config
@@ -130,24 +131,24 @@ class LeverageStakingExecutor(BaseExecutor):
         return self
 
     def deposit(
-            self,
-            amount: int,
-            la_state: PublicKey,
-            admin_authority: PublicKey,
-            source_wallet: PublicKey,
-            target_wallet: PublicKey,
+        self,
+        amount: int,
+        la_state: PublicKey,
+        source_wallet: PublicKey,
+        target_wallet: PublicKey,
     ):
         """
         Deposit SOL. Change investors SOL to txtSOL tokens.
         @param amount:
         @param la_state:
-        @param admin_authority:
         @param source_wallet:
         @param target_wallet:
         :return:
         """
 
         txt_sol_mint = address.find_txt_sol_mint(la_state)
+        operational_authority = address.find_operational_authority(la_state)
+        sol_wallet = address.create_sol_wallet_addr(operational_authority)
 
         self._append_instruction(
             instruction=self.INSTRUCTION_ENUM.enum.Deposit,
@@ -156,7 +157,7 @@ class LeverageStakingExecutor(BaseExecutor):
                 "source_wallet": (source_wallet, True, True),
                 "target_wallet": (target_wallet, True, False),
                 "sol_wallet": (
-                    address.create_sol_wallet_addr(admin_authority),
+                    sol_wallet,
                     True,
                     False,
                 ),
@@ -166,7 +167,7 @@ class LeverageStakingExecutor(BaseExecutor):
                     False,
                     False,
                 ),
-                "spl_token_account": (cfg.spl_token_program, False, False),
+                "spl_token_account": (spl_consts.TOKEN_PROGRAM_ID, False, False),
                 "system_program": (SYS_PROGRAM_ID, False, False),
             },
             data=dict(amount=amount),
@@ -175,7 +176,7 @@ class LeverageStakingExecutor(BaseExecutor):
         return self
 
     def increase_leverage(
-            self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
+        self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
     ):
         """
         Increases strategy leverage (i.e. borrows more) if it is allowed by config
@@ -193,7 +194,7 @@ class LeverageStakingExecutor(BaseExecutor):
         """
 
     def claim_withdraw(
-            self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
+        self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
     ):
         """
         Claim SOL transfer(s) for all existing withdrawal requests.
@@ -203,11 +204,32 @@ class LeverageStakingExecutor(BaseExecutor):
         pass
 
     def update_exchange_rate(
-            self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
+        self, la_state: PublicKey, ref_keys: entities.ReferentialKeys
     ):
         """
         Claim SOL transfer(s) for all existing withdrawal requests.
-        @param account_references:
+        @param la_state:
+        @param ref_keys:
         :return:
         """
-        pass
+
+        operational_authority = address.find_operational_authority(la_state)
+        sol_wallet = address.create_sol_wallet_addr(operational_authority)
+
+        self._append_instruction(
+            instruction=self.INSTRUCTION_ENUM.enum.UpdateExchangeRate,
+            acc_keys={
+                "leverage_staking_state": (la_state, True, False),
+                "sol_wallet": (sol_wallet, False, False),
+                "solend_obligation": (address.find_obligation(la_state), False, False),
+                "solend_st_sol_reserve": (ref_keys.solend_st_sol_reserve, False, False),
+                "solend_sol_reserve": (ref_keys.solend_sol_reserve, False, False),
+                "pyth_st_sol_price": (ref_keys.pyth_st_sol_price, False, False),
+                "pyth_sol_price": (ref_keys.pyth_sol_price, False, False),
+                "st_sol_swap_queue": (ref_keys.st_sol_swap_queue, False, False),
+                "ldo_swap_queue": (ref_keys.ldo_swap_queue, False, False),
+            },
+            data={},
+        )
+
+        return self
