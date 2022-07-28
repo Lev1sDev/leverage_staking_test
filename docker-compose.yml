@@ -2,14 +2,12 @@ version: "3.3"
 services:
   leverage_staking:
     environment:
-      - PATH_SOLANA_CLI
       - VALIDATOR
-      - SYSTEM_PROGRAM
-      - SPL_TOKEN_PROGRAM
-      - RENT_SYSVAR
-      - CLOCK_SYSVAR
-      - PROGRAM_ID
-
+      - LEVERAGED_STAKING_CONFIG_PATH
+      - LS_PROGRAM_ID
+      - FEE_PAYER_ACCOUNT
+      - INIT_LEVERAGE_STAKING_STATE
+      - INIT_ADMIN_AUTHORITY
     build: .
     image: "leverage_staking"
     command: [ "make", "test" ]
@@ -18,14 +16,12 @@ services:
 
   dex_connector:
     environment:
-      - PATH_SOLANA_CLI
       - VALIDATOR
-      - SYSTEM_PROGRAM
-      - SPL_TOKEN_PROGRAM
-      - RENT_SYSVAR
-      - CLOCK_SYSVAR
-      - PROGRAM_ID
-
+      - LEVERAGED_STAKING_CONFIG_PATH
+      - LS_PROGRAM_ID
+      - FEE_PAYER_ACCOUNT
+      - INIT_LEVERAGE_STAKING_STATE
+      - INIT_ADMIN_AUTHORITY
     build: .
     image: "leverage_staking"
     command: [ "make", "test" ]
