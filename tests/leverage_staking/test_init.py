@@ -1,25 +1,25 @@
 from solana.keypair import Keypair
 
-from config import cfg
 from src import entities
-from src.executors import LeverageStakingExecutor
 
 
 def test_init_success(
     ref_keys: entities.ReferentialKeys,
+    main_test_account: Keypair,
     strategy_config: entities.LeverageStakingConfigExternal,
 ):
-    la_state = Keypair().public_key
-    la_executor = LeverageStakingExecutor()
+    # # create new state
+    # ls_state = Keypair().public_key
+    #
+    # result = LeverageStakingExecutor().init(
+    #     ref_keys=ref_keys,
+    #     strategy_config=strategy_config,
+    #     ls_state=ls_state,
+    #     funder_account=main_test_account.public_key,
+    # ).execute(fee_payer=main_test_account.public_key, signers=[main_test_account])
 
-    result = la_executor.init(
-        ref_keys=ref_keys,
-        strategy_config=strategy_config,
-        la_state=la_state,
-        founder=cfg.founder_keypair.public_key,
-    ).execute(fee_payer=cfg.founder_keypair.public_key, signers=[cfg.founder_keypair])
-
-    print(result)
+    # print(result)
+    pass
 
 
 def test_re_init_fail(

@@ -1,24 +1,22 @@
-from config import cfg
 from src import entities
-from src.executors import LeverageStakingExecutor
 
 
 def test_set_config_success(
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
 ):
-    la_executor = LeverageStakingExecutor()
-
-    result = la_executor.set_config(
-        strategy_config=strategy_config,
-        admin_authority=cfg.source_keypair.public_key,
-        la_state=cfg.init_la_state,
-    ).execute(fee_payer=cfg.source_keypair.public_key, signers=[cfg.source_keypair])
-    print(result)
+    # la_executor = LeverageStakingExecutor()
+    #
+    # result = la_executor.set_config(
+    #     strategy_config=strategy_config,
+    #     admin_authority=cfg.source_keypair.public_key,
+    #     la_state=cfg.init_la_state,
+    # ).execute(fee_payer=cfg.source_keypair.public_key, signers=[cfg.source_keypair])
+    # print(result)
+    pass
 
 
 def test_set_config_with_incorrect_params(
-    la_executor: LeverageStakingExecutor,
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
 ):
@@ -33,7 +31,6 @@ def test_set_config_with_incorrect_params(
 
 
 def test_set_config_with_incorrect_admin_authority(
-    la_executor: LeverageStakingExecutor,
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
 ):
