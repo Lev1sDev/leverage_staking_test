@@ -1,10 +1,11 @@
 from borsh_construct import (
+    U8,
     U64,
     CStruct,
     Enum,
 )
 
-PUB_KEY_TYPE = U64[32]
+PUB_KEY_TYPE = U8[32]
 
 ref_keys_params = CStruct(
     "pyth_st_sol_price" / PUB_KEY_TYPE,

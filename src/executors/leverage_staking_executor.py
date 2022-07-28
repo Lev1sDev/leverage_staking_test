@@ -108,7 +108,7 @@ class LeverageStakingExecutor(BaseExecutor):
         self,
         strategy_config: entities.LeverageStakingConfigExternal,
         admin_authority: PublicKey,
-        la_state: PublicKey = None,
+        la_state: PublicKey,
     ):
         """
         Set config

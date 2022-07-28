@@ -39,14 +39,13 @@ class LeverageStakingConfigExternal(DataStructure):
     profit_wallet: PublicKey
 
     def as_dict(self):
-        pw = str(self.profit_wallet)
         return {
             "min_ltv": self.min_ltv,
             "max_ltv": self.max_ltv,
             "profit_percent": self.profit_percent,
             "profit_calc_interval": self.profit_calc_interval,
             "max_pool_value": self.max_pool_value,
-            "profit_wallet": pw,
+            "profit_wallet": bytes(self.profit_wallet),
         }
 
 
@@ -60,4 +59,4 @@ class ReferentialKeysParams(DataStructure):
     lido_state: PublicKey
 
     def as_dict(self):
-        return {k: str(v) for k, v in vars(self).items()}
+        return {k: bytes(v) for k, v in vars(self).items()}

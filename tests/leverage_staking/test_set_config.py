@@ -11,9 +11,9 @@ def test_set_config_success(
 
     result = la_executor.set_config(
         strategy_config=strategy_config,
-        admin_authority=ref_keys.admin_authority,
+        admin_authority=cfg.source_keypair.public_key,
         la_state=cfg.init_la_state,
-    ).execute(fee_payer=cfg.admin_authority.public_key, signers=[cfg.admin_authority])
+    ).execute(fee_payer=cfg.source_keypair.public_key, signers=[cfg.source_keypair])
     print(result)
 
 
