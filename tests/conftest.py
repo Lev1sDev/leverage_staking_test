@@ -1,23 +1,21 @@
-import os
-
 import pytest
 import toml
 from solana.publickey import PublicKey
 
-from config import CREDS_DIR
+from config import cfg
 from src import entities
 
 
 @pytest.fixture()
 def ref_keys() -> entities.ReferentialKeys:
-    with open(os.path.join(CREDS_DIR, "leveraged_staking_cli_config.toml")) as f:
+    with open(cfg.ls_config_path) as f:
         data = toml.load(f)["ref_keys"]
         return entities.ReferentialKeys(**{k: PublicKey(v) for k, v in data.items()})
 
 
 @pytest.fixture()
 def strategy_config() -> entities.LeverageStakingConfigExternal:
-    with open(os.path.join(CREDS_DIR, "leveraged_staking_cli_config.toml")) as f:
+    with open(cfg.ls_config_path) as f:
         data = toml.load(f)["strategy_config"]
         return entities.LeverageStakingConfigExternal(
             min_ltv=data["min_ltv"],

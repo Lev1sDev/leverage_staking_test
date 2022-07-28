@@ -1,0 +1,174 @@
+from typing import (
+    Dict,
+    Tuple,
+)
+
+from solana.publickey import PublicKey
+
+from config import cfg
+from src.entities import (
+    LeverageStakingConfigExternal,
+    ReferentialKeys,
+)
+from src.executor import BaseExecutor
+from src.leverage_staking import entities
+from src.leverage_staking.entities import (
+    DepositParams,
+    InitContractParams,
+    ReferentialKeysParams,
+    SetConfigParams,
+    UpdateExchangeRateParams,
+)
+from src.leverage_staking.layout import CONTRACT_LAYOUT
+
+
+class LeverageStakingExecutor(BaseExecutor):
+    """
+    Execute Leverage staking smart contract instructions
+    """
+
+    CONTRACT_LAYOUT = CONTRACT_LAYOUT
+    MAIN_PROGRAM_ID = cfg.LS_PROGRAM_ID
+
+    def init(
+        self,
+        ref_keys: ReferentialKeys,
+        strategy_config: LeverageStakingConfigExternal,
+        ls_state: PublicKey,
+        funder_account: PublicKey,
+    ):
+        """
+        First stage to initialize program instance.
+        @param ls_state: Main state account
+        @param funder_account:
+        @param ref_keys: keys of important accounts which
+            will be used by Leverage Staking for checking input
+            accounts in various instructions.
+        @param strategy_config: Used to communicate config params
+        in Init and SetConfig instructions.
+        :return:
+        """
+        self._append_instruction(
+            instruction_name="Init",
+            acc_keys=InitContractParams(
+                ls_state=ls_state,
+                program_id=self.MAIN_PROGRAM_ID,
+                ref_keys=ref_keys,
+                funding_account=funder_account,
+            ),
+            data=dict(
+                keys=ReferentialKeysParams(
+                    pyth_st_sol_price=ref_keys.pyth_st_sol_price,
+                    pyth_sol_price=ref_keys.pyth_sol_price,
+                    st_sol_swap_queue=ref_keys.st_sol_swap_queue,
+                    ldo_swap_queue=ref_keys.ldo_swap_queue,
+                    lido_id=ref_keys.lido_id,
+                    lido_state=ref_keys.lido_state,
+                ).as_dict(),
+                strategy_config=strategy_config.as_dict(),
+            ),
+        )
+
+        return self
+
+    def set_config(
+        self,
+        strategy_config: LeverageStakingConfigExternal,
+        ls_state: PublicKey,
+        admin_authority: PublicKey,
+    ):
+        """
+        Set config
+        @param strategy_config: Used to communicate config params in Init and SetConfig
+        instructions.
+        @param admin_authority:
+        @param ls_state:
+        :return:
+        """
+
+        self._append_instruction(
+            instruction_name="SetConfig",
+            acc_keys=SetConfigParams(
+                ls_state=ls_state, admin_authority=admin_authority
+            ),
+            data=dict(strategy_config=strategy_config.as_dict()),
+        )
+
+        return self
+
+    def deposit(
+        self,
+        amount: int,
+        ls_state: PublicKey,
+        source_wallet: PublicKey,
+        target_wallet: PublicKey,
+    ):
+        """
+        Deposit SOL. Change investors SOL to txtSOL tokens.
+        @param amount:
+        @param ls_state:
+        @param source_wallet:
+        @param target_wallet:
+        :return:
+        """
+        self._append_instruction(
+            instruction_name="Deposit",
+            acc_keys=DepositParams(
+                amount=amount,
+                ls_state=ls_state,
+                program_id=self.MAIN_PROGRAM_ID,
+                source_wallet=source_wallet,
+                target_wallet=target_wallet,
+            ),
+            data=dict(amount=amount),
+        )
+
+        return self
+
+    def increase_leverage(
+        self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
+    ):
+        """
+        Increases strategy leverage (i.e. borrows more) if it is allowed by config
+        and desirable from business logic perspective.
+        :return:
+        """
+        pass
+
+    def setup_withdraw(self, amount: float, **account_references):
+        """
+        Setup assets withdraw. Withdraw is not momentary process.
+        @param amount:
+        @param account_references:
+        :return:
+        """
+
+    def claim_withdraw(
+        self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
+    ):
+        """
+        Claim SOL transfer(s) for all existing withdrawal requests.
+        @param account_references:
+        :return:
+        """
+        pass
+
+    def update_exchange_rate(
+        self, ls_state: PublicKey, ref_keys: entities.ReferentialKeys
+    ):
+        """
+        Claim SOL transfer(s) for all existing withdrawal requests.
+        @param ls_state:
+        @param ref_keys:
+        :return:
+        """
+
+        self._append_instruction(
+            instruction_name="UpdateExchangeRate",
+            acc_keys=UpdateExchangeRateParams(
+                ls_state=ls_state, ref_keys=ref_keys, program_id=self.MAIN_PROGRAM_ID
+            ),
+            data={},
+        )
+
+        return self

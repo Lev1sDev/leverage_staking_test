@@ -1,4 +1,4 @@
-from .base import BaseExecutor
+from src.executors import BaseExecutor
 
 
 class DexConnectorExecutor(BaseExecutor):

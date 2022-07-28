@@ -1,12 +1,20 @@
 import abc
 from dataclasses import dataclass
+from typing import List
 
 from solana.publickey import PublicKey
+from solana.transaction import AccountMeta
 
 
 class DataStructure(abc.ABC):
     @abc.abstractmethod
     def as_dict(self):
+        pass
+
+
+class AccountKeysStructure(abc.ABC):
+    @abc.abstractmethod
+    def as_account_keys(self) -> List[AccountMeta]:
         pass
 
 
@@ -47,16 +55,3 @@ class LeverageStakingConfigExternal(DataStructure):
             "max_pool_value": self.max_pool_value,
             "profit_wallet": bytes(self.profit_wallet),
         }
-
-
-@dataclass
-class ReferentialKeysParams(DataStructure):
-    pyth_st_sol_price: PublicKey
-    pyth_sol_price: PublicKey
-    st_sol_swap_queue: PublicKey
-    ldo_swap_queue: PublicKey
-    lido_id: PublicKey
-    lido_state: PublicKey
-
-    def as_dict(self):
-        return {k: bytes(v) for k, v in vars(self).items()}

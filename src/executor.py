@@ -1,9 +1,5 @@
 from abc import ABC
-from typing import (
-    Dict,
-    List,
-    Tuple,
-)
+from typing import List
 
 import borsh_construct
 from solana.keypair import Keypair
@@ -16,10 +12,12 @@ from solana.transaction import (
 )
 
 from config import cfg
+from src.entities import AccountKeysStructure
 
 
 class BaseExecutor(ABC):
-    INSTRUCTION_ENUM: borsh_construct.Enum
+    CONTRACT_LAYOUT: borsh_construct.Enum
+    MAIN_PROGRAM_ID: PublicKey
 
     def __init__(self):
         self.__client = Client(cfg.validator)
@@ -27,19 +25,18 @@ class BaseExecutor(ABC):
 
     def _append_instruction(
         self,
-        instruction,
-        acc_keys: Dict[str, Tuple[PublicKey, bool, bool]],
+        instruction_name: str,
+        acc_keys: AccountKeysStructure,
         data: dict,
     ):
-        data = self.INSTRUCTION_ENUM.build(instruction(**data))
+        instruction = getattr(self.CONTRACT_LAYOUT.enum, instruction_name)
+
+        data = self.CONTRACT_LAYOUT.build(instruction(**data))
 
         self.__instructions.append(
             TransactionInstruction(
-                keys=[
-                    AccountMeta(vals[0], is_writable=vals[1], is_signer=vals[2])
-                    for k, vals in acc_keys.items()
-                ],
-                program_id=cfg.program_id,
+                keys=acc_keys.as_account_keys(),
+                program_id=self.MAIN_PROGRAM_ID,
                 data=data,
             )
         )
