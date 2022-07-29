@@ -1,0 +1,87 @@
+from solana.keypair import Keypair
+from solana.rpc.api import Client
+from solana.rpc.core import RPCException
+
+from config import cfg
+from src import entities
+from tests.leverage_staking.test_deposit.call_instruction import call
+
+
+def test_success_deposit_transaction(
+        ref_keys: entities.ReferentialKeys,
+        main_test_account: Keypair,
+        spl_txt_sol_account: Keypair,
+):
+    """
+    Test check success deposit transaction
+    @param ref_keys:
+    @param main_test_account:
+    @param spl_txt_sol_account:
+    """
+    try:
+        call(
+            ref_keys=ref_keys,
+            amount=1,
+            main_test_account=main_test_account,
+            spl_txt_sol_account=spl_txt_sol_account
+        )
+    except RPCException as exc:
+        assert False, exc
+
+
+def test_success_deposit_balance_source_wallet(
+        ref_keys: entities.ReferentialKeys,
+        main_test_account: Keypair,
+        spl_txt_sol_account: Keypair,
+):
+    """
+    Test check debit SOL tokens from source wallet
+    @param ref_keys:
+    @param main_test_account:
+    @param spl_txt_sol_account:
+    """
+    client = Client(cfg.validator)
+
+    pre_main_acc_balance = client.get_balance(
+        main_test_account.public_key)["result"]["value"]
+
+    call(
+        ref_keys=ref_keys,
+        amount=1,
+        main_test_account=main_test_account,
+        spl_txt_sol_account=spl_txt_sol_account
+    )
+
+    post_main_acc_balance = client.get_balance(
+        main_test_account.public_key)["result"]["value"]
+
+    assert float(pre_main_acc_balance) > float(post_main_acc_balance)
+
+
+def test_success_deposit_balance_target_wallet(
+        ref_keys: entities.ReferentialKeys,
+        main_test_account: Keypair,
+        spl_txt_sol_account: Keypair,
+):
+    """
+    Test check credit txtSOL tokens to target wallet
+    @param ref_keys:
+    @param main_test_account:
+    @param spl_txt_sol_account:
+    """
+    client = Client(cfg.validator)
+
+    pre_txt_sol_acc_balance = client.get_token_account_balance(
+        spl_txt_sol_account.public_key)["result"]["value"]["amount"]
+
+    call(
+        ref_keys=ref_keys,
+        amount=1,
+        main_test_account=main_test_account,
+        spl_txt_sol_account=spl_txt_sol_account
+    )
+
+    post_txt_sol_acc_balance = client.get_token_account_balance(
+        spl_txt_sol_account.public_key)["result"]["value"]["amount"]
+
+    assert float(post_txt_sol_acc_balance) > float(pre_txt_sol_acc_balance)
