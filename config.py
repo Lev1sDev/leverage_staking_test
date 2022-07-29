@@ -10,7 +10,7 @@ from solana.publickey import PublicKey
 load_dotenv()
 
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
-CREDS_DIR = os.path.join(ROOT_DIR, ".creds")
+CREDS_DIR = os.path.join(ROOT_DIR, '.creds')
 
 
 class PublicKeyProvider(EnvironmentProvider):
@@ -27,7 +27,7 @@ class PublicKeyProvider(EnvironmentProvider):
 class KeyPairProvider(EnvironmentProvider):
     def get(self, name: str) -> Keypair:
         file_name = super().get(name)
-        with open(file_name) as f:
+        with open(os.path.join(CREDS_DIR, file_name)) as f:
             return Keypair.from_seed(json.loads(f.read())[:32])
 
 

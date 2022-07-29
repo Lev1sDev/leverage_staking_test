@@ -1,9 +1,9 @@
 from src import entities
 
 
-def test_set_config_success(
-    ref_keys: entities.ReferentialKeys,
-    strategy_config: entities.LeverageStakingConfigExternal,
+def test_set_config_success_transaction(
+        ref_keys: entities.ReferentialKeys,
+        strategy_config: entities.LeverageStakingConfigExternal,
 ):
     # la_executor = LeverageStakingExecutor()
     #
@@ -17,8 +17,8 @@ def test_set_config_success(
 
 
 def test_set_config_with_incorrect_params(
-    ref_keys: entities.ReferentialKeys,
-    strategy_config: entities.LeverageStakingConfigExternal,
+        ref_keys: entities.ReferentialKeys,
+        strategy_config: entities.LeverageStakingConfigExternal,
 ):
     # TODO parametrize ref_keys fields or strategy config
     # (
@@ -31,8 +31,8 @@ def test_set_config_with_incorrect_params(
 
 
 def test_set_config_with_incorrect_admin_authority(
-    ref_keys: entities.ReferentialKeys,
-    strategy_config: entities.LeverageStakingConfigExternal,
+        ref_keys: entities.ReferentialKeys,
+        strategy_config: entities.LeverageStakingConfigExternal,
 ):
     # fake_admin_authority = PublicKey(1)
 

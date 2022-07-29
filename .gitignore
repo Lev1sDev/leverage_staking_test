@@ -1,9 +1,9 @@
 # python cache files
 *__pycache__*
 .pytest_cache
-
-.creds
 .env
+.creds
+bash_scripts/.env
 # log files
 log/*
 *.log
