@@ -8,7 +8,7 @@ services:
     command: [ "make", "test" ]
     volumes:
       - ./report_results/leverage_staking:/app/reports
-      - /home/puvka/sol:/app/.creds
+      - /home/sol:/app/.creds
 
   dex_connector:
     env_file:
@@ -18,4 +18,4 @@ services:
     command: [ "make", "test" ]
     volumes:
       - ./report_results/dex_connector:/app/reports
-      - /home/puvka/sol:/app/.creds
+      - /home/sol:/app/.creds
