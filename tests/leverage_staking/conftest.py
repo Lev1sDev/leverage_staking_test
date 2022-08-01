@@ -18,7 +18,7 @@ def spl_txt_sol_account() -> Keypair:
     mint = address.find_txt_sol_mint(cfg.init_ls_state, cfg.LS_PROGRAM_ID)
     account = utils.create_spl_token_account(cfg.fee_payer_account, mint)
     # Waiting while account has been created in cluster
-    time.sleep(1)
+    time.sleep(15)
     return account
 
 
