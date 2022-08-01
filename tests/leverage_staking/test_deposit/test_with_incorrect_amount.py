@@ -1,20 +1,14 @@
-from typing import Union
-
 import pytest
-from construct import FormatFieldError
 from solana.keypair import Keypair
 from solana.rpc.api import Client
 from solana.rpc.core import RPCException
 
 from config import cfg
 from src import entities
-from tests.leverage_staking.test_deposit.call_instruction import call
+from tests.leverage_staking.test_deposit.conftest import call_instruction
 
 LESS_MIN_AMOUNT = 0
 MORE_MAX_AMOUNT = 100000000000001
-NEGATIVE_AMOUNT = -1
-FLOAT_AMOUNT = 0.1
-STRING_AMOUNT = "1"
 
 
 @pytest.mark.parametrize("amount", [LESS_MIN_AMOUNT, MORE_MAX_AMOUNT])
@@ -35,7 +29,7 @@ def test_fail_deposit_transaction(
     """
 
     with pytest.raises(RPCException):
-        call(
+        call_instruction(
             ref_keys=ref_keys,
             amount=amount,
             main_test_account=main_test_account,
@@ -43,33 +37,9 @@ def test_fail_deposit_transaction(
         )
 
 
-@pytest.mark.parametrize("amount", [NEGATIVE_AMOUNT, FLOAT_AMOUNT, STRING_AMOUNT])
-def test_fail_deposit_format_amount(
-    amount: Union[int, float, str],
-    ref_keys: entities.ReferentialKeys,
-    strategy_config: entities.LeverageStakingConfigExternal,
-    main_test_account: Keypair,
-    spl_txt_sol_account: Keypair,
-):
-    """
-    Test check format field error with incorrect format amount
-    @param amount:
-    @param ref_keys:
-    @param strategy_config:
-    @param main_test_account:
-    @param spl_txt_sol_account:
-    """
-
-    with pytest.raises(FormatFieldError):
-        call(
-            ref_keys=ref_keys,
-            amount=amount,
-            main_test_account=main_test_account,
-            spl_txt_sol_account=spl_txt_sol_account,
-        )
-
-
+@pytest.mark.parametrize("amount", [LESS_MIN_AMOUNT, MORE_MAX_AMOUNT])
 def test_fail_deposit_balance_source_wallet(
+    amount: int,
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
     main_test_account: Keypair,
@@ -77,6 +47,7 @@ def test_fail_deposit_balance_source_wallet(
 ):
     """
     Test check balance source wallet when transaction fail
+    @param amount:
     @param ref_keys:
     @param strategy_config:
     @param main_test_account:
@@ -89,9 +60,9 @@ def test_fail_deposit_balance_source_wallet(
     ]
 
     try:
-        call(
+        call_instruction(
             ref_keys=ref_keys,
-            amount=LESS_MIN_AMOUNT,
+            amount=amount,
             main_test_account=main_test_account,
             spl_txt_sol_account=spl_txt_sol_account,
         )
@@ -105,7 +76,9 @@ def test_fail_deposit_balance_source_wallet(
     assert float(pre_main_acc_balance) == float(post_main_acc_balance)
 
 
+@pytest.mark.parametrize("amount", [LESS_MIN_AMOUNT, MORE_MAX_AMOUNT])
 def test_fail_deposit_balance_target_wallet(
+    amount: int,
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
     main_test_account: Keypair,
@@ -113,6 +86,7 @@ def test_fail_deposit_balance_target_wallet(
 ):
     """
     Test check balance target wallet when transaction fail
+    @param amount:
     @param ref_keys:
     @param strategy_config:
     @param main_test_account:
@@ -125,9 +99,9 @@ def test_fail_deposit_balance_target_wallet(
     )["result"]["value"]["amount"]
 
     try:
-        call(
+        call_instruction(
             ref_keys=ref_keys,
-            amount=LESS_MIN_AMOUNT,
+            amount=amount,
             main_test_account=main_test_account,
             spl_txt_sol_account=spl_txt_sol_account,
         )

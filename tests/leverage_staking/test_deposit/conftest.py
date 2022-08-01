@@ -1,11 +1,13 @@
 from solana.keypair import Keypair
 
 from config import cfg
-from src import entities
-from src.leverage_staking import LeverageStakingExecutor
+from src.leverage_staking import (
+    LeverageStakingExecutor,
+    entities,
+)
 
 
-def call(
+def call_instruction(
     ref_keys: entities.ReferentialKeys,
     amount: int,
     main_test_account: Keypair,

@@ -4,7 +4,7 @@ from solana.rpc.core import RPCException
 
 from config import cfg
 from src import entities
-from tests.leverage_staking.test_deposit.call_instruction import call
+from tests.leverage_staking.test_deposit.conftest import call_instruction
 
 
 def test_success_deposit_transaction(
@@ -19,7 +19,7 @@ def test_success_deposit_transaction(
     @param spl_txt_sol_account:
     """
     try:
-        call(
+        call_instruction(
             ref_keys=ref_keys,
             amount=1,
             main_test_account=main_test_account,
@@ -46,7 +46,7 @@ def test_success_deposit_balance_source_wallet(
         "value"
     ]
 
-    call(
+    call_instruction(
         ref_keys=ref_keys,
         amount=1,
         main_test_account=main_test_account,
@@ -77,7 +77,7 @@ def test_success_deposit_balance_target_wallet(
         spl_txt_sol_account.public_key
     )["result"]["value"]["amount"]
 
-    call(
+    call_instruction(
         ref_keys=ref_keys,
         amount=1,
         main_test_account=main_test_account,
