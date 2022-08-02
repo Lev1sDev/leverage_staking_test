@@ -3,15 +3,13 @@ from solana.publickey import PublicKey
 
 TXT_SOL_MINT_SEED = b"TXTM"
 ST_SOL_WALLET_SEED = b"STSW"
-TXT_SOL_WALLET_SEED = b"TXTWS"
+TXT_SOL_WALLET_SEED = b"TXTS"
 OBLIGATION_SEED = b"OBLG"
 SOL_WALLET_SEED = "SW"
 
 
-def find_txt_sol_mint(
-    leverage_staking_state: PublicKey, program_id: PublicKey
-) -> PublicKey:
-    seed = [bytes(leverage_staking_state), TXT_SOL_MINT_SEED]
+def find_txt_sol_mint(ls_state: PublicKey, program_id: PublicKey) -> PublicKey:
+    seed = [bytes(ls_state), TXT_SOL_MINT_SEED]
     return PublicKey.find_program_address(seed, program_id)[0]
 
 
@@ -21,20 +19,14 @@ def find_txt_sol_mint_authority(
     return PublicKey.find_program_address([bytes(txt_sol_mint)], program_id)[0]
 
 
-def find_st_sol_wallet(
-    leverage_staking_state: PublicKey, program_id: PublicKey
-) -> PublicKey:
+def find_st_sol_wallet(ls_state: PublicKey, program_id: PublicKey) -> PublicKey:
     return PublicKey.find_program_address(
-        [bytes(leverage_staking_state), ST_SOL_WALLET_SEED], program_id
+        [bytes(ls_state), ST_SOL_WALLET_SEED], program_id
     )[0]
 
 
-def find_operational_authority(
-    leverage_staking_state: PublicKey, program_id: PublicKey
-) -> PublicKey:
-    return PublicKey.find_program_address([bytes(leverage_staking_state)], program_id)[
-        0
-    ]
+def find_operational_authority(ls_state: PublicKey, program_id: PublicKey) -> PublicKey:
+    return PublicKey.find_program_address([bytes(ls_state)], program_id)[0]
 
 
 def create_sol_wallet_addr(operational_authority: PublicKey) -> PublicKey:
@@ -49,9 +41,7 @@ def find_txt_sol_wallet(leverage_staking_state: PublicKey, program_id: PublicKey
     )[0]
 
 
-def find_obligation(
-    leverage_staking_state: PublicKey, program_id: PublicKey
-) -> PublicKey:
+def find_obligation(ls_state: PublicKey, program_id: PublicKey) -> PublicKey:
     return PublicKey.find_program_address(
-        [bytes(leverage_staking_state), OBLIGATION_SEED], program_id
+        [bytes(ls_state), OBLIGATION_SEED], program_id
     )[0]

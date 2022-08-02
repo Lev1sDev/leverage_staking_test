@@ -44,7 +44,9 @@ class InitContractParams(AccountKeysStructure):
         txt_sol_mint_authority = address.find_txt_sol_mint_authority(
             txt_sol_mint, program_id
         )
-        sol_wallet = address.create_sol_wallet_addr(ref_keys.admin_authority)
+        operational_authority = address.find_operational_authority(ls_state, program_id)
+        sol_wallet = address.create_sol_wallet_addr(operational_authority)
+
         st_sol_wallet = address.find_st_sol_wallet(ls_state, program_id)
         txt_sol_wallet = address.find_txt_sol_wallet(ls_state, program_id)
         obligation = address.find_obligation(ls_state, program_id)
@@ -67,7 +69,7 @@ class InitContractParams(AccountKeysStructure):
                 ref_keys.solend_st_sol_reserve, is_writable=False, is_signer=False
             ),
             AccountMeta(ref_keys.st_sol_mint, is_writable=False, is_signer=False),
-            AccountMeta(ref_keys.admin_authority, is_writable=False, is_signer=False),
+            AccountMeta(operational_authority, is_writable=False, is_signer=False),
             AccountMeta(txt_sol_mint_authority, is_writable=False, is_signer=False),
             AccountMeta(SYS_PROGRAM_ID, is_writable=False, is_signer=False),
             AccountMeta(

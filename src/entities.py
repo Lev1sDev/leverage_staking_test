@@ -17,6 +17,9 @@ class AccountKeysStructure(abc.ABC):
     def as_account_keys(self) -> List[AccountMeta]:
         pass
 
+    def as_dict(self):
+        return {k: str(v) for k, v in vars(self).items()}
+
 
 @dataclass
 class ReferentialKeys(DataStructure):

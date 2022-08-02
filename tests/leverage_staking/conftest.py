@@ -1,3 +1,4 @@
+import logging
 import time
 
 import pytest
@@ -9,16 +10,17 @@ from src import (
     utils,
 )
 
+logger = logging.getLogger(__name__)
 
-@pytest.fixture(autouse=True, scope="session")
+
+@pytest.fixture(scope="session")
 def spl_txt_sol_account() -> Keypair:
     """
     Spl txt sol account
     """
-    mint = address.find_txt_sol_mint(cfg.init_ls_state, cfg.LS_PROGRAM_ID)
+    mint = address.find_txt_sol_mint(cfg.init_ls_state, cfg.ls_program_id)
     account = utils.create_spl_token_account(cfg.fee_payer_account, mint)
-    # Waiting while account has been created in cluster
-    time.sleep(15)
+
     return account
 
 

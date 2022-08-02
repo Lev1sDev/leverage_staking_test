@@ -1,3 +1,5 @@
+import json
+import logging
 from abc import ABC
 from typing import List
 
@@ -6,13 +8,14 @@ from solana.keypair import Keypair
 from solana.publickey import PublicKey
 from solana.rpc.api import Client
 from solana.transaction import (
-    AccountMeta,
     Transaction,
     TransactionInstruction,
 )
 
 from config import cfg
 from src.entities import AccountKeysStructure
+
+logger = logging.getLogger(__name__)
 
 
 class BaseExecutor(ABC):
@@ -33,6 +36,14 @@ class BaseExecutor(ABC):
 
         data = self.CONTRACT_LAYOUT.build(instruction(**data))
 
+        logger.info(
+            (
+                f"Append instruction {instruction_name} with: \n"
+                f"Account Keys: \n {json.dumps(acc_keys.as_dict(), sort_keys=True, indent=4)} \n"
+                f"Data: \n {data}"
+            )
+        )
+
         self.__instructions.append(
             TransactionInstruction(
                 keys=acc_keys.as_account_keys(),
@@ -49,6 +60,14 @@ class BaseExecutor(ABC):
         if not self.__instructions:
             raise ValueError("Executor has no instructions")
 
+        logger.info(
+            (
+                f"Execute transaction with:\n"
+                f"Fee Payer: {fee_payer}\n"
+                f"Signers: {fee_payer}\n"
+            )
+        )
+
         transaction = Transaction(
             fee_payer=fee_payer,
             recent_blockhash=self.__get_recent_blockhash(),
@@ -56,6 +75,9 @@ class BaseExecutor(ABC):
         )
 
         result = self.__client.send_transaction(transaction, *signers)
+
+        logger.info(f"Transaction success - signature: {result['result']}")
+
         self.reset()
 
         return result

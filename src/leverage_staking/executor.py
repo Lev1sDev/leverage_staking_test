@@ -28,7 +28,7 @@ class LeverageStakingExecutor(BaseExecutor):
     """
 
     CONTRACT_LAYOUT = CONTRACT_LAYOUT
-    MAIN_PROGRAM_ID = cfg.LS_PROGRAM_ID
+    MAIN_PROGRAM_ID = cfg.ls_program_id
 
     def init(
         self,

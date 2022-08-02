@@ -4,7 +4,10 @@ import pytest
 import toml
 from solana.publickey import PublicKey
 
-from config import cfg, CREDS_DIR
+from config import (
+    CREDS_DIR,
+    cfg,
+)
 from src import entities
 
 
