@@ -2,6 +2,7 @@ import abc
 from dataclasses import dataclass
 from typing import List
 
+from construct import Container
 from solana.publickey import PublicKey
 from solana.transaction import AccountMeta
 
@@ -58,3 +59,11 @@ class LeverageStakingConfigExternal(DataStructure):
             "max_pool_value": self.max_pool_value,
             "profit_wallet": bytes(self.profit_wallet),
         }
+
+    @classmethod
+    def from_parsed_struct(cls, data: Container) -> "LeverageStakingConfigExternal":
+        data_as_dict = dict(data)
+        del data_as_dict['_io']
+        wallet = PublicKey(bytes(data_as_dict['profit_wallet']))
+        data_as_dict['profit_wallet'] = wallet
+        return cls(**data_as_dict)
