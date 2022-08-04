@@ -11,6 +11,7 @@ from src import (
     address,
     entities,
 )
+from src.utils import prepare_rpc_exception
 
 from .conftest import call_instruction
 
@@ -46,13 +47,21 @@ CONTRACT_ACCOUNTS_DATA = [
 
 
 def test_init_transaction_success(
-    ref_keys: entities.ReferentialKeys,
-    new_ls_state: Keypair,
-    main_test_account: Keypair,
-    strategy_config: entities.LeverageStakingConfigExternal,
+        ref_keys: entities.ReferentialKeys,
+        new_ls_state: Keypair,
+        main_test_account: Keypair,
+        strategy_config: entities.LeverageStakingConfigExternal,
 ):
     """
-    Success init contract
+        Init leveraged staking state account
+        Given
+            - referential keys
+            - strategy config
+            - Default main test account(fee payer)
+        When
+            - Init contract with correct referential keys and strategy config
+        Then
+            - Transaction success return correct signature
     """
     try:
         call_instruction(
@@ -63,21 +72,32 @@ def test_init_transaction_success(
             fee_payer=main_test_account,
         )
     except RPCException as exc:
-        assert False, exc
+        assert False, prepare_rpc_exception(exc)
 
 
 @pytest.mark.parametrize(
     "account_name,account_size,account_address_fn", CONTRACT_ACCOUNTS_DATA
 )
 def test_account_is_created_after_init(
-    ref_keys: entities.ReferentialKeys,
-    strategy_config: entities.LeverageStakingConfigExternal,
-    new_ls_state: Keypair,
-    main_test_account: Keypair,
-    account_name: str,
-    account_size: int,
-    account_address_fn,
+        ref_keys: entities.ReferentialKeys,
+        strategy_config: entities.LeverageStakingConfigExternal,
+        new_ls_state: Keypair,
+        main_test_account: Keypair,
+        account_name: str,
+        account_size: int,
+        account_address_fn,
 ):
+    """
+        Check account created after init instruction(parametrized)
+        Given
+            - referential keys
+            - strategy config
+            - Default main test account(fee payer)
+        When
+            - Init contract with correct referential keys and strategy config
+        Then
+            - Current account success created
+    """
     call_instruction(
         ref_keys=ref_keys,
         strategy_config=strategy_config,
@@ -95,7 +115,7 @@ def test_account_is_created_after_init(
     resp = client.get_account_info(acc_key)
 
     assert (
-        resp["result"]["value"] is not None
+            resp["result"]["value"] is not None
     ), f"Account {account_name} not found after init instruction"
 
 
@@ -103,16 +123,24 @@ def test_account_is_created_after_init(
     "account_name,account_size,account_address_fn", CONTRACT_ACCOUNTS_DATA
 )
 def test_account_is_rent_exempt_after_init(
-    ref_keys: entities.ReferentialKeys,
-    strategy_config: entities.LeverageStakingConfigExternal,
-    new_ls_state: Keypair,
-    main_test_account: Keypair,
-    account_name: str,
-    account_size: int,
-    account_address_fn,
+        ref_keys: entities.ReferentialKeys,
+        strategy_config: entities.LeverageStakingConfigExternal,
+        new_ls_state: Keypair,
+        main_test_account: Keypair,
+        account_name: str,
+        account_size: int,
+        account_address_fn,
 ):
     """
-    Test account is rent exempt after init
+        Check account is rent exempt after init instruction(parametrized)
+        Given
+            - referential keys
+            - strategy config
+            - Default main test account(fee payer)
+        When
+            - Init contract with correct referential keys and strategy config
+        Then
+            - Current account has a correct balance
     """
     call_instruction(
         ref_keys=ref_keys,
@@ -134,5 +162,5 @@ def test_account_is_rent_exempt_after_init(
     actual_balance = resp["result"]["value"]["lamports"]
 
     assert (
-        actual_balance >= min_balance
+            actual_balance >= min_balance
     ), f"Balance for account {account_name} incorrect"

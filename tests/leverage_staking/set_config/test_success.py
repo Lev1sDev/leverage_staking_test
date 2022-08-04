@@ -1,3 +1,4 @@
+import logging
 from typing import Union
 
 import pytest
@@ -11,9 +12,8 @@ from src.entities import (
     ReferentialKeys,
 )
 from src.leverage_staking.layout import LS_STATE_ACCOUNT_LAYOUT
-from src.utils import get_account_info
+from src.utils import get_account_info, prepare_rpc_exception
 from .conftest import call_instruction
-import logging
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +23,16 @@ def test_success_transaction(
         strategy_config: LeverageStakingConfigExternal,
         main_test_account: Keypair,
 ):
+    """
+        Set config transaction success sent
+        Given
+            - Initialized Leveraged staking state account
+            - Default main test account(fee payer)
+        When
+            - Execute set config with correct strategy config params
+        Then
+            - Transaction success return correct signature
+    """
     try:
         call_instruction(
             strategy_config=strategy_config,
@@ -31,7 +41,7 @@ def test_success_transaction(
             admin_authority=main_test_account,
         )
     except RPCException as exc:
-        assert False, exc
+        assert False, prepare_rpc_exception(exc)
 
 
 @pytest.mark.parametrize(
@@ -50,6 +60,16 @@ def test_success_change_strategy_config(
         key: str,
         value: Union[int, PublicKey]
 ):
+    """
+        Check (parametrize strategy config params)
+        Given
+            - Initialized Leveraged staking state account
+            - Default main test account(fee payer)
+        When
+            - Execute set config with correct strategy config param
+        Then
+            - Current value changed in leveraged staking state account
+    """
     logger.info(f'Check strategy config key {key}, value - {value}')
     setattr(strategy_config, key, value)
 

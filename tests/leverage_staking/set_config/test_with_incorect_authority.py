@@ -14,6 +14,17 @@ def test_set_config_fail_with_other_authority(
         ref_keys: entities.ReferentialKeys,
         main_test_account: Keypair
 ):
+    """
+        Set config with incorrect admin authority
+        Given
+            - Initialized Leveraged staking state account with
+            - Default main test account(fee payer)
+            - New admin_authority different from Init LS state account admin_authority
+        When
+            - Execute set config with new admin_authority
+        Then
+            - Transaction must be return RpcException
+    """
     incorrect_admin_authority = Keypair()
 
     with pytest.raises(RPCException):
@@ -30,6 +41,17 @@ def test_check_strategy_config_data(
         ref_keys: entities.ReferentialKeys,
         main_test_account: Keypair
 ):
+    """
+        Test strategy config after set config with incorreect admin_authority
+        Given
+            - Initialized Leveraged staking state account with
+            - Default main test account(fee payer)
+            - New admin_authority different from Init LS state account admin_authority
+        When
+            - Execute set config with new admin_authority
+        Then
+            - strategy config data in leveraged staking state account not changed
+    """
     incorrect_admin_authority = Keypair()
 
     try:

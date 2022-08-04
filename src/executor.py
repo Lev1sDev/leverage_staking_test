@@ -27,22 +27,22 @@ class BaseExecutor(ABC):
         self.__instructions = []
 
     def _append_instruction(
-        self,
-        instruction_name: str,
-        acc_keys: AccountKeysStructure,
-        data: dict,
+            self,
+            instruction_name: str,
+            acc_keys: AccountKeysStructure,
+            data: dict,
     ):
         instruction = getattr(self.CONTRACT_LAYOUT.enum, instruction_name)
-
-        data = self.CONTRACT_LAYOUT.build(instruction(**data))
 
         logger.info(
             (
                 f"Append instruction {instruction_name} with: \n"
                 f"Account Keys: \n {json.dumps(acc_keys.as_dict(), sort_keys=True, indent=4)} \n"
-                f"Data: \n {data}"
+                f"Data: \n {json.dumps(data, sort_keys=True, indent=4, default=str)}"
             )
         )
+
+        data = self.CONTRACT_LAYOUT.build(instruction(**data))
 
         self.__instructions.append(
             TransactionInstruction(

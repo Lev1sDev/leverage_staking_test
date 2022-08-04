@@ -14,7 +14,14 @@ def test_assert_exception_after_re_init_contract(
     strategy_config: entities.LeverageStakingConfigExternal,
 ):
     """
-    Test re init contract
+        Re init leveraged staking state account
+        Given
+            - referential keys
+            - Default main test account(fee payer)
+        When
+            - Init contract twice in difference transactions
+        Then
+            - Transaction must be return RpcException
     """
     call_instruction(
         ref_keys=ref_keys,

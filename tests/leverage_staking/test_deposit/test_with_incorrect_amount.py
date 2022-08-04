@@ -20,12 +20,16 @@ def test_fail_deposit_transaction(
     spl_txt_sol_account: Keypair,
 ):
     """
-    Test check fail transaction with incorrect amount
-    @param amount:
-    @param ref_keys:
-    @param strategy_config:
-    @param main_test_account:
-    @param spl_txt_sol_account:
+        Deposit with incorrect amount
+        Given
+            - Initialized Leveraged staking state account
+            - main test account (Source wallet)
+            - Spl token account (Target wallet)
+            - amount (SOL)
+        When
+            - Send instruction deposit with incorrect amount
+        Then
+            - Transaction must be return RpcException
     """
 
     with pytest.raises(RPCException):
@@ -46,12 +50,16 @@ def test_fail_deposit_balance_source_wallet(
     spl_txt_sol_account: Keypair,
 ):
     """
-    Test check balance source wallet when transaction fail
-    @param amount:
-    @param ref_keys:
-    @param strategy_config:
-    @param main_test_account:
-    @param spl_txt_sol_account:
+        Check source wallet after incorrect Deposit
+        Given
+            - Initialized Leveraged staking state account
+            - main test account (Source wallet)
+            - Spl token account (Target wallet)
+            - amount (SOL)
+        When
+            - Send instruction deposit with incorrect amount
+        Then
+            - Source wallet has correct balance
     """
     client = Client(cfg.validator)
 
@@ -85,12 +93,16 @@ def test_fail_deposit_balance_target_wallet(
     spl_txt_sol_account: Keypair,
 ):
     """
-    Test check balance target wallet when transaction fail
-    @param amount:
-    @param ref_keys:
-    @param strategy_config:
-    @param main_test_account:
-    @param spl_txt_sol_account:
+        Check target wallet after incorrect Deposit
+        Given
+            - Initialized Leveraged staking state account
+            - main test account (Source wallet)
+            - Spl token account (Target wallet)
+            - amount (SOL)
+        When
+            - Send instruction deposit with incorrect amount
+        Then
+            - Target wallet has correct balance
     """
     client = Client(cfg.validator)
 

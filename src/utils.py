@@ -1,3 +1,4 @@
+import json
 import logging
 import time
 
@@ -6,6 +7,7 @@ from solana import system_program
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
 from solana.rpc.api import Client
+from solana.rpc.core import RPCException
 from solana.transaction import Transaction
 from solana.utils.helpers import decode_byte_string
 from spl.token import (
@@ -19,7 +21,7 @@ logger = logging.getLogger(__name__)
 
 
 def create_new_account(
-    main_account: Keypair, program_id: PublicKey, lamports: int = None, space: int = 1
+        main_account: Keypair, program_id: PublicKey, lamports: int = None, space: int = 1
 ):
     client = Client(cfg.validator)
 
@@ -107,3 +109,7 @@ def get_account_info(pub_key: PublicKey, layout: CStruct):
     data = layout.parse(d_resp)
 
     return data
+
+
+def prepare_rpc_exception(exc: RPCException) -> str:
+    return json.dumps(exc.args[0], sort_keys=True, indent=4)

@@ -3,12 +3,58 @@ import os
 import pytest
 import toml
 from solana.publickey import PublicKey
+from py.xml import html
 
 from config import (
     CREDS_DIR,
     cfg,
 )
 from src import entities
+
+
+def pytest_html_results_table_header(cells):
+    cells.insert(2, html.th('Description'))
+    # remove link col
+    del cells[-1]
+
+
+def pytest_html_results_table_row(report, cells):
+    title = report.doc_string.split('Given')[0].strip()
+    cells.insert(2, html.td(title))
+    # remove link col
+    del cells[-1]
+
+
+def pytest_html_results_table_html(report, data):
+    scenario = html.div(
+        html.div(
+            html.h3('Scenario', class_='scenario__title'),
+            html.p(report.doc_string, class_='scenario__content'),
+            class_="scenario"
+        ),
+        html.div(
+            html.h3('Log result', class_='log_result__title'),
+            html.p(report.log_result, class_='log_result__content'),
+            class_="log_result"
+        ),
+        class_="test_info"
+    )
+    data.insert(0, scenario)
+    data.insert(1, html.div(
+        html.h3('Error trace')
+    ))
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    report = outcome.get_result()
+    report.doc_string = item.function.__doc__
+
+    if report.when == 'teardown':
+        log_result = '\n'.join([i[1] for i in report.sections])
+        report.sections = []
+        report.log_result = log_result
 
 
 @pytest.fixture()
