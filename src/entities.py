@@ -63,7 +63,7 @@ class LeverageStakingConfigExternal(DataStructure):
     @classmethod
     def from_parsed_struct(cls, data: Container) -> "LeverageStakingConfigExternal":
         data_as_dict = dict(data)
-        del data_as_dict['_io']
-        wallet = PublicKey(bytes(data_as_dict['profit_wallet']))
-        data_as_dict['profit_wallet'] = wallet
+        del data_as_dict["_io"]
+        wallet = PublicKey(bytes(data_as_dict["profit_wallet"]))
+        data_as_dict["profit_wallet"] = wallet
         return cls(**data_as_dict)

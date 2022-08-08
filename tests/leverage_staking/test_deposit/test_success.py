@@ -13,15 +13,15 @@ def test_success_deposit_transaction(
     spl_txt_sol_account: Keypair,
 ):
     """
-        Check success deposit transaction
-        Given
-            - Initialized Leveraged staking state account
-            - main test account (Source wallet)
-            - Spl token account (Target wallet)
-        When
-            - Send instruction deposit(1 SOL) from Source wallet to Target wallet
-        Then
-            - Transaction success return correct signature
+    Check success deposit transaction
+    Given
+        - Initialized Leveraged staking state account
+        - main test account (Source wallet)
+        - Spl token account (Target wallet)
+    When
+        - Send instruction deposit(1 SOL) from Source wallet to Target wallet
+    Then
+        - Transaction success return correct signature
     """
     try:
         call_instruction(
@@ -40,15 +40,15 @@ def test_success_deposit_balance_source_wallet(
     spl_txt_sol_account: Keypair,
 ):
     """
-        Check source wallet balance after deposit
-        Given
-            - Initialized Leveraged staking state account
-            - main test account (Source wallet)
-            - Spl token account (Target wallet)
-        When
-            - Send instruction deposit(1 SOL) from Source wallet to Target wallet
-        Then
-            - Source wallet has correct balance
+    Check source wallet balance after deposit
+    Given
+        - Initialized Leveraged staking state account
+        - main test account (Source wallet)
+        - Spl token account (Target wallet)
+    When
+        - Send instruction deposit(1 SOL) from Source wallet to Target wallet
+    Then
+        - Source wallet has correct balance
     """
     client = Client(cfg.validator)
 
@@ -76,15 +76,15 @@ def test_success_deposit_balance_target_wallet(
     spl_txt_sol_account: Keypair,
 ):
     """
-        Check target wallet balance after deposit
-        Given
-            - Initialized Leveraged staking state account
-            - main test account (Source wallet)
-            - Spl token account (Target wallet)
-        When
-            - Send instruction deposit(1 SOL) from Source wallet to Target wallet
-        Then
-            - Target wallet has correct balance
+    Check target wallet balance after deposit
+    Given
+        - Initialized Leveraged staking state account
+        - main test account (Source wallet)
+        - Spl token account (Target wallet)
+    When
+        - Send instruction deposit(1 SOL) from Source wallet to Target wallet
+    Then
+        - Target wallet has correct balance
     """
     client = Client(cfg.validator)
 

@@ -1,5 +1,6 @@
 import json
 import logging
+import time
 from abc import ABC
 from typing import List
 
@@ -27,10 +28,10 @@ class BaseExecutor(ABC):
         self.__instructions = []
 
     def _append_instruction(
-            self,
-            instruction_name: str,
-            acc_keys: AccountKeysStructure,
-            data: dict,
+        self,
+        instruction_name: str,
+        acc_keys: AccountKeysStructure,
+        data: dict,
     ):
         instruction = getattr(self.CONTRACT_LAYOUT.enum, instruction_name)
 
@@ -75,7 +76,6 @@ class BaseExecutor(ABC):
         )
 
         result = self.__client.send_transaction(transaction, *signers)
-
         logger.info(f"Transaction success - signature: {result['result']}")
 
         self.reset()

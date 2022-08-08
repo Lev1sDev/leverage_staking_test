@@ -1,6 +1,12 @@
+import base64
 import json
 import logging
 import time
+from typing import (
+    Any,
+    Dict,
+    Mapping,
+)
 
 from borsh_construct import CStruct
 from solana import system_program
@@ -16,12 +22,16 @@ from spl.token import (
 )
 
 from config import cfg
+from src.account_schema_fields import (
+    AccountSchemaField,
+    TabulationField,
+)
 
 logger = logging.getLogger(__name__)
 
 
 def create_new_account(
-        main_account: Keypair, program_id: PublicKey, lamports: int = None, space: int = 1
+    main_account: Keypair, program_id: PublicKey, lamports: int = None, space: int = 1
 ):
     client = Client(cfg.validator)
 
@@ -101,14 +111,40 @@ def create_spl_token_account(main_account: Keypair, mint: PublicKey) -> Keypair:
     return new_account
 
 
-def get_account_info(pub_key: PublicKey, layout: CStruct):
+def get_account_info(pub_key: PublicKey, schema: Mapping[str, AccountSchemaField]):
+    logger.info(f"Get Account info for key: {pub_key}")
     client = Client(cfg.validator)
     resp = client.get_account_info(pub_key)
 
-    d_resp = decode_byte_string(resp["result"]["value"]["data"][0])
-    data = layout.parse(d_resp)
+    data = parse_account_data(resp, schema)
+
+    logger.info(
+        f"Parsed account data:\n {json.dumps(data, sort_keys=True, indent=4, default=str)}"
+    )
 
     return data
+
+
+def parse_account_data(
+    resp,
+    schema: Mapping[str, AccountSchemaField],
+) -> Dict[str, Any]:
+    b58decoded = decode_byte_string(resp["result"]["value"]["data"][0])
+    cursor = 0
+    account_data: Dict[str, Any] = dict()
+    for name, field in schema.items():
+        if not isinstance(field, TabulationField):
+            value = field.parse(
+                data=b58decoded[cursor : cursor + field.bytes_length],
+                parsed_values=account_data,
+            )
+            account_data[name] = value
+
+        cursor += field.bytes_length
+
+    logger.info(f"Account data len declared={cursor}, actual={len(b58decoded)}")
+
+    return account_data
 
 
 def prepare_rpc_exception(exc: RPCException) -> str:

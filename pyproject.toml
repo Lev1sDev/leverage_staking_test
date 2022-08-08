@@ -37,7 +37,7 @@ build-backend = "poetry.core.masonry.api"
 testpaths = [
     "tests",
 ]
-addopts = "--showlocals --tb=line"
+addopts = "--showlocals --tb=native"
 filterwarnings = "error"
 render_collapsed = "True"
 
