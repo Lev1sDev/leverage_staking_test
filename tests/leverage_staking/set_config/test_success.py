@@ -1,5 +1,4 @@
 import logging
-import time
 from typing import Union
 
 import pytest
@@ -7,7 +6,6 @@ from solana.keypair import Keypair
 from solana.publickey import PublicKey
 from solana.rpc.core import RPCException
 
-from config import cfg
 from src.entities import (
     LeverageStakingConfigExternal,
     ReferentialKeys,
@@ -40,12 +38,10 @@ def test_success_transaction(
     """
     try:
         call_instruction(
+            ref_keys=ref_keys,
             strategy_config=strategy_config,
-            ls_state=cfg.init_ls_state,
-            fee_payer=main_test_account,
-            admin_authority=main_test_account,
+            main_test_account=main_test_account,
         )
-
     except RPCException as exc:
         assert False, prepare_rpc_exception(exc)
 
@@ -81,16 +77,14 @@ def test_success_change_strategy_config(
     logger.info(f"Check strategy config key {key}, value - {value}")
     setattr(strategy_config, key, value)
 
-    call_instruction(
+    result = call_instruction(
+        ref_keys=ref_keys,
         strategy_config=strategy_config,
-        ls_state=cfg.init_ls_state,
-        fee_payer=main_test_account,
-        admin_authority=main_test_account,
+        main_test_account=main_test_account,
     )
 
-    logger.info(f"Wait 20 seconds after transaction apply...")
-    time.sleep(20)
-
-    account_data = get_account_info(cfg.init_ls_state, LS_STATE_ACCOUNT_SCHEMA)
+    account_data = get_account_info(
+        result["ls_state"].public_key, LS_STATE_ACCOUNT_SCHEMA
+    )
 
     assert account_data[key] == getattr(strategy_config, key)

@@ -15,6 +15,7 @@ from solana.transaction import (
 
 from config import cfg
 from src.entities import AccountKeysStructure
+from src.utils import wait_transaction_finalized
 
 logger = logging.getLogger(__name__)
 
@@ -75,12 +76,15 @@ class BaseExecutor(ABC):
             instructions=self.__instructions,
         )
 
-        result = self.__client.send_transaction(transaction, *signers)
-        logger.info(f"Transaction success - signature: {result['result']}")
+        resp = self.__client.send_transaction(transaction, *signers)
+
+        logger.info(f"Transaction success - signature: {resp['result']}")
 
         self.reset()
 
-        return result
+        wait_transaction_finalized(resp["result"])
+
+        return resp
 
     def reset(self):
         self.__instructions = []

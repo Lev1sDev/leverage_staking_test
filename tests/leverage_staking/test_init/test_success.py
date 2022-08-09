@@ -157,6 +157,8 @@ def test_account_is_rent_exempt_after_init(
 
     min_balance = client.get_minimum_balance_for_rent_exemption(account_size)["result"]
 
+    logger.info(f"Check minimal balance: {min_balance}")
+
     resp = client.get_account_info(acc_key)
 
     actual_balance = resp["result"]["value"]["lamports"]
