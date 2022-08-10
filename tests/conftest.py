@@ -55,14 +55,14 @@ def pytest_runtest_makereport(item, call):
         report.log_result = log_result
 
 
-@pytest.fixture()
+@pytest.fixture(autouse=True, scope="session")
 def ref_keys() -> entities.ReferentialKeys:
     with open(os.path.join(CREDS_DIR, cfg.ls_config_path)) as f:
         data = toml.load(f)["ref_keys"]
         return entities.ReferentialKeys(**{k: PublicKey(v) for k, v in data.items()})
 
 
-@pytest.fixture()
+@pytest.fixture(autouse=True, scope="session")
 def strategy_config() -> entities.LeverageStakingConfigExternal:
     with open(os.path.join(CREDS_DIR, cfg.ls_config_path)) as f:
         data = toml.load(f)["strategy_config"]

@@ -1,4 +1,5 @@
 import abc
+import copy
 from dataclasses import dataclass
 from typing import List
 
@@ -11,6 +12,9 @@ class DataStructure(abc.ABC):
     @abc.abstractmethod
     def as_dict(self):
         pass
+
+    def copy(self) -> "DataStructure":
+        return copy.deepcopy(self)
 
 
 class AccountKeysStructure(abc.ABC):

@@ -10,8 +10,8 @@ from src.entities import (
     LeverageStakingConfigExternal,
     ReferentialKeys,
 )
+from tests.utils import is_rpc_error_found
 
-from ...utils import is_rpc_error_found
 from .conftest import call_instruction
 
 logger = logging.getLogger(__name__)

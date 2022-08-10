@@ -25,6 +25,7 @@ def test_success_transaction(
     ref_keys: ReferentialKeys,
     strategy_config: LeverageStakingConfigExternal,
     main_test_account: Keypair,
+    init_ls_state_for_feature: Keypair,
 ):
     """
     Set config transaction success sent
@@ -38,9 +39,11 @@ def test_success_transaction(
     """
     try:
         call_instruction(
-            ref_keys=ref_keys,
-            strategy_config=strategy_config,
+            ref_keys=ref_keys.copy(),
+            strategy_config=strategy_config.copy(),
             main_test_account=main_test_account,
+            ls_state=init_ls_state_for_feature,
+            admin_authority=main_test_account,
         )
     except RPCException as exc:
         assert False, prepare_rpc_exception(exc)
@@ -61,6 +64,7 @@ def test_success_change_strategy_config(
     ref_keys: ReferentialKeys,
     strategy_config: LeverageStakingConfigExternal,
     main_test_account: Keypair,
+    init_ls_state_for_feature: Keypair,
     key: str,
     value: Union[int, PublicKey],
 ):
@@ -75,16 +79,20 @@ def test_success_change_strategy_config(
         - Current value changed in leveraged staking state account
     """
     logger.info(f"Check strategy config key {key}, value - {value}")
-    setattr(strategy_config, key, value)
+
+    config = strategy_config.copy()
+    setattr(config, key, value)
 
     result = call_instruction(
-        ref_keys=ref_keys,
-        strategy_config=strategy_config,
+        ref_keys=ref_keys.copy(),
+        strategy_config=config,
         main_test_account=main_test_account,
+        ls_state=init_ls_state_for_feature,
+        admin_authority=main_test_account,
     )
 
     account_data = get_account_info(
         result["ls_state"].public_key, LS_STATE_ACCOUNT_SCHEMA
     )
 
-    assert account_data[key] == getattr(strategy_config, key)
+    assert account_data[key] == value

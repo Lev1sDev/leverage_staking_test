@@ -1,38 +1,53 @@
+import pytest
 from solana.keypair import Keypair
 
 from config import cfg
+from src import (
+    address,
+    utils,
+)
 from src.leverage_staking import (
     LeverageStakingExecutor,
     entities,
 )
 
 
+@pytest.fixture()
+def source_account(init_ls_state_for_feature: Keypair):
+    return utils.air_drop_for_account(20)
+
+
+@pytest.fixture()
+def target_account(init_ls_state_for_feature: Keypair, main_test_account: Keypair):
+    mint = address.find_txt_sol_mint(
+        init_ls_state_for_feature.public_key, cfg.ls_program_id
+    )
+    return utils.create_spl_token_account(main_test_account, mint)
+
+
 def call_instruction(
     ref_keys: entities.ReferentialKeys,
     amount: int,
     main_test_account: Keypair,
-    spl_txt_sol_account: Keypair,
+    source_account: Keypair,
+    target_account: Keypair,
+    ls_state: Keypair,
 ):
     """
     Call instruction deposit
-    @param ref_keys:
-    @param amount:
-    @param main_test_account:
-    @param spl_txt_sol_account:
     """
-    ls_state = cfg.init_ls_state
     result = (
         LeverageStakingExecutor()
-        .update_exchange_rate(ls_state, ref_keys)
+        .update_exchange_rate(ls_state.public_key, ref_keys)
         .deposit(
             amount,
-            ls_state=ls_state,
-            source_wallet=main_test_account.public_key,
-            target_wallet=spl_txt_sol_account.public_key,
+            ls_state=ls_state.public_key,
+            source_wallet=source_account.public_key,
+            target_wallet=target_account.public_key,
         )
         .execute(
             fee_payer=main_test_account.public_key,
-            signers=[main_test_account],
+            signers=[source_account, main_test_account],
         )
     )
     return result

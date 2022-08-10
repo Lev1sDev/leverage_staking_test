@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 
 
 @pytest.fixture()
-def new_ls_state(main_test_account: Keypair) -> Keypair:
+def new_ls_state_account(main_test_account: Keypair) -> Keypair:
     return create_ls_state_account(main_test_account)
 
 
@@ -34,8 +34,5 @@ def call_instruction(
         )
         .execute(fee_payer=fee_payer.public_key, signers=[fee_payer])
     )
-
-    # wait after all wallets has been initialized
-    time.sleep(15)
 
     return result

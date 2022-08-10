@@ -38,12 +38,7 @@ class LSConfig(Config):
 
     validator = field('VALIDATOR', provider=__provider)
     ls_config_path = field('LEVERAGED_STAKING_CONFIG_PATH')
-
     ls_program_id = field('LS_PROGRAM_ID', provider=__public_key_provider)
-    fee_payer_account = field('FEE_PAYER_ACCOUNT', provider=__keypair_provider)
-
-    init_ls_state = field('INIT_LEVERAGE_STAKING_STATE', provider=__public_key_provider)
-    init_admin_authority = field('INIT_ADMIN_AUTHORITY', provider=__keypair_provider)
 
 
 cfg = LSConfig()

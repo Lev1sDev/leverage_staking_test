@@ -23,11 +23,5 @@ touch $ENV_F_PATH
 
 echo "VALIDATOR=${VALIDATOR}" >>$ENV_F_PATH
 echo "LEVERAGED_STAKING_CONFIG_PATH=leveraged_staking_cli_config.toml" >>$ENV_F_PATH
-echo "FEE_PAYER_ACCOUNT=identity.json" >>$ENV_F_PATH
-echo "INIT_ADMIN_AUTHORITY=static_keys/admin_authority.json" >>$ENV_F_PATH
-
 LS_PROGRAM_ID=$(solana address -k "${SOL_DIR}/static_keys/leveraged_staking_program.json")
 echo "LS_PROGRAM_ID=${LS_PROGRAM_ID}" >>$ENV_F_PATH
-
-LS_ACC=$(cat $SOL_DIR/leveraged_staking_address)
-echo "INIT_LEVERAGE_STAKING_STATE=${LS_ACC}" >>$ENV_F_PATH

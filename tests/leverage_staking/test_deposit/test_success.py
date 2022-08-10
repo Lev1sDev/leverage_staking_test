@@ -10,16 +10,19 @@ from tests.leverage_staking.test_deposit.conftest import call_instruction
 def test_success_deposit_transaction(
     ref_keys: entities.ReferentialKeys,
     main_test_account: Keypair,
-    spl_txt_sol_account: Keypair,
+    source_account: Keypair,
+    target_account: Keypair,
+    init_ls_state_for_feature: Keypair,
 ):
     """
     Check success deposit transaction
     Given
         - Initialized Leveraged staking state account
-        - main test account (Source wallet)
-        - Spl token account (Target wallet)
+        - Source account
+        - Target account
+        - main test account
     When
-        - Send instruction deposit(1 SOL) from Source wallet to Target wallet
+        - Send instruction deposit(1 SOL) from Source account to Target account
     Then
         - Transaction success return correct signature
     """
@@ -27,8 +30,10 @@ def test_success_deposit_transaction(
         call_instruction(
             ref_keys=ref_keys,
             amount=1,
+            source_account=source_account,
+            target_account=target_account,
             main_test_account=main_test_account,
-            spl_txt_sol_account=spl_txt_sol_account,
+            ls_state=init_ls_state_for_feature,
         )
     except RPCException as exc:
         assert False, exc
@@ -37,7 +42,9 @@ def test_success_deposit_transaction(
 def test_success_deposit_balance_source_wallet(
     ref_keys: entities.ReferentialKeys,
     main_test_account: Keypair,
-    spl_txt_sol_account: Keypair,
+    source_account: Keypair,
+    target_account: Keypair,
+    init_ls_state_for_feature: Keypair,
 ):
     """
     Check source wallet balance after deposit
@@ -52,28 +59,32 @@ def test_success_deposit_balance_source_wallet(
     """
     client = Client(cfg.validator)
 
-    pre_main_acc_balance = client.get_balance(main_test_account.public_key)["result"][
+    pre_main_acc_balance = client.get_balance(source_account.public_key)["result"][
         "value"
     ]
 
     call_instruction(
         ref_keys=ref_keys,
         amount=1,
+        source_account=source_account,
+        target_account=target_account,
         main_test_account=main_test_account,
-        spl_txt_sol_account=spl_txt_sol_account,
+        ls_state=init_ls_state_for_feature,
     )
 
-    post_main_acc_balance = client.get_balance(main_test_account.public_key)["result"][
+    post_main_acc_balance = client.get_balance(source_account.public_key)["result"][
         "value"
     ]
 
-    assert float(pre_main_acc_balance) > float(post_main_acc_balance)
+    assert float(pre_main_acc_balance) == float(post_main_acc_balance)
 
 
 def test_success_deposit_balance_target_wallet(
     ref_keys: entities.ReferentialKeys,
     main_test_account: Keypair,
-    spl_txt_sol_account: Keypair,
+    source_account: Keypair,
+    target_account: Keypair,
+    init_ls_state_for_feature: Keypair,
 ):
     """
     Check target wallet balance after deposit
@@ -89,18 +100,20 @@ def test_success_deposit_balance_target_wallet(
     client = Client(cfg.validator)
 
     pre_txt_sol_acc_balance = client.get_token_account_balance(
-        spl_txt_sol_account.public_key
+        target_account.public_key
     )["result"]["value"]["amount"]
 
     call_instruction(
         ref_keys=ref_keys,
         amount=1,
+        source_account=source_account,
+        target_account=target_account,
         main_test_account=main_test_account,
-        spl_txt_sol_account=spl_txt_sol_account,
+        ls_state=init_ls_state_for_feature,
     )
 
     post_txt_sol_acc_balance = client.get_token_account_balance(
-        spl_txt_sol_account.public_key
+        target_account.public_key
     )["result"]["value"]["amount"]
 
-    assert float(post_txt_sol_acc_balance) > float(pre_txt_sol_acc_balance)
+    assert float(post_txt_sol_acc_balance) == float(pre_txt_sol_acc_balance)

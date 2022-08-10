@@ -20,18 +20,21 @@ def call_instruction(
     admin_authority: Keypair = None,
     ls_state: Keypair = None,
 ) -> Dict[str, Union[Keypair, str]]:
-    ls_state = ls_state or create_ls_state_account(main_test_account)
     ls_executor = LeverageStakingExecutor()
-    admin_authority = admin_authority or main_test_account
 
-    (
-        ls_executor.init(
-            ls_state=ls_state.public_key,
-            ref_keys=ref_keys,
-            strategy_config=strategy_config,
-            funder_account=main_test_account.public_key,
-        ).execute(fee_payer=main_test_account.public_key, signers=[main_test_account])
-    )
+    if not ls_state:
+        ls_state = create_ls_state_account(main_test_account)
+        admin_authority = main_test_account
+        (
+            ls_executor.init(
+                ls_state=ls_state.public_key,
+                ref_keys=ref_keys,
+                strategy_config=strategy_config,
+                funder_account=main_test_account.public_key,
+            ).execute(
+                fee_payer=main_test_account.public_key, signers=[main_test_account]
+            )
+        )
 
     resp = ls_executor.set_config(
         strategy_config=strategy_config,
