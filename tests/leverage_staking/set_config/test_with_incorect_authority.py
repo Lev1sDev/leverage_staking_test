@@ -16,10 +16,10 @@ logger = logging.getLogger(__name__)
 
 
 def test_set_config_fail_with_other_authority(
-        ref_keys: entities.ReferentialKeys,
-        strategy_config: entities.LeverageStakingConfigExternal,
-        main_test_account: Keypair,
-        init_ls_state_for_feature: Keypair,
+    ref_keys: entities.ReferentialKeys,
+    strategy_config: entities.LeverageStakingConfigExternal,
+    main_test_account: Keypair,
+    init_ls_state_for_feature: Keypair,
 ):
     """
     Set config with incorrect admin authority
@@ -49,10 +49,10 @@ def test_set_config_fail_with_other_authority(
 
 
 def test_check_strategy_config_data(
-        strategy_config: entities.LeverageStakingConfigExternal,
-        ref_keys: entities.ReferentialKeys,
-        main_test_account: Keypair,
-        init_ls_state_for_feature: Keypair,
+    strategy_config: entities.LeverageStakingConfigExternal,
+    ref_keys: entities.ReferentialKeys,
+    main_test_account: Keypair,
+    init_ls_state_for_feature: Keypair,
 ):
     """
     Test strategy config after set config with incorreect admin_authority

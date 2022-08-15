@@ -1,4 +1,5 @@
-if [ -z "${SSH_USER}" ]; then
+if [ -z "${SSH_USER}" ]
+then
   echo 'Set SSH_USER user for leveraged-staking-test.tt-int.net'
 else
   mkdir ./.creds

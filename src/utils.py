@@ -5,6 +5,7 @@ from typing import (
     Any,
     Dict,
     Mapping,
+    Union,
 )
 
 from solana import system_program
@@ -45,11 +46,11 @@ def wait_transaction_finalized(signature: str):
     return status_data
 
 
-def air_drop_for_account(sol_amount: int, kp: Keypair = None) -> Keypair:
+def air_drop_for_account(sol_amount: Union[int, float], kp: Keypair = None) -> Keypair:
     kp = kp or Keypair.generate()
 
     client = Client(cfg.validator)
-    resp = client.request_airdrop(kp.public_key, 1000000000 * sol_amount)
+    resp = client.request_airdrop(kp.public_key, int(1000000000 * sol_amount))
 
     wait_transaction_finalized(resp["result"])
 
