@@ -26,7 +26,7 @@ def target_wallet(init_ls_state_for_feature: Keypair, main_test_account: Keypair
     mint = address.find_txt_sol_mint(
         init_ls_state_for_feature.public_key, cfg.ls_program_id
     )
-    return utils.create_spl_token_account(main_test_account, mint)
+    return utils.create_spl_wallet(main_test_account, mint)
 
 
 def call_instruction(

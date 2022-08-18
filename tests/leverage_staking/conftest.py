@@ -4,9 +4,7 @@ import pytest
 from solana.keypair import Keypair
 from solana.rpc.api import Client
 
-from config import cfg
 from src import (
-    address,
     entities,
     utils,
 )

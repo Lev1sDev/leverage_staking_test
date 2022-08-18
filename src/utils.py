@@ -57,95 +57,127 @@ def air_drop_for_account(sol_amount: Union[int, float], kp: Keypair = None) -> K
     return kp
 
 
-def create_new_account(
-    fee_payer: Keypair,
-    program_id: PublicKey = None,
-    lamports: int = None,
-    space: int = 1,
+def mint_tokens(
+    payer: Keypair,
+    mint: Keypair,
+    dest: PublicKey,
+    mint_authority: PublicKey,
+    amount: int,
 ):
-    """
-    Create new native account (by default create Rent exempt account)
-    """
-    client = Client(cfg.validator)
-    program_id = program_id or system_program.SYS_PROGRAM_ID
-
-    logger.info(f"Create New Account with program_id: {program_id}")
-
-    if not lamports:
-        lamports = client.get_minimum_balance_for_rent_exemption(space)["result"]
-
-    new_account = Keypair.generate()
-
-    transaction = Transaction(
-        fee_payer=fee_payer.public_key,
-        recent_blockhash=client.get_recent_blockhash()["result"]["value"]["blockhash"],
-        instructions=[
-            # create native account
-            system_program.create_account(
-                system_program.CreateAccountParams(
-                    from_pubkey=fee_payer.public_key,
-                    new_account_pubkey=new_account.public_key,
-                    lamports=lamports,
-                    space=space,
-                    program_id=system_program.SYS_PROGRAM_ID,
-                )
-            ),
-            # assign account to current program_id
-            system_program.assign(
-                system_program.AssignParams(
-                    account_pubkey=new_account.public_key,
-                    program_id=program_id or system_program.SYS_PROGRAM_ID,
-                )
-            ),
-        ],
-    )
-
-    resp = client.send_transaction(transaction, fee_payer, new_account)
-
-    wait_transaction_finalized(resp["result"])
-
-    return new_account
-
-
-def create_spl_token_account(fee_payer: Keypair, mint: PublicKey) -> Keypair:
-    """
-    Create Spl token account
-    """
-    logger.info(
-        (
-            f"Create spl txt sol account \n {fee_payer}"
-            f"Main account: {fee_payer}\n"
-            f"Mint: {mint}"
+    tnx = Transaction(fee_payer=payer.public_key,).add(
+        spl_instructions.mint_to(
+            spl_instructions.MintToParams(
+                dest=dest,
+                mint=mint.public_key,
+                amount=amount,
+                program_id=spl_constance.TOKEN_PROGRAM_ID,
+                mint_authority=mint_authority,
+            )
         )
     )
 
+    resp = Client(cfg.validator).send_transaction(tnx, payer)
+
+    wait_transaction_finalized(resp["result"])
+
+
+def create_native_account(
+    account: Keypair, payer: Keypair, space: int, balance: int = None
+) -> Keypair:
     client = Client(cfg.validator)
 
-    new_account = create_new_account(
-        fee_payer, spl_constance.TOKEN_PROGRAM_ID, space=spl_constance.ACCOUNT_LEN
+    tnx = Transaction(fee_payer=payer.public_key,).add(
+        system_program.create_account(
+            system_program.CreateAccountParams(
+                from_pubkey=payer.public_key,
+                new_account_pubkey=account.public_key,
+                lamports=balance
+                or client.get_minimum_balance_for_rent_exemption(space)["result"],
+                space=space,
+                program_id=system_program.SYS_PROGRAM_ID,
+            )
+        )
     )
 
-    transaction = Transaction(
-        fee_payer=fee_payer.public_key,
-        recent_blockhash=client.get_recent_blockhash()["result"]["value"]["blockhash"],
-        instructions=[
+    resp = Client(cfg.validator).send_transaction(tnx, payer)
+
+    wait_transaction_finalized(resp["result"])
+
+    return account
+
+
+def create_spl_token_mint(payer: Keypair, mint: Keypair, mint_authority: PublicKey):
+    client = Client(cfg.validator)
+
+    logger.info(f"Spl token create token: {mint.public_key}")
+
+    tnx = (
+        Transaction(fee_payer=payer.public_key)
+        .add(
+            system_program.create_account(
+                system_program.CreateAccountParams(
+                    from_pubkey=payer.public_key,
+                    new_account_pubkey=mint.public_key,
+                    lamports=client.get_minimum_balance_for_rent_exemption(
+                        spl_constance.MINT_LEN
+                    )["result"],
+                    space=spl_constance.MINT_LEN,
+                    program_id=spl_constance.TOKEN_PROGRAM_ID,
+                )
+            )
+        )
+        .add(
+            spl_instructions.initialize_mint(
+                spl_instructions.InitializeMintParams(
+                    program_id=spl_constance.TOKEN_PROGRAM_ID,
+                    mint=mint.public_key,
+                    decimals=9,
+                    mint_authority=mint_authority,
+                    freeze_authority=None,
+                )
+            )
+        )
+    )
+
+    resp = client.send_transaction(tnx, payer, mint)
+
+    wait_transaction_finalized(resp["result"])
+
+
+def create_spl_wallet(account: Keypair, payer: Keypair, mint: PublicKey):
+    client = Client(cfg.validator)
+
+    tnx = (
+        Transaction(fee_payer=payer.public_key)
+        .add(
+            system_program.create_account(
+                system_program.CreateAccountParams(
+                    from_pubkey=payer.public_key,
+                    new_account_pubkey=account.public_key,
+                    lamports=client.get_minimum_balance_for_rent_exemption(
+                        spl_constance.ACCOUNT_LEN
+                    )["result"],
+                    space=spl_constance.ACCOUNT_LEN,
+                    program_id=spl_constance.TOKEN_PROGRAM_ID,
+                )
+            )
+        )
+        .add(
             # create spl account
             spl_instructions.initialize_account(
                 spl_instructions.InitializeAccountParams(
                     program_id=spl_constance.TOKEN_PROGRAM_ID,
-                    account=new_account.public_key,
+                    account=account.public_key,
                     mint=mint,
-                    owner=fee_payer.public_key,
+                    owner=payer.public_key,
                 )
-            ),
-        ],
+            )
+        )
     )
 
-    resp = client.send_transaction(transaction, fee_payer)
+    resp = client.send_transaction(tnx, payer, account)
 
-    wait_transaction_finalized(resp["result"])
-
-    return new_account
+    return resp
 
 
 def get_account_info(

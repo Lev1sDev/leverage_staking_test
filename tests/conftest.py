@@ -3,13 +3,19 @@ import os
 import pytest
 import toml
 from py.xml import html
+from solana.keypair import Keypair
 from solana.publickey import PublicKey
 
 from config import (
     CREDS_DIR,
     cfg,
 )
-from src import entities
+from src import (
+    entities,
+    utils,
+)
+
+# ------------------ BEGIN PYTEST REPORT SETTINGS ------------------
 
 
 def pytest_html_results_table_header(cells):
@@ -53,6 +59,57 @@ def pytest_runtest_makereport(item, call):
         log_result = "\n".join([i[1] for i in report.sections])
         report.sections = []
         report.log_result = log_result
+
+
+# ------------------ END PYTEST REPORT SETTINGS ------------------
+
+
+@pytest.fixture(autouse=True, scope="session")
+def sol_mint(main_test_account: Keypair) -> Keypair:
+    mint = Keypair.generate()
+
+    utils.create_spl_token_mint(
+        payer=main_test_account, mint=mint, mint_authority=main_test_account.public_key
+    )
+    spl_account = Keypair.generate()
+
+    utils.create_spl_wallet(
+        account=spl_account, mint=mint.public_key, payer=main_test_account
+    )
+
+    utils.mint_tokens(
+        payer=main_test_account,
+        mint=mint,
+        dest=spl_account.public_key,
+        mint_authority=main_test_account.public_key,
+        amount=100000000,
+    )
+
+    return mint
+
+
+@pytest.fixture(autouse=True, scope="session")
+def st_sol_mint(main_test_account: Keypair) -> Keypair:
+    mint = Keypair.generate()
+
+    utils.create_spl_token_mint(
+        payer=main_test_account, mint=mint, mint_authority=main_test_account.public_key
+    )
+    spl_account = Keypair.generate()
+
+    utils.create_spl_wallet(
+        account=spl_account, mint=mint.public_key, payer=main_test_account
+    )
+
+    utils.mint_tokens(
+        payer=main_test_account,
+        mint=mint,
+        dest=spl_account.public_key,
+        mint_authority=main_test_account.public_key,
+        amount=100000000,
+    )
+
+    return mint
 
 
 @pytest.fixture(autouse=True, scope="session")
