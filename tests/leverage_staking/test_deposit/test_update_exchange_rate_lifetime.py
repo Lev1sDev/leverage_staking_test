@@ -4,7 +4,6 @@ import pytest
 from solana.keypair import Keypair
 from solana.rpc.core import RPCException
 
-from config import cfg
 from src.leverage_staking import (
     LeverageStakingExecutor,
     entities,
@@ -15,10 +14,12 @@ def call_instruction_with_timeout(
     ref_keys: entities.ReferentialKeys,
     amount: int,
     main_test_account: Keypair,
-    spl_txt_sol_account: Keypair,
+    source_account: Keypair,
+    target_account: Keypair,
+    ls_state: Keypair,
 ):
-    ls_state = cfg.init_ls_state
-    LeverageStakingExecutor().update_exchange_rate(ls_state, ref_keys).execute(
+    LeverageStakingExecutor().update_exchange_rate(
+        ls_state.public_key, ref_keys).execute(
         fee_payer=main_test_account.public_key,
         signers=[main_test_account],
     )
@@ -27,13 +28,13 @@ def call_instruction_with_timeout(
         LeverageStakingExecutor()
         .deposit(
             amount,
-            ls_state=ls_state,
-            source_wallet=main_test_account.public_key,
-            target_wallet=spl_txt_sol_account.public_key,
+            ls_state=ls_state.public_key,
+            source_wallet=source_account.public_key,
+            target_wallet=target_account.public_key,
         )
         .execute(
             fee_payer=main_test_account.public_key,
-            signers=[main_test_account],
+            signers=[source_account, main_test_account],
         )
     )
     return result
@@ -42,7 +43,9 @@ def call_instruction_with_timeout(
 def test_fail_deposit_update_exchange_rate_lifetime(
     ref_keys: entities.ReferentialKeys,
     main_test_account: Keypair,
-    spl_txt_sol_account: Keypair,
+    source_account: Keypair,
+    target_account: Keypair,
+    init_ls_state_for_feature: Keypair,
 ):
     """
     Test update exchange rate lifetime
@@ -63,5 +66,7 @@ def test_fail_deposit_update_exchange_rate_lifetime(
             ref_keys=ref_keys,
             amount=1,
             main_test_account=main_test_account,
-            spl_txt_sol_account=spl_txt_sol_account,
+            source_account=source_account,
+            target_account=target_account,
+            ls_state=init_ls_state_for_feature
         )

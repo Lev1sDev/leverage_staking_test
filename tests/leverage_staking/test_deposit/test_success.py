@@ -50,8 +50,9 @@ def test_success_deposit_balance_source_wallet(
     Check source wallet balance after deposit
     Given
         - Initialized Leveraged staking state account
-        - main test account (Source wallet)
-        - Spl token account (Target wallet)
+        - Source account
+        - Target account
+        - main test account (Fee payer)
     When
         - Send instruction deposit(1 SOL) from Source wallet to Target wallet
     Then
@@ -90,8 +91,9 @@ def test_success_deposit_balance_target_wallet(
     Check target wallet balance after deposit
     Given
         - Initialized Leveraged staking state account
-        - main test account (Source wallet)
-        - Spl token account (Target wallet)
+        - Source account
+        - Target account
+        - main test account (Fee payer)
     When
         - Send instruction deposit(1 SOL) from Source wallet to Target wallet
     Then

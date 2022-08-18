@@ -1,3 +1,5 @@
+import logging
+
 import pytest
 from solana.keypair import Keypair
 from solana.rpc.core import RPCException
@@ -8,6 +10,8 @@ from src import (
 )
 
 from .conftest import call_instruction
+
+logger = logging.getLogger(__name__)
 
 
 def test_fail_deposit_with_uninitialized_source_wallet(
@@ -29,6 +33,7 @@ def test_fail_deposit_with_uninitialized_source_wallet(
     Then
         - Raise Incorrect source account Exception
     """
+    logger.info("Generate uninitialized source keypair")
     source_account = Keypair.generate()
 
     with pytest.raises(RPCException) as exc:
@@ -64,9 +69,10 @@ def test_fail_deposit_with_source_wallet_insufficient_funds(
     Then
         - Raise Incorrect target account Exception
     """
+    logger.info("Generate source keypair with insufficient funds")
     source_account = utils.air_drop_for_account(0.5)
 
-    with pytest.raises(RPCException):
+    with pytest.raises(RPCException) as exc:
         call_instruction(
             ref_keys=ref_keys,
             amount=1,
@@ -75,3 +81,4 @@ def test_fail_deposit_with_source_wallet_insufficient_funds(
             main_test_account=main_test_account,
             ls_state=init_ls_state_for_feature,
         )
+    print(exc)
