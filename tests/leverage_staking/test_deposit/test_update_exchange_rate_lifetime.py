@@ -8,14 +8,15 @@ from src.leverage_staking import (
     LeverageStakingExecutor,
     entities,
 )
+from tests.utils import is_rpc_error_found
 
 
 def call_instruction_with_timeout(
     ref_keys: entities.ReferentialKeys,
     amount: int,
     main_test_account: Keypair,
-    source_account: Keypair,
-    target_account: Keypair,
+    source_wallet: Keypair,
+    target_wallet: Keypair,
     ls_state: Keypair,
 ):
     LeverageStakingExecutor().update_exchange_rate(
@@ -29,12 +30,12 @@ def call_instruction_with_timeout(
         .deposit(
             amount,
             ls_state=ls_state.public_key,
-            source_wallet=source_account.public_key,
-            target_wallet=target_account.public_key,
+            source_wallet=source_wallet.public_key,
+            target_wallet=target_wallet.public_key,
         )
         .execute(
             fee_payer=main_test_account.public_key,
-            signers=[source_account, main_test_account],
+            signers=[source_wallet, main_test_account],
         )
     )
     return result
@@ -43,8 +44,8 @@ def call_instruction_with_timeout(
 def test_fail_deposit_update_exchange_rate_lifetime(
     ref_keys: entities.ReferentialKeys,
     main_test_account: Keypair,
-    source_account: Keypair,
-    target_account: Keypair,
+    source_wallet: Keypair,
+    target_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
     """
@@ -61,12 +62,13 @@ def test_fail_deposit_update_exchange_rate_lifetime(
     Then
         - Return ExchangeRateLifeTime RpcException
     """
-    with pytest.raises(RPCException):
+    with pytest.raises(RPCException) as exc:
         call_instruction_with_timeout(
             ref_keys=ref_keys,
             amount=1,
             main_test_account=main_test_account,
-            source_account=source_account,
-            target_account=target_account,
+            source_wallet=source_wallet,
+            target_wallet=target_wallet,
             ls_state=init_ls_state_for_feature
         )
+    assert is_rpc_error_found(exc, "exchange rate is too old and needs to be updated")

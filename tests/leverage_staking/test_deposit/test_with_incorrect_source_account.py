@@ -10,6 +10,7 @@ from src import (
 )
 
 from .conftest import call_instruction
+from ...utils import is_rpc_error_found
 
 logger = logging.getLogger(__name__)
 
@@ -17,7 +18,7 @@ logger = logging.getLogger(__name__)
 def test_fail_deposit_with_uninitialized_source_wallet(
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
-    target_account: Keypair,
+    target_wallet: Keypair,
     main_test_account: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
@@ -26,33 +27,31 @@ def test_fail_deposit_with_uninitialized_source_wallet(
     Given
         - Initialized Leveraged staking state account
         - Target account
-        - Main test account (Fee payer)
+        - Main test wallet(Fee payer)
     When
-        - Generate new Source account (Keypair.generate())
+        - Generate new Source wallet(Keypair.generate())
         - Send Deposit Instruction
     Then
-        - Raise Incorrect source account Exception
+        - Raise Incorrect source walletException
     """
     logger.info("Generate uninitialized source keypair")
-    source_account = Keypair.generate()
+    source_wallet = Keypair.generate()
 
     with pytest.raises(RPCException) as exc:
         call_instruction(
             ref_keys=ref_keys,
             amount=1,
-            source_account=source_account,
-            target_account=target_account,
+            source_wallet=source_wallet,
+            target_wallet=target_wallet,
             main_test_account=main_test_account,
             ls_state=init_ls_state_for_feature,
         )
-
-    print(exc)
+    assert is_rpc_error_found(exc, "insufficient lamports 0")
 
 
 def test_fail_deposit_with_source_wallet_insufficient_funds(
     ref_keys: entities.ReferentialKeys,
-    strategy_config: entities.LeverageStakingConfigExternal,
-    target_account: Keypair,
+    target_wallet: Keypair,
     main_test_account: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
@@ -64,21 +63,21 @@ def test_fail_deposit_with_source_wallet_insufficient_funds(
         - Main test account (Fee payer)
         - Target account
     When
-        - Generate new Source account (Keypair.generate())
+        - Generate new Source wallet(Keypair.generate())
         - Send Deposit Instruction
     Then
-        - Raise Incorrect target account Exception
+        - Raise Incorrect target walletException
     """
     logger.info("Generate source keypair with insufficient funds")
-    source_account = utils.air_drop_for_account(0.5)
+    source_wallet = utils.air_drop_for_account(0.000000001)
 
     with pytest.raises(RPCException) as exc:
         call_instruction(
             ref_keys=ref_keys,
             amount=1,
-            source_account=source_account,
-            target_account=target_account,
+            source_wallet=source_wallet,
+            target_wallet=target_wallet,
             main_test_account=main_test_account,
             ls_state=init_ls_state_for_feature,
         )
-    print(exc)
+    assert is_rpc_error_found(exc, "insufficient lamports 0")
