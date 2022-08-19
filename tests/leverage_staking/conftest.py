@@ -2,6 +2,7 @@ import logging
 
 import pytest
 from solana.keypair import Keypair
+from solana.rpc.api import Client
 
 from config import cfg
 from src import (
@@ -40,3 +41,19 @@ def init_ls_state_for_feature(
     logger.info(f"Create success: PublicKey: {ls_keypair.public_key}")
 
     return ls_keypair
+
+
+@pytest.fixture(scope="module")
+def sol_wallet(init_ls_state_for_feature: Keypair):
+    amount = 50
+
+    logger.info(f"Create sol wallet address (PDA) and airdrop {amount} lamports")
+
+    operational_authority = address.find_operational_authority(
+        init_ls_state_for_feature.public_key, cfg.ls_program_id
+    )
+    sol_wallet = address.create_sol_wallet_addr(operational_authority)
+
+    client = Client(cfg.validator)
+    client.request_airdrop(sol_wallet, amount)
+    return sol_wallet
