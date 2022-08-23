@@ -60,7 +60,7 @@ def test_success_deposit_balance_source_wallet(
     """
     client = Client(cfg.validator)
 
-    pre_main_acc_balance = client.get_balance(source_wallet.public_key)["result"][
+    pre_source_acc_balance = client.get_balance(source_wallet.public_key)["result"][
         "value"
     ]
 
@@ -73,11 +73,11 @@ def test_success_deposit_balance_source_wallet(
         ls_state=init_ls_state_for_feature,
     )
 
-    post_main_acc_balance = client.get_balance(source_wallet.public_key)["result"][
+    post_source_acc_balance = client.get_balance(source_wallet.public_key)["result"][
         "value"
     ]
 
-    assert float(pre_main_acc_balance) > float(post_main_acc_balance)
+    assert float(pre_source_acc_balance) > float(post_source_acc_balance)
 
 
 def test_success_deposit_balance_target_wallet(
