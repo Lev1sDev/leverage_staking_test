@@ -45,7 +45,7 @@ def init_ls_state_for_feature(
 
 @pytest.fixture(scope="module")
 def sol_wallet(init_ls_state_for_feature: Keypair):
-    amount = 50
+    amount = 100
 
     logger.info(f"Create sol wallet address (PDA) and airdrop {amount} lamports")
 
