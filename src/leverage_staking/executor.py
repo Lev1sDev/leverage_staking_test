@@ -18,6 +18,7 @@ from src.leverage_staking.entities import (
     ReferentialKeysParams,
     SetConfigParams,
     UpdateExchangeRateParams,
+    SetupWithdrawParams,
 )
 from src.leverage_staking.layout import CONTRACT_LAYOUT
 
@@ -135,13 +136,37 @@ class LeverageStakingExecutor(BaseExecutor):
         """
         pass
 
-    def setup_withdraw(self, amount: float, **account_references):
+    def setup_withdraw(
+        self,
+        amount: int,
+        ls_state: PublicKey,
+        source_wallet: PublicKey,
+        target_wallet: PublicKey,
+        admin_authority: PublicKey,
+    ):
         """
         Setup assets withdraw. Withdraw is not momentary process.
         @param amount:
-        @param account_references:
+        @param ls_state:
+        @param source_wallet:
+        @param target_wallet:
+        @param admin_authority:
         :return:
         """
+        self._append_instruction(
+            instruction_name="SetupWithdraw",
+            acc_keys=SetupWithdrawParams(
+                amount=amount,
+                ls_state=ls_state,
+                program_id=self.MAIN_PROGRAM_ID,
+                source_wallet=source_wallet,
+                target_wallet=target_wallet,
+                admin_authority=admin_authority
+            ),
+            data=dict(amount=amount),
+        )
+
+        return self
 
     def claim_withdraw(
         self, account_references: Dict[str, Tuple[PublicKey, bool, bool]] = None
