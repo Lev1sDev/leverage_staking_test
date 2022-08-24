@@ -4,21 +4,23 @@ import pytest
 from solana.keypair import Keypair
 from solana.rpc.core import RPCException
 
-from config import cfg
 from src.leverage_staking import (
     LeverageStakingExecutor,
     entities,
 )
+from tests.utils import is_rpc_error_found
 
 
 def call_instruction_with_timeout(
     ref_keys: entities.ReferentialKeys,
     amount: int,
     main_test_account: Keypair,
-    spl_txt_sol_account: Keypair,
+    source_wallet: Keypair,
+    target_wallet: Keypair,
+    ls_state: Keypair,
 ):
-    ls_state = cfg.init_ls_state
-    LeverageStakingExecutor().update_exchange_rate(ls_state, ref_keys).execute(
+    LeverageStakingExecutor().update_exchange_rate(
+        ls_state.public_key, ref_keys).execute(
         fee_payer=main_test_account.public_key,
         signers=[main_test_account],
     )
@@ -27,13 +29,13 @@ def call_instruction_with_timeout(
         LeverageStakingExecutor()
         .deposit(
             amount,
-            ls_state=ls_state,
-            source_wallet=main_test_account.public_key,
-            target_wallet=spl_txt_sol_account.public_key,
+            ls_state=ls_state.public_key,
+            source_wallet=source_wallet.public_key,
+            target_wallet=target_wallet.public_key,
         )
         .execute(
             fee_payer=main_test_account.public_key,
-            signers=[main_test_account],
+            signers=[source_wallet, main_test_account],
         )
     )
     return result
@@ -42,7 +44,9 @@ def call_instruction_with_timeout(
 def test_fail_deposit_update_exchange_rate_lifetime(
     ref_keys: entities.ReferentialKeys,
     main_test_account: Keypair,
-    spl_txt_sol_account: Keypair,
+    source_wallet: Keypair,
+    target_wallet: Keypair,
+    init_ls_state_for_feature: Keypair,
 ):
     """
     Test update exchange rate lifetime
@@ -58,10 +62,13 @@ def test_fail_deposit_update_exchange_rate_lifetime(
     Then
         - Return ExchangeRateLifeTime RpcException
     """
-    with pytest.raises(RPCException):
+    with pytest.raises(RPCException) as exc:
         call_instruction_with_timeout(
             ref_keys=ref_keys,
             amount=1,
             main_test_account=main_test_account,
-            spl_txt_sol_account=spl_txt_sol_account,
+            source_wallet=source_wallet,
+            target_wallet=target_wallet,
+            ls_state=init_ls_state_for_feature
         )
+    assert is_rpc_error_found(exc, "exchange rate is too old and needs to be updated")
