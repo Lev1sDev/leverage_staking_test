@@ -13,12 +13,12 @@ from src.leverage_staking import (
 
 
 @pytest.fixture()
-def source_account(init_ls_state_for_feature: Keypair):
+def source_wallet(init_ls_state_for_feature: Keypair):
     return utils.air_drop_for_account(20)
 
 
 @pytest.fixture()
-def target_account(init_ls_state_for_feature: Keypair, main_test_account: Keypair):
+def target_wallet(init_ls_state_for_feature: Keypair, main_test_account: Keypair):
     mint = address.find_txt_sol_mint(
         init_ls_state_for_feature.public_key, cfg.ls_program_id
     )
@@ -29,8 +29,8 @@ def call_instruction(
     ref_keys: entities.ReferentialKeys,
     amount: int,
     main_test_account: Keypair,
-    source_account: Keypair,
-    target_account: Keypair,
+    source_wallet: Keypair,
+    target_wallet: Keypair,
     ls_state: Keypair,
 ):
     """
@@ -42,12 +42,12 @@ def call_instruction(
         .deposit(
             amount,
             ls_state=ls_state.public_key,
-            source_wallet=source_account.public_key,
-            target_wallet=target_account.public_key,
+            source_wallet=source_wallet.public_key,
+            target_wallet=target_wallet.public_key,
         )
         .execute(
             fee_payer=main_test_account.public_key,
-            signers=[source_account, main_test_account],
+            signers=[source_wallet, main_test_account],
         )
     )
     return result
