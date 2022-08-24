@@ -5,14 +5,17 @@ from solana.keypair import Keypair
 from solana.publickey import PublicKey
 from solana.rpc.core import RPCException
 
-from src import entities, utils
+from src import (
+    entities,
+    utils,
+)
 from tests.leverage_staking.test_deposit.conftest import call_instruction
 from tests.utils import is_rpc_error_found
 
 logger = logging.getLogger(__name__)
 
 
-INCORRECT_TXT_SOL_MINT = PublicKey('tAMR2unjcGgnFRnZCLMARNhopMhyC8VKY5qJJwTiuTv')
+INCORRECT_TXT_SOL_MINT = PublicKey("tAMR2unjcGgnFRnZCLMARNhopMhyC8VKY5qJJwTiuTv")
 
 
 def test_fail_deposit_with_uninitialized_target_wallet(
@@ -35,7 +38,7 @@ def test_fail_deposit_with_uninitialized_target_wallet(
         - Raise Incorrect target walletException
     """
     logger.info("Generate uninitialized target keypair")
-    target_wallet= Keypair()
+    target_wallet = Keypair()
 
     with pytest.raises(RPCException) as exc:
         call_instruction(
@@ -70,7 +73,7 @@ def test_fail_deposit_with_incorrect_txt_sol_mint(
     """
     logger.info("Generate target keypair for incorrect txtSOL mint")
     mint = INCORRECT_TXT_SOL_MINT
-    target_wallet= utils.create_spl_token_account(main_test_account, mint)
+    target_wallet = utils.create_spl_token_account(main_test_account, mint)
 
     with pytest.raises(RPCException) as exc:
         call_instruction(
@@ -104,7 +107,7 @@ def test_fail_deposit_with_unrelated_txt_sol_mint(
         - Raise Incorrect target walletException
     """
     logger.info("Generate target keypair unrelated txtSOL mint")
-    target_wallet= utils.air_drop_for_account(20)
+    target_wallet = utils.air_drop_for_account(20)
 
     with pytest.raises(RPCException) as exc:
         call_instruction(

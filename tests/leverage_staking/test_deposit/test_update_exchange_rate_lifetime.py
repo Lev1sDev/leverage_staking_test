@@ -20,7 +20,8 @@ def call_instruction_with_timeout(
     ls_state: Keypair,
 ):
     LeverageStakingExecutor().update_exchange_rate(
-        ls_state.public_key, ref_keys).execute(
+        ls_state.public_key, ref_keys
+    ).execute(
         fee_payer=main_test_account.public_key,
         signers=[main_test_account],
     )
@@ -69,6 +70,6 @@ def test_fail_deposit_update_exchange_rate_lifetime(
             main_test_account=main_test_account,
             source_wallet=source_wallet,
             target_wallet=target_wallet,
-            ls_state=init_ls_state_for_feature
+            ls_state=init_ls_state_for_feature,
         )
     assert is_rpc_error_found(exc, "exchange rate is too old and needs to be updated")

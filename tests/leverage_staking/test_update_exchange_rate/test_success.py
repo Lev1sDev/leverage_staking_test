@@ -3,9 +3,7 @@ import logging
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
 
-from src import (
-    entities,
-)
+from src import entities
 from src.leverage_staking import LeverageStakingExecutor
 from src.leverage_staking.account_schemas import LS_STATE_ACCOUNT_SCHEMA
 from src.utils import get_account_info
