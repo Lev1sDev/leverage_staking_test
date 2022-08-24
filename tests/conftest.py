@@ -1,7 +1,7 @@
+import json
 import os
 
 import pytest
-import toml
 from py.xml import html
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
@@ -10,9 +10,12 @@ from config import (
     CREDS_DIR,
     cfg,
 )
-from src import (
-    entities,
-    utils,
+from src import entities
+from src.helpers import (
+    PythAccount,
+    Solend,
+    SplMint,
+    Wallet,
 )
 
 # ------------------ BEGIN PYTEST REPORT SETTINGS ------------------
@@ -64,24 +67,23 @@ def pytest_runtest_makereport(item, call):
 # ------------------ END PYTEST REPORT SETTINGS ------------------
 
 
-@pytest.fixture(autouse=True, scope="session")
-def sol_mint(main_test_account: Keypair) -> Keypair:
+def initialize_mint_and_wallet(main_test_wallet: Keypair, spl_wallet: Keypair = None):
     mint = Keypair.generate()
 
-    utils.create_spl_token_mint(
-        payer=main_test_account, mint=mint, mint_authority=main_test_account.public_key
-    )
-    spl_account = Keypair.generate()
+    mint_helper = SplMint(mint)
 
-    utils.create_spl_wallet(
-        account=spl_account, mint=mint.public_key, payer=main_test_account
+    mint_helper.create(
+        payer=main_test_wallet, mint_authority=main_test_wallet.public_key
     )
 
-    utils.mint_tokens(
-        payer=main_test_account,
-        mint=mint,
-        dest=spl_account.public_key,
-        mint_authority=main_test_account.public_key,
+    spl_wallet = spl_wallet or Keypair.generate()
+
+    Wallet(keypair=spl_wallet).spl_create(payer=main_test_wallet, mint=mint.public_key)
+
+    mint_helper.mint_tokens(
+        payer=main_test_wallet,
+        dest=spl_wallet.public_key,
+        mint_authority=main_test_wallet.public_key,
         amount=100000000,
     )
 
@@ -89,45 +91,100 @@ def sol_mint(main_test_account: Keypair) -> Keypair:
 
 
 @pytest.fixture(autouse=True, scope="session")
-def st_sol_mint(main_test_account: Keypair) -> Keypair:
-    mint = Keypair.generate()
-
-    utils.create_spl_token_mint(
-        payer=main_test_account, mint=mint, mint_authority=main_test_account.public_key
-    )
-    spl_account = Keypair.generate()
-
-    utils.create_spl_wallet(
-        account=spl_account, mint=mint.public_key, payer=main_test_account
-    )
-
-    utils.mint_tokens(
-        payer=main_test_account,
-        mint=mint,
-        dest=spl_account.public_key,
-        mint_authority=main_test_account.public_key,
-        amount=100000000,
-    )
-
-    return mint
+def main_test_wallet_path() -> str:
+    return os.path.join(CREDS_DIR, "main_test_wallet.json")
 
 
 @pytest.fixture(autouse=True, scope="session")
-def ref_keys() -> entities.ReferentialKeys:
-    with open(os.path.join(CREDS_DIR, cfg.ls_config_path)) as f:
-        data = toml.load(f)["ref_keys"]
-        return entities.ReferentialKeys(**{k: PublicKey(v) for k, v in data.items()})
+def main_test_wallet(main_test_wallet_path: str) -> Keypair:
+    kp = Keypair.generate()
+
+    Wallet(keypair=kp).air_drop_sol(20)
+
+    # save keypair to creds dir
+    with open(main_test_wallet_path, "w+") as f:
+        json.dump(kp.to_solders().to_bytes_array(), f)
+
+    return kp
+
+
+@pytest.fixture(autouse=True, scope="session")
+def ref_keys(
+    main_test_wallet: Keypair, main_test_wallet_path: str
+) -> entities.ReferentialKeys:
+    spl_sol_wallet = Keypair.generate()
+    spl_st_sol_wallet = Keypair.generate()
+    oracle_addr = cfg.spl_record
+    solend_program = cfg.solend_program
+
+    pyth_sol_data = PythAccount(
+        price_seed="SOL_PRICE",
+        product_seed="SOL_PRODUCT",
+        ref_price=cfg.sol_ref_addr,
+        ref_product=cfg.sol_ref_product,
+        oracle_kp=oracle_addr,
+        main_test_wallet=main_test_wallet,
+        main_test_wallet_path=main_test_wallet_path,
+    ).config()
+
+    pyth_st_sol_data = PythAccount(
+        price_seed="STSOL_PRICE",
+        product_seed="STSOL_PRODUCT",
+        ref_price=cfg.sol_ref_addr,
+        ref_product=cfg.sol_ref_product,
+        oracle_kp=oracle_addr,
+        main_test_wallet=main_test_wallet,
+        main_test_wallet_path=main_test_wallet_path,
+    ).config()
+
+    initialize_mint_and_wallet(main_test_wallet, spl_wallet=spl_sol_wallet)
+    st_sol_mint = initialize_mint_and_wallet(
+        main_test_wallet, spl_wallet=spl_st_sol_wallet
+    )
+
+    solend_lending_market = Solend(solend_program.public_key).setup_lending_market(
+        oracle_addr=oracle_addr,
+        main_test_wallet=main_test_wallet,
+    )
+
+    solend_sol_reserve = Solend(solend_program.public_key).setup_reserve(
+        lending_market=solend_lending_market,
+        source=spl_st_sol_wallet,
+        pyth_price=pyth_sol_data["price_addr"],
+        pyth_product=pyth_sol_data["product_addr"],
+        main_test_wallet_path=main_test_wallet_path,
+    )
+
+    solend_st_sol_reserve = Solend(cfg.solend_program.public_key).setup_reserve(
+        lending_market=solend_lending_market,
+        source=spl_st_sol_wallet,
+        pyth_price=pyth_sol_data["price_addr"],
+        pyth_product=pyth_sol_data["product_addr"],
+        main_test_wallet_path=main_test_wallet_path,
+    )
+
+    return entities.ReferentialKeys(
+        solend_id=solend_program.public_key,
+        solend_lending_market=solend_lending_market,
+        solend_sol_reserve=solend_sol_reserve,
+        solend_st_sol_reserve=solend_st_sol_reserve,
+        pyth_st_sol_price=pyth_sol_data["price_addr"],
+        pyth_sol_price=pyth_st_sol_data["price_addr"],
+        st_sol_swap_queue=cfg.st_sol_swap_queue,
+        ldo_swap_queue=cfg.ldo_swap_queue,
+        lido_id=cfg.lido_id,
+        lido_state=cfg.lido_state,
+        st_sol_mint=st_sol_mint.public_key,
+    )
 
 
 @pytest.fixture(autouse=True, scope="session")
 def strategy_config() -> entities.LeverageStakingConfigExternal:
-    with open(os.path.join(CREDS_DIR, cfg.ls_config_path)) as f:
-        data = toml.load(f)["strategy_config"]
-        return entities.LeverageStakingConfigExternal(
-            min_ltv=data["min_ltv"],
-            max_ltv=data["max_ltv"],
-            profit_percent=data["profit_percent"],
-            profit_calc_interval=data["profit_calc_interval"],
-            max_pool_value=data["max_pool_value"],
-            profit_wallet=PublicKey(data["profit_wallet"]),
-        )
+    return entities.LeverageStakingConfigExternal(
+        min_ltv=10000000000,  # 1
+        max_ltv=100000000000,  # 10
+        profit_percent=2000000000,  # 2%
+        profit_calc_interval=1000,  # Once per 1000 slots i.e. per 400 sec
+        max_pool_value=100000000000000,  # 100000 - SOL
+        profit_wallet=PublicKey("PRFQ1B51pEcdiRuBmY2ej3ustmsUbznh8qiFfRUdKp6"),
+    )

@@ -29,7 +29,7 @@ def test_fail_deposit_transaction(
     amount: int,
     error: str,
     ref_keys: entities.ReferentialKeys,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     source_wallet: Keypair,
     target_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
@@ -55,7 +55,7 @@ def test_fail_deposit_transaction(
             amount=amount,
             source_wallet=source_wallet,
             target_wallet=target_wallet,
-            main_test_account=main_test_account,
+            main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
         )
     assert is_rpc_error_found(exc, error)
@@ -65,7 +65,7 @@ def test_fail_deposit_transaction(
 def test_fail_deposit_balance_source_wallet(
     amount: int,
     ref_keys: entities.ReferentialKeys,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     source_wallet: Keypair,
     target_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
@@ -99,7 +99,7 @@ def test_fail_deposit_balance_source_wallet(
             amount=amount,
             source_wallet=source_wallet,
             target_wallet=target_wallet,
-            main_test_account=main_test_account,
+            main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
         )
     except RPCException:
@@ -116,7 +116,7 @@ def test_fail_deposit_balance_source_wallet(
 def test_fail_deposit_balance_target_wallet(
     amount: int,
     ref_keys: entities.ReferentialKeys,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     source_wallet: Keypair,
     target_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
@@ -149,7 +149,7 @@ def test_fail_deposit_balance_target_wallet(
             amount=amount,
             source_wallet=source_wallet,
             target_wallet=target_wallet,
-            main_test_account=main_test_account,
+            main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
         )
     except RPCException:

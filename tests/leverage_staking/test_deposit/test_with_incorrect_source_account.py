@@ -6,11 +6,11 @@ from solana.rpc.core import RPCException
 
 from src import (
     entities,
-    utils,
 )
+from src.helpers import Wallet
 
-from ...utils import is_rpc_error_found
 from .conftest import call_instruction
+from tests.utils import is_rpc_error_found
 
 logger = logging.getLogger(__name__)
 
@@ -19,7 +19,7 @@ def test_fail_deposit_with_uninitialized_source_wallet(
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
     target_wallet: Keypair,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
     """
@@ -43,7 +43,7 @@ def test_fail_deposit_with_uninitialized_source_wallet(
             amount=1,
             source_wallet=source_wallet,
             target_wallet=target_wallet,
-            main_test_account=main_test_account,
+            main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
         )
     assert is_rpc_error_found(exc, "insufficient lamports 0")
@@ -52,7 +52,7 @@ def test_fail_deposit_with_uninitialized_source_wallet(
 def test_fail_deposit_with_source_wallet_insufficient_funds(
     ref_keys: entities.ReferentialKeys,
     target_wallet: Keypair,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
     """
@@ -69,15 +69,17 @@ def test_fail_deposit_with_source_wallet_insufficient_funds(
         - Raise Incorrect target walletException
     """
     logger.info("Generate source keypair with insufficient funds")
-    source_wallet = utils.air_drop_for_account(0.000000001)
+
+    source_wallet = Keypair.generate()
+    Wallet(keypair=source_wallet).air_drop_lamports(1)
 
     with pytest.raises(RPCException) as exc:
         call_instruction(
             ref_keys=ref_keys,
-            amount=1,
+            amount=2,
             source_wallet=source_wallet,
             target_wallet=target_wallet,
-            main_test_account=main_test_account,
+            main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
         )
     assert is_rpc_error_found(exc, "insufficient lamports 0")

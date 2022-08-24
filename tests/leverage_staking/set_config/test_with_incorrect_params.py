@@ -30,7 +30,7 @@ logger = logging.getLogger(__name__)
 def test_fail_set_config_with_incorrect_params(
     ref_keys: ReferentialKeys,
     strategy_config: LeverageStakingConfigExternal,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     key: str,
     value: Union[int, PublicKey],
 ):
@@ -52,7 +52,7 @@ def test_fail_set_config_with_incorrect_params(
         call_instruction(
             ref_keys=ref_keys,
             strategy_config=strategy_config,
-            main_test_account=main_test_account,
+            main_test_wallet=main_test_wallet,
         )
 
     result = is_rpc_error_found(exc, "Invalid config")

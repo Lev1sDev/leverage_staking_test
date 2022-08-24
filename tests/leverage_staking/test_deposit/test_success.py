@@ -11,7 +11,7 @@ from tests.leverage_staking.test_deposit.conftest import call_instruction
 
 def test_success_deposit_transaction(
     ref_keys: entities.ReferentialKeys,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     source_wallet: Keypair,
     target_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
@@ -34,7 +34,7 @@ def test_success_deposit_transaction(
             amount=1,
             source_wallet=source_wallet,
             target_wallet=target_wallet,
-            main_test_account=main_test_account,
+            main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
         )
     except RPCException as exc:
@@ -43,7 +43,7 @@ def test_success_deposit_transaction(
 
 def test_success_deposit_balance_source_wallet(
     ref_keys: entities.ReferentialKeys,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     source_wallet: Keypair,
     target_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
@@ -71,7 +71,7 @@ def test_success_deposit_balance_source_wallet(
         amount=1,
         source_wallet=source_wallet,
         target_wallet=target_wallet,
-        main_test_account=main_test_account,
+        main_test_wallet=main_test_wallet,
         ls_state=init_ls_state_for_feature,
     )
 
@@ -84,7 +84,7 @@ def test_success_deposit_balance_source_wallet(
 
 def test_success_deposit_balance_target_wallet(
     ref_keys: entities.ReferentialKeys,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     source_wallet: Keypair,
     target_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
@@ -113,7 +113,7 @@ def test_success_deposit_balance_target_wallet(
         amount=1,
         source_wallet=source_wallet,
         target_wallet=target_wallet,
-        main_test_account=main_test_account,
+        main_test_wallet=main_test_wallet,
         ls_state=init_ls_state_for_feature,
     )
 

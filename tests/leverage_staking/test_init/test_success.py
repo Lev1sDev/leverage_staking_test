@@ -23,18 +23,18 @@ CONTRACT_ACCOUNTS_DATA = [
         "Sol wallet",
         DEFAULT_NATIVE_ACCOUNT_SIZE,
         lambda ls, m_acc: address.create_sol_wallet_addr(
-            address.find_operational_authority(ls, cfg.ls_program_id)
+            address.find_operational_authority(ls, cfg.ls_program.public_key)
         ),
     ),
     (
         "St sol wallet",
         spl_constance.ACCOUNT_LEN,
-        lambda ls, m_acc: address.find_st_sol_wallet(ls, cfg.ls_program_id),
+        lambda ls, m_acc: address.find_st_sol_wallet(ls, cfg.ls_program.public_key),
     ),
     (
         "Txt sol wallet",
         spl_constance.ACCOUNT_LEN,
-        lambda ls, m_acc: address.find_txt_sol_wallet(ls, cfg.ls_program_id),
+        lambda ls, m_acc: address.find_txt_sol_wallet(ls, cfg.ls_program.public_key),
     ),
     ("Funding account", DEFAULT_NATIVE_ACCOUNT_SIZE, lambda ls, m_acc: m_acc),
 ]
@@ -44,7 +44,7 @@ def test_init_transaction_success(
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
     new_ls_state_account: Keypair,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
 ):
     """
     Init leveraged staking state account
@@ -62,8 +62,8 @@ def test_init_transaction_success(
             ref_keys=ref_keys,
             strategy_config=strategy_config,
             ls_state=new_ls_state_account.public_key,
-            funder=main_test_account,
-            fee_payer=main_test_account,
+            funder=main_test_wallet,
+            fee_payer=main_test_wallet,
         )
     except RPCException as exc:
         assert False, prepare_rpc_exception(exc)
@@ -76,7 +76,7 @@ def test_account_is_created_after_init(
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
     new_ls_state_account: Keypair,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     account_name: str,
     account_size: int,
     account_address_fn,
@@ -96,8 +96,8 @@ def test_account_is_created_after_init(
         ref_keys=ref_keys,
         strategy_config=strategy_config,
         ls_state=new_ls_state_account.public_key,
-        funder=main_test_account,
-        fee_payer=main_test_account,
+        funder=main_test_wallet,
+        fee_payer=main_test_wallet,
     )
 
     client = Client(cfg.validator)
@@ -105,7 +105,7 @@ def test_account_is_created_after_init(
     logger.info(f"Check {account_name} is exist")
 
     acc_key = account_address_fn(
-        new_ls_state_account.public_key, main_test_account.public_key
+        new_ls_state_account.public_key, main_test_wallet.public_key
     )
 
     resp = client.get_account_info(acc_key)
@@ -122,7 +122,7 @@ def test_account_is_rent_exempt_after_init(
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
     new_ls_state_account: Keypair,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     account_name: str,
     account_size: int,
     account_address_fn,
@@ -142,15 +142,15 @@ def test_account_is_rent_exempt_after_init(
         ref_keys=ref_keys,
         strategy_config=strategy_config,
         ls_state=new_ls_state_account.public_key,
-        funder=main_test_account,
-        fee_payer=main_test_account,
+        funder=main_test_wallet,
+        fee_payer=main_test_wallet,
     )
 
     logger.info(f"Check {account_name} size")
 
     client = Client(cfg.validator)
     acc_key = account_address_fn(
-        new_ls_state_account.public_key, main_test_account.public_key
+        new_ls_state_account.public_key, main_test_wallet.public_key
     )
 
     min_balance = client.get_minimum_balance_for_rent_exemption(account_size)["result"]

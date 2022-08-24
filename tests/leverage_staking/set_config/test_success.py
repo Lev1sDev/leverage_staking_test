@@ -10,11 +10,9 @@ from src.entities import (
     LeverageStakingConfigExternal,
     ReferentialKeys,
 )
+from src.helpers import Account
 from src.leverage_staking.account_schemas import LS_STATE_ACCOUNT_SCHEMA
-from src.utils import (
-    get_account_info,
-    prepare_rpc_exception,
-)
+from src.utils import prepare_rpc_exception
 
 from .conftest import call_instruction
 
@@ -24,7 +22,7 @@ logger = logging.getLogger(__name__)
 def test_success_transaction(
     ref_keys: ReferentialKeys,
     strategy_config: LeverageStakingConfigExternal,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
     """
@@ -41,9 +39,9 @@ def test_success_transaction(
         call_instruction(
             ref_keys=ref_keys.copy(),
             strategy_config=strategy_config.copy(),
-            main_test_account=main_test_account,
+            main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
-            admin_authority=main_test_account,
+            admin_authority=main_test_wallet,
         )
     except RPCException as exc:
         assert False, prepare_rpc_exception(exc)
@@ -63,7 +61,7 @@ def test_success_transaction(
 def test_success_change_strategy_config(
     ref_keys: ReferentialKeys,
     strategy_config: LeverageStakingConfigExternal,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
     key: str,
     value: Union[int, PublicKey],
@@ -86,13 +84,13 @@ def test_success_change_strategy_config(
     result = call_instruction(
         ref_keys=ref_keys.copy(),
         strategy_config=config,
-        main_test_account=main_test_account,
+        main_test_wallet=main_test_wallet,
         ls_state=init_ls_state_for_feature,
-        admin_authority=main_test_account,
+        admin_authority=main_test_wallet,
     )
 
-    account_data = get_account_info(
-        result["ls_state"].public_key, LS_STATE_ACCOUNT_SCHEMA
+    account_data = Account(public_key=result["ls_state"].public_key).get_info(
+        LS_STATE_ACCOUNT_SCHEMA
     )
 
     assert account_data[key] == value

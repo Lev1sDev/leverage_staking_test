@@ -6,10 +6,8 @@ from spl.token import constants
 from spl.token.client import Token
 
 from config import cfg
-from src import (
-    address,
-    utils,
-)
+from src import address
+from src.helpers import Wallet
 from src.leverage_staking import (
     LeverageStakingExecutor,
     entities,
@@ -17,22 +15,26 @@ from src.leverage_staking import (
 
 
 @pytest.fixture()
-def source_wallet(init_ls_state_for_feature: Keypair):
-    return utils.air_drop_for_account(20)
+def source_wallet() -> Keypair:
+    kp = Keypair.generate()
+    Wallet(keypair=kp).air_drop_sol(20)
+    return kp
 
 
 @pytest.fixture()
-def target_wallet(init_ls_state_for_feature: Keypair, main_test_account: Keypair):
+def target_wallet(init_ls_state_for_feature: Keypair, main_test_wallet: Keypair):
     mint = address.find_txt_sol_mint(
-        init_ls_state_for_feature.public_key, cfg.ls_program_id
+        init_ls_state_for_feature.public_key, cfg.ls_program.public_key
     )
-    return utils.create_spl_wallet(main_test_account, mint)
+    kp = Keypair.generate()
+    Wallet(keypair=kp).spl_create(payer=main_test_wallet, mint=mint)
+    return kp
 
 
 def call_instruction(
     ref_keys: entities.ReferentialKeys,
     amount: int,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     source_wallet: Keypair,
     target_wallet: Keypair,
     ls_state: Keypair,
@@ -50,8 +52,8 @@ def call_instruction(
             target_wallet=target_wallet.public_key,
         )
         .execute(
-            fee_payer=main_test_account.public_key,
-            signers=[source_wallet, main_test_account],
+            fee_payer=main_test_wallet.public_key,
+            signers=[source_wallet, target_wallet],
         )
     )
     return result

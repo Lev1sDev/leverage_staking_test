@@ -14,16 +14,15 @@ from tests.utils import is_rpc_error_found
 def call_instruction_with_timeout(
     ref_keys: entities.ReferentialKeys,
     amount: int,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     source_wallet: Keypair,
     target_wallet: Keypair,
     ls_state: Keypair,
 ):
     LeverageStakingExecutor().update_exchange_rate(
-        ls_state.public_key, ref_keys
-    ).execute(
-        fee_payer=main_test_account.public_key,
-        signers=[main_test_account],
+        ls_state.public_key, ref_keys).execute(
+        fee_payer=main_test_wallet.public_key,
+        signers=[main_test_wallet],
     )
     time.sleep(1)
     result = (
@@ -35,8 +34,8 @@ def call_instruction_with_timeout(
             target_wallet=target_wallet.public_key,
         )
         .execute(
-            fee_payer=main_test_account.public_key,
-            signers=[source_wallet, main_test_account],
+            fee_payer=main_test_wallet.public_key,
+            signers=[source_wallet, main_test_wallet],
         )
     )
     return result
@@ -44,7 +43,7 @@ def call_instruction_with_timeout(
 
 def test_fail_deposit_update_exchange_rate_lifetime(
     ref_keys: entities.ReferentialKeys,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     source_wallet: Keypair,
     target_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
@@ -67,7 +66,7 @@ def test_fail_deposit_update_exchange_rate_lifetime(
         call_instruction_with_timeout(
             ref_keys=ref_keys,
             amount=1,
-            main_test_account=main_test_account,
+            main_test_wallet=main_test_wallet,
             source_wallet=source_wallet,
             target_wallet=target_wallet,
             ls_state=init_ls_state_for_feature,

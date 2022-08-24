@@ -11,7 +11,7 @@ from .conftest import call_instruction
 def test_assert_exception_after_re_init_contract(
     ref_keys: entities.ReferentialKeys,
     new_ls_state_account: Keypair,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     strategy_config: entities.LeverageStakingConfigExternal,
 ):
     """
@@ -28,8 +28,8 @@ def test_assert_exception_after_re_init_contract(
         ref_keys=ref_keys,
         strategy_config=strategy_config,
         ls_state=new_ls_state_account.public_key,
-        funder=main_test_account,
-        fee_payer=main_test_account,
+        funder=main_test_wallet,
+        fee_payer=main_test_wallet,
     )
 
     with pytest.raises(RPCException) as exc:
@@ -37,8 +37,8 @@ def test_assert_exception_after_re_init_contract(
             ref_keys=ref_keys,
             strategy_config=strategy_config,
             ls_state=new_ls_state_account.public_key,
-            funder=main_test_account,
-            fee_payer=main_test_account,
+            funder=main_test_wallet,
+            fee_payer=main_test_wallet,
         )
 
     assert is_rpc_error_found(exc, "reinitialization attempt")
