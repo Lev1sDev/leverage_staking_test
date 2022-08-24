@@ -19,7 +19,7 @@ def sol_wallet(init_ls_state_for_feature: Keypair):
 
 @pytest.fixture()
 def txt_sol_spl_token_wallet(
-        init_ls_state_for_feature: Keypair, main_test_account: Keypair
+    init_ls_state_for_feature: Keypair, main_test_account: Keypair
 ):
     mint = address.find_txt_sol_mint(
         init_ls_state_for_feature.public_key, cfg.ls_program_id
@@ -42,7 +42,7 @@ def call_instruction(
         LeverageStakingExecutor()
         .update_exchange_rate(ls_state.public_key, ref_keys)
         .setup_withdraw(
-            amount,
+            amount=amount,
             ls_state=ls_state.public_key,
             source_wallet=source_account.public_key,
             target_wallet=target_account.public_key,

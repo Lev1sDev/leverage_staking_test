@@ -3,14 +3,16 @@ import logging
 from solana.keypair import Keypair
 from solana.rpc.api import Client
 from solana.rpc.core import RPCException
+from solana.utils.helpers import decode_byte_string
 
 from config import cfg
 from src import entities
+from src.leverage_staking.layout import SPL_TOKEN_ACCOUNT_LAYOUT
 from tests.leverage_staking.test_deposit.conftest import (
-    call_instruction as call_deposit
+    call_instruction as call_deposit,
 )
 from tests.leverage_staking.test_setup_withdraw.conftest import (
-    call_instruction as call_setup_withdraw
+    call_instruction as call_setup_withdraw,
 )
 
 logger = logging.getLogger(__name__)
@@ -40,6 +42,8 @@ def test_success_setup_withdraw_transaction(
     """
     amount = 1
 
+    logger.info(f"Create deposit {amount} SOL")
+
     call_deposit(
         ref_keys=ref_keys,
         amount=amount,
@@ -48,6 +52,8 @@ def test_success_setup_withdraw_transaction(
         main_test_account=main_test_account,
         ls_state=init_ls_state_for_feature,
     )
+
+    logger.info(f"Setup withdraw {amount} txt SOL")
 
     try:
         call_setup_withdraw(
@@ -84,10 +90,10 @@ def test_success_setup_withdraw_balance_source_wallet(
     Then
         - Source wallet has correct balance
     """
-
-    logger.info(f"Create deposit 1 SOL")
-
     amount = 1
+
+    logger.info(f"Create deposit {amount} SOL")
+
     call_deposit(
         ref_keys=ref_keys,
         amount=amount,
@@ -98,11 +104,13 @@ def test_success_setup_withdraw_balance_source_wallet(
     )
 
     client = Client(cfg.validator)
-    pre_source_balance = client.get_balance(
-        txt_sol_spl_token_wallet.public_key
-    )["result"]["value"]
 
-    logger.info(f"Setup withdraw 1 txt SOL")
+    resp = client.get_account_info(txt_sol_spl_token_wallet.public_key)
+    pre_source_balance = SPL_TOKEN_ACCOUNT_LAYOUT.parse(
+        decode_byte_string(resp["result"]["value"]["data"][0])
+    )["amount"]
+
+    logger.info(f"Setup withdraw {amount} txt SOL")
     call_setup_withdraw(
         ref_keys=ref_keys,
         amount=amount,
@@ -112,10 +120,12 @@ def test_success_setup_withdraw_balance_source_wallet(
         ls_state=init_ls_state_for_feature,
     )
 
-    post_source_balance = client.get_balance(
-        txt_sol_spl_token_wallet.public_key
-    )["result"]["value"]
-    assert float(pre_source_balance) == float(post_source_balance)
+    resp = client.get_account_info(txt_sol_spl_token_wallet.public_key)
+    post_source_balance = SPL_TOKEN_ACCOUNT_LAYOUT.parse(
+        decode_byte_string(resp["result"]["value"]["data"][0])
+    )["amount"]
+
+    assert float(pre_source_balance) > float(post_source_balance)
 
 
 def test_success_setup_withdraw_balance_target_wallet(
@@ -142,6 +152,8 @@ def test_success_setup_withdraw_balance_target_wallet(
     """
     amount = 1
 
+    logger.info(f"Create deposit {amount} SOL")
+
     call_deposit(
         ref_keys=ref_keys,
         amount=amount,
@@ -153,10 +165,9 @@ def test_success_setup_withdraw_balance_target_wallet(
 
     client = Client(cfg.validator)
 
-    pre_target_balance = client.get_balance(sol_wallet.public_key)["result"][
-        "value"
-    ]
+    pre_target_balance = client.get_balance(sol_wallet.public_key)["result"]["value"]
 
+    logger.info(f"Setup withdraw {amount} txt SOL")
     call_setup_withdraw(
         ref_keys=ref_keys,
         amount=amount,
@@ -166,7 +177,5 @@ def test_success_setup_withdraw_balance_target_wallet(
         ls_state=init_ls_state_for_feature,
     )
 
-    post_target_balance = client.get_balance(sol_wallet.public_key)["result"][
-        "value"
-    ]
+    post_target_balance = client.get_balance(sol_wallet.public_key)["result"]["value"]
     assert float(pre_target_balance) == float(post_target_balance)

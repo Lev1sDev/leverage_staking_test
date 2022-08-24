@@ -4,6 +4,9 @@ from borsh_construct import (
     CStruct,
     Enum,
 )
+from spl.token._layouts import (  # noqa
+    ACCOUNT_LAYOUT as SPL_TOKEN_ACCOUNT_LAYOUT,
+)
 
 PUB_KEY_TYPE = U8[32]
 INT_TYPE = U64
