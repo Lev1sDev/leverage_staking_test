@@ -47,8 +47,8 @@ def test_correct_update_exchange_rate(
         ref_keys=ref_keys,
         amount=deposit_amount,
         main_test_account=main_test_account,
-        source_account=source_wallet,
-        target_account=target_wallet,
+        source_wallet=source_wallet,
+        target_wallet=target_wallet,
         ls_state=init_ls_state_for_feature,
     )
 
@@ -99,8 +99,8 @@ def test_correct_update_exchange_rate_after_deposit(
         ref_keys=ref_keys,
         amount=deposit_amount,
         main_test_account=main_test_account,
-        source_account=source_wallet,
-        target_account=target_wallet,
+        source_wallet=source_wallet,
+        target_wallet=target_wallet,
         ls_state=init_ls_state_for_feature,
     )
 
@@ -110,8 +110,8 @@ def test_correct_update_exchange_rate_after_deposit(
         ref_keys=ref_keys,
         amount=deposit_amount,
         main_test_account=main_test_account,
-        source_account=source_wallet,
-        target_account=target_wallet,
+        source_wallet=source_wallet,
+        target_wallet=target_wallet,
         ls_state=init_ls_state_for_feature,
     )
 

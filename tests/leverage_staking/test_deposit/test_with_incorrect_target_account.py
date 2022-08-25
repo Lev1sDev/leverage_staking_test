@@ -3,8 +3,12 @@ import logging
 import pytest
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
+from solana.rpc.api import Client
 from solana.rpc.core import RPCException
+from spl.token import constants
+from spl.token.client import Token
 
+from config import cfg
 from src import (
     entities,
     utils,
@@ -14,8 +18,15 @@ from tests.utils import is_rpc_error_found
 
 logger = logging.getLogger(__name__)
 
-
-INCORRECT_TXT_SOL_MINT = PublicKey("tAMR2unjcGgnFRnZCLMARNhopMhyC8VKY5qJJwTiuTv")
+kp = Keypair.from_seed(bytes([8] * PublicKey.LENGTH))
+sender = utils.air_drop_for_account(sol_amount=20, kp=kp)
+INCORRECT_TXT_SOL_MINT = Token.create_mint(
+        conn=Client(cfg.validator),
+        payer=sender,
+        mint_authority=sender.public_key,
+        decimals=6,
+        program_id=constants.TOKEN_PROGRAM_ID,
+)
 
 
 def test_fail_deposit_with_uninitialized_target_wallet(
@@ -64,7 +75,7 @@ def test_fail_deposit_with_incorrect_txt_sol_mint(
     Given
         - Initialized Leveraged staking state account
         - Source account
-        - Target walletfor incorrect txtSOL mint
+        - Target wallet for incorrect txtSOL mint
         - Main test account (Fee payer)
     When
         - Send Deposit Instruction
@@ -72,7 +83,7 @@ def test_fail_deposit_with_incorrect_txt_sol_mint(
         - Raise Incorrect target walletException
     """
     logger.info("Generate target keypair for incorrect txtSOL mint")
-    mint = INCORRECT_TXT_SOL_MINT
+    mint = INCORRECT_TXT_SOL_MINT.pubkey
     target_wallet = utils.create_spl_token_account(main_test_account, mint)
 
     with pytest.raises(RPCException) as exc:
