@@ -9,8 +9,8 @@ from src import (
     utils,
 )
 
-from .conftest import call_instruction
 from ...utils import is_rpc_error_found
+from .conftest import call_instruction
 
 logger = logging.getLogger(__name__)
 

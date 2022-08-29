@@ -3,9 +3,7 @@ import logging
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
 
-from src import (
-    entities,
-)
+from src import entities
 from src.leverage_staking import LeverageStakingExecutor
 from src.leverage_staking.account_schemas import LS_STATE_ACCOUNT_SCHEMA
 from src.utils import get_account_info
@@ -49,8 +47,8 @@ def test_correct_update_exchange_rate(
         ref_keys=ref_keys,
         amount=deposit_amount,
         main_test_account=main_test_account,
-        source_account=source_wallet,
-        target_account=target_wallet,
+        source_wallet=source_wallet,
+        target_wallet=target_wallet,
         ls_state=init_ls_state_for_feature,
     )
 
@@ -101,8 +99,8 @@ def test_correct_update_exchange_rate_after_deposit(
         ref_keys=ref_keys,
         amount=deposit_amount,
         main_test_account=main_test_account,
-        source_account=source_wallet,
-        target_account=target_wallet,
+        source_wallet=source_wallet,
+        target_wallet=target_wallet,
         ls_state=init_ls_state_for_feature,
     )
 
@@ -112,8 +110,8 @@ def test_correct_update_exchange_rate_after_deposit(
         ref_keys=ref_keys,
         amount=deposit_amount,
         main_test_account=main_test_account,
-        source_account=source_wallet,
-        target_account=target_wallet,
+        source_wallet=source_wallet,
+        target_wallet=target_wallet,
         ls_state=init_ls_state_for_feature,
     )
 

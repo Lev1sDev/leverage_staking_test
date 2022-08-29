@@ -4,9 +4,11 @@ import pytest
 from solana.keypair import Keypair
 from solana.rpc.api import Client
 from solana.rpc.core import RPCException
+from solana.utils.helpers import decode_byte_string
 
 from config import cfg
 from src import entities
+from src.leverage_staking.layout import SPL_TOKEN_ACCOUNT_LAYOUT
 from tests.leverage_staking.test_deposit.conftest import call_instruction
 from tests.utils import is_rpc_error_found
 
@@ -20,8 +22,8 @@ MORE_MAX_AMOUNT = 100000000000001
     "amount,error",
     [
         (LESS_MIN_AMOUNT, "too small deposit"),
-        (MORE_MAX_AMOUNT, "strategy's pool value limit reached")
-    ]
+        (MORE_MAX_AMOUNT, "strategy's pool value limit reached"),
+    ],
 )
 def test_fail_deposit_transaction(
     amount: int,
@@ -87,7 +89,7 @@ def test_fail_deposit_balance_source_wallet(
 
     client = Client(cfg.validator)
 
-    pre_main_acc_balance = client.get_balance(source_wallet.public_key)["result"][
+    pre_source_acc_balance = client.get_balance(source_wallet.public_key)["result"][
         "value"
     ]
 
@@ -103,11 +105,11 @@ def test_fail_deposit_balance_source_wallet(
     except RPCException:
         pass
 
-    post_main_acc_balance = client.get_balance(source_wallet.public_key)["result"][
+    post_source_acc_balance = client.get_balance(source_wallet.public_key)["result"][
         "value"
     ]
 
-    assert float(pre_main_acc_balance) == float(post_main_acc_balance)
+    assert float(pre_source_acc_balance) == float(post_source_acc_balance)
 
 
 @pytest.mark.parametrize("amount", [LESS_MIN_AMOUNT, MORE_MAX_AMOUNT])
@@ -136,9 +138,10 @@ def test_fail_deposit_balance_target_wallet(
     """
     client = Client(cfg.validator)
 
-    pre_txt_sol_acc_balance = client.get_token_account_balance(
-        target_wallet.public_key
-    )["result"]["value"]["amount"]
+    resp = client.get_account_info(target_wallet.public_key)
+    pre_txt_sol_acc_balance = SPL_TOKEN_ACCOUNT_LAYOUT.parse(
+        decode_byte_string(resp["result"]["value"]["data"][0])
+    )["amount"]
 
     try:
         call_instruction(
@@ -152,8 +155,9 @@ def test_fail_deposit_balance_target_wallet(
     except RPCException:
         pass
 
-    post_txt_sol_acc_balance = client.get_token_account_balance(
-        target_wallet.public_key
-    )["result"]["value"]["amount"]
+    resp = client.get_account_info(target_wallet.public_key)
+    post_txt_sol_acc_balance = SPL_TOKEN_ACCOUNT_LAYOUT.parse(
+        decode_byte_string(resp["result"]["value"]["data"][0])
+    )["amount"]
 
     assert float(post_txt_sol_acc_balance) == float(pre_txt_sol_acc_balance)

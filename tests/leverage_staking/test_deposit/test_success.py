@@ -1,9 +1,11 @@
 from solana.keypair import Keypair
 from solana.rpc.api import Client
 from solana.rpc.core import RPCException
+from solana.utils.helpers import decode_byte_string
 
 from config import cfg
 from src import entities
+from src.leverage_staking.layout import SPL_TOKEN_ACCOUNT_LAYOUT
 from tests.leverage_staking.test_deposit.conftest import call_instruction
 
 
@@ -101,9 +103,10 @@ def test_success_deposit_balance_target_wallet(
     """
     client = Client(cfg.validator)
 
-    pre_txt_sol_acc_balance = client.get_token_account_balance(
-        target_wallet.public_key
-    )["result"]["value"]["amount"]
+    resp = client.get_account_info(target_wallet.public_key)
+    pre_txt_sol_acc_balance = SPL_TOKEN_ACCOUNT_LAYOUT.parse(
+        decode_byte_string(resp["result"]["value"]["data"][0])
+    )["amount"]
 
     call_instruction(
         ref_keys=ref_keys,
@@ -114,8 +117,9 @@ def test_success_deposit_balance_target_wallet(
         ls_state=init_ls_state_for_feature,
     )
 
-    post_txt_sol_acc_balance = client.get_token_account_balance(
-        target_wallet.public_key
-    )["result"]["value"]["amount"]
+    resp = client.get_account_info(target_wallet.public_key)
+    post_txt_sol_acc_balance = SPL_TOKEN_ACCOUNT_LAYOUT.parse(
+        decode_byte_string(resp["result"]["value"]["data"][0])
+    )["amount"]
 
     assert float(post_txt_sol_acc_balance) > float(pre_txt_sol_acc_balance)
