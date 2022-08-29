@@ -1,5 +1,9 @@
 import pytest
 from solana.keypair import Keypair
+from solana.publickey import PublicKey
+from solana.rpc.api import Client
+from spl.token import constants
+from spl.token.client import Token
 
 from config import cfg
 from src import (
@@ -51,3 +55,15 @@ def call_instruction(
         )
     )
     return result
+
+
+def incorrect_txt_sol_mint():
+    kp = Keypair.from_seed(bytes([8] * PublicKey.LENGTH))
+    sender = utils.air_drop_for_account(sol_amount=20, kp=kp)
+    return Token.create_mint(
+        conn=Client(cfg.validator),
+        payer=sender,
+        mint_authority=sender.public_key,
+        decimals=6,
+        program_id=constants.TOKEN_PROGRAM_ID,
+    )
