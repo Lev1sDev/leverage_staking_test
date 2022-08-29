@@ -45,8 +45,8 @@ def call_instruction_with_timeout(
 def test_fail_deposit_update_exchange_rate_lifetime(
     ref_keys: entities.ReferentialKeys,
     main_test_wallet: Keypair,
-    source_wallet: Keypair,
-    target_wallet: Keypair,
+    sol_wallet: Keypair,
+    txt_sol_spl_token_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
     """
@@ -68,8 +68,8 @@ def test_fail_deposit_update_exchange_rate_lifetime(
             ref_keys=ref_keys,
             amount=1,
             main_test_wallet=main_test_wallet,
-            source_wallet=source_wallet,
-            target_wallet=target_wallet,
+            source_wallet=sol_wallet,
+            target_wallet=txt_sol_spl_token_wallet,
             ls_state=init_ls_state_for_feature,
         )
     assert is_rpc_error_found(exc, "exchange rate is too old and needs to be updated")

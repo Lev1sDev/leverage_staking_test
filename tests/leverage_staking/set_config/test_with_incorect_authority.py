@@ -38,7 +38,6 @@ def test_set_config_fail_with_other_authority(
 
     with pytest.raises(RPCException) as exc:
         call_instruction(
-            ref_keys=ref_keys.copy(),
             strategy_config=strategy_config.copy(),
             main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
@@ -51,7 +50,7 @@ def test_set_config_fail_with_other_authority(
 def test_check_strategy_config_data(
     strategy_config: entities.LeverageStakingConfigExternal,
     ref_keys: entities.ReferentialKeys,
-    main_test_wallet,
+    main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
     """
@@ -71,7 +70,6 @@ def test_check_strategy_config_data(
 
     try:
         call_instruction(
-            ref_keys=ref_keys.copy(),
             strategy_config=config,
             ls_state=init_ls_state_for_feature,
             main_test_wallet=main_test_wallet,

@@ -30,8 +30,8 @@ def test_fail_deposit_transaction(
     error: str,
     ref_keys: entities.ReferentialKeys,
     main_test_wallet: Keypair,
-    source_wallet: Keypair,
-    target_wallet: Keypair,
+    sol_wallet: Keypair,
+    txt_sol_spl_token_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
     """
@@ -53,8 +53,8 @@ def test_fail_deposit_transaction(
         call_instruction(
             ref_keys=ref_keys,
             amount=amount,
-            source_wallet=source_wallet,
-            target_wallet=target_wallet,
+            source_wallet=sol_wallet,
+            target_wallet=txt_sol_spl_token_wallet,
             main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
         )
@@ -66,8 +66,8 @@ def test_fail_deposit_balance_source_wallet(
     amount: int,
     ref_keys: entities.ReferentialKeys,
     main_test_wallet: Keypair,
-    source_wallet: Keypair,
-    target_wallet: Keypair,
+    sol_wallet: Keypair,
+    txt_sol_spl_token_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
     """
@@ -79,37 +79,33 @@ def test_fail_deposit_balance_source_wallet(
         - main test account (Fee payer)
         - amount (SOL)
     When
-        - Get source walletbalance before Deposit instruction
+        - Get source wallet balance before Deposit instruction
         - Send instruction deposit with incorrect amount
         - Get source walletbalance after Deposit instruction
     Then
-        - Source walletbalance deposit before and after equals
+        - Source wallet balance deposit before and after equals
     """
     logger.info(f"Check with amount {amount}")
 
     client = Client(cfg.validator)
 
-    pre_source_acc_balance = client.get_balance(source_wallet.public_key)["result"][
-        "value"
-    ]
+    pre_main_acc_balance = client.get_balance(sol_wallet.public_key)["result"]["value"]
 
     try:
         call_instruction(
             ref_keys=ref_keys,
             amount=amount,
-            source_wallet=source_wallet,
-            target_wallet=target_wallet,
+            source_wallet=sol_wallet,
+            target_wallet=txt_sol_spl_token_wallet,
             main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
         )
     except RPCException:
         pass
 
-    post_source_acc_balance = client.get_balance(source_wallet.public_key)["result"][
-        "value"
-    ]
+    post_main_acc_balance = client.get_balance(sol_wallet.public_key)["result"]["value"]
 
-    assert float(pre_source_acc_balance) == float(post_source_acc_balance)
+    assert float(pre_main_acc_balance) == float(post_main_acc_balance)
 
 
 @pytest.mark.parametrize("amount", [LESS_MIN_AMOUNT, MORE_MAX_AMOUNT])
@@ -117,8 +113,8 @@ def test_fail_deposit_balance_target_wallet(
     amount: int,
     ref_keys: entities.ReferentialKeys,
     main_test_wallet: Keypair,
-    source_wallet: Keypair,
-    target_wallet: Keypair,
+    sol_wallet: Keypair,
+    txt_sol_spl_token_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
     """
@@ -130,15 +126,15 @@ def test_fail_deposit_balance_target_wallet(
         - main test account (Fee payer)
         - amount (SOL)
     When
-        - Get target walletbalance before Deposit instruction
+        - Get target wallet balance before Deposit instruction
         - Send instruction deposit with incorrect amount
-        - Get target walletbalance after Deposit instruction
+        - Get target wallet balance after Deposit instruction
     Then
-        - Target walletbalance deposit before and after equals
+        - Target wallet balance deposit before and after equals
     """
     client = Client(cfg.validator)
 
-    resp = client.get_account_info(target_wallet.public_key)
+    resp = client.get_account_info(txt_sol_spl_token_wallet.public_key)
     pre_txt_sol_acc_balance = SPL_TOKEN_ACCOUNT_LAYOUT.parse(
         decode_byte_string(resp["result"]["value"]["data"][0])
     )["amount"]
@@ -147,15 +143,15 @@ def test_fail_deposit_balance_target_wallet(
         call_instruction(
             ref_keys=ref_keys,
             amount=amount,
-            source_wallet=source_wallet,
-            target_wallet=target_wallet,
+            source_wallet=sol_wallet,
+            target_wallet=txt_sol_spl_token_wallet,
             main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
         )
     except RPCException:
         pass
 
-    resp = client.get_account_info(target_wallet.public_key)
+    resp = client.get_account_info(txt_sol_spl_token_wallet.public_key)
     post_txt_sol_acc_balance = SPL_TOKEN_ACCOUNT_LAYOUT.parse(
         decode_byte_string(resp["result"]["value"]["data"][0])
     )["amount"]

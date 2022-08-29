@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 def test_success_setup_withdraw_transaction(
     ref_keys: entities.ReferentialKeys,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     sol_wallet: Keypair,
     txt_sol_spl_token_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
@@ -47,9 +47,9 @@ def test_success_setup_withdraw_transaction(
     call_deposit(
         ref_keys=ref_keys,
         amount=amount,
-        source_account=sol_wallet,
-        target_account=txt_sol_spl_token_wallet,
-        main_test_account=main_test_account,
+        source_wallet=sol_wallet,
+        target_wallet=txt_sol_spl_token_wallet,
+        main_test_wallet=main_test_wallet,
         ls_state=init_ls_state_for_feature,
     )
 
@@ -59,9 +59,9 @@ def test_success_setup_withdraw_transaction(
         call_setup_withdraw(
             ref_keys=ref_keys,
             amount=amount,
-            source_account=txt_sol_spl_token_wallet,
-            target_account=sol_wallet,
-            main_test_account=main_test_account,
+            source_wallet=txt_sol_spl_token_wallet,
+            target_wallet=sol_wallet,
+            main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
         )
     except RPCException as exc:
@@ -70,7 +70,7 @@ def test_success_setup_withdraw_transaction(
 
 def test_success_setup_withdraw_balance_source_wallet(
     ref_keys: entities.ReferentialKeys,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     sol_wallet: Keypair,
     txt_sol_spl_token_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
@@ -97,9 +97,9 @@ def test_success_setup_withdraw_balance_source_wallet(
     call_deposit(
         ref_keys=ref_keys,
         amount=amount,
-        source_account=sol_wallet,
-        target_account=txt_sol_spl_token_wallet,
-        main_test_account=main_test_account,
+        source_wallet=sol_wallet,
+        target_wallet=txt_sol_spl_token_wallet,
+        main_test_wallet=main_test_wallet,
         ls_state=init_ls_state_for_feature,
     )
 
@@ -114,9 +114,9 @@ def test_success_setup_withdraw_balance_source_wallet(
     call_setup_withdraw(
         ref_keys=ref_keys,
         amount=amount,
-        source_account=txt_sol_spl_token_wallet,
-        target_account=sol_wallet,
-        main_test_account=main_test_account,
+        source_wallet=txt_sol_spl_token_wallet,
+        target_wallet=sol_wallet,
+        main_test_wallet=main_test_wallet,
         ls_state=init_ls_state_for_feature,
     )
 
@@ -130,7 +130,7 @@ def test_success_setup_withdraw_balance_source_wallet(
 
 def test_success_setup_withdraw_balance_target_wallet(
     ref_keys: entities.ReferentialKeys,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     sol_wallet: Keypair,
     txt_sol_spl_token_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
@@ -139,9 +139,9 @@ def test_success_setup_withdraw_balance_target_wallet(
     Check target wallet balance after SetupWithdraw instruction
     Given
         - Initialized Leveraged staking state account
-        - SOL wallet
+        - Simple wallet (Sol wallet)
         - Txt SOL spl token wallet
-        - main test account
+        - main test account (Fee payer)
     When
         - Send instruction deposit (1 SOL)
         from Source wallet (SOL wallet) to Target account (Txt SOL spl token wallet)
@@ -157,9 +157,9 @@ def test_success_setup_withdraw_balance_target_wallet(
     call_deposit(
         ref_keys=ref_keys,
         amount=amount,
-        source_account=sol_wallet,
-        target_account=txt_sol_spl_token_wallet,
-        main_test_account=main_test_account,
+        source_wallet=sol_wallet,
+        target_wallet=txt_sol_spl_token_wallet,
+        main_test_wallet=main_test_wallet,
         ls_state=init_ls_state_for_feature,
     )
 
@@ -171,9 +171,9 @@ def test_success_setup_withdraw_balance_target_wallet(
     call_setup_withdraw(
         ref_keys=ref_keys,
         amount=amount,
-        source_account=txt_sol_spl_token_wallet,
-        target_account=sol_wallet,
-        main_test_account=main_test_account,
+        source_wallet=txt_sol_spl_token_wallet,
+        target_wallet=sol_wallet,
+        main_test_wallet=main_test_wallet,
         ls_state=init_ls_state_for_feature,
     )
 

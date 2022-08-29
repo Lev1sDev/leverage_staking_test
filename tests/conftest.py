@@ -1,7 +1,6 @@
 import json
 import logging
 import os
-import time
 
 import pytest
 import toml
@@ -111,6 +110,13 @@ def main_test_wallet(main_test_wallet_path: str) -> Keypair:
     with open(main_test_wallet_path, "w+") as f:
         json.dump(kp.to_solders().to_bytes_array(), f)
 
+    return kp
+
+
+@pytest.fixture()
+def sol_wallet() -> Keypair:
+    kp = Keypair.generate()
+    Wallet(keypair=kp).air_drop_sol(20)
     return kp
 
 

@@ -7,6 +7,8 @@ import borsh_construct
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
 from solana.rpc.api import Client
+from solana.rpc.commitment import Confirmed
+from solana.rpc.types import TxOpts
 from solana.transaction import (
     Transaction,
     TransactionInstruction,
@@ -75,7 +77,11 @@ class BaseExecutor(ABC):
             instructions=self.__instructions,
         )
 
-        resp = self.__client.send_transaction(transaction, *signers)
+        resp = self.__client.send_transaction(
+            transaction,
+            *signers,
+            opts=TxOpts(skip_confirmation=False, preflight_commitment=Confirmed),
+        )
 
         logger.info(f"Transaction success - signature: {resp['result']}")
 

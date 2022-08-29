@@ -1,9 +1,15 @@
 import logging
+import time
 
 import pytest
 from solana.keypair import Keypair
 
-from src import entities
+from config import cfg
+from src import (
+    address,
+    entities,
+)
+from src.helpers import Wallet
 from src.leverage_staking import LeverageStakingExecutor
 from src.leverage_staking.utils import create_ls_state_account
 
@@ -27,6 +33,20 @@ def init_ls_state_for_feature(
         funder_account=main_test_wallet.public_key,
     ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
 
-    logger.info(f"Create success: PublicKey: {ls_keypair.public_key}")
+    logger.info(f"Create ls state success: PublicKey: {ls_keypair.public_key}")
 
     return ls_keypair
+
+
+@pytest.fixture()
+def txt_sol_spl_token_wallet(
+    init_ls_state_for_feature: Keypair, main_test_wallet: Keypair
+) -> Keypair:
+    kp = Keypair.generate()
+    mint = address.find_txt_sol_mint(
+        init_ls_state_for_feature.public_key, cfg.ls_program.public_key
+    )
+
+    Wallet(keypair=kp).spl_create(payer=main_test_wallet, mint=mint)
+
+    return kp

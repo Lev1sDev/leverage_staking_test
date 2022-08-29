@@ -2,16 +2,10 @@ import logging
 
 import pytest
 from solana.keypair import Keypair
-from solana.publickey import PublicKey
 from solana.rpc.core import RPCException
 
 from src import entities
 from src.helpers import Wallet
-from tests.leverage_staking.test_deposit.conftest import call_instruction
-from src import (
-    entities,
-    utils,
-)
 from tests.leverage_staking.test_deposit.conftest import (
     call_instruction,
     incorrect_txt_sol_mint,
@@ -25,7 +19,7 @@ def test_fail_deposit_with_uninitialized_target_wallet(
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
     main_test_wallet: Keypair,
-    source_wallet: Keypair,
+    sol_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
     """
@@ -48,7 +42,7 @@ def test_fail_deposit_with_uninitialized_target_wallet(
             ref_keys=ref_keys,
             amount=1,
             main_test_wallet=main_test_wallet,
-            source_wallet=source_wallet,
+            source_wallet=sol_wallet,
             target_wallet=target_wallet,
             ls_state=init_ls_state_for_feature,
         )
@@ -59,7 +53,7 @@ def test_fail_deposit_with_incorrect_txt_sol_mint(
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
     main_test_wallet: Keypair,
-    source_wallet: Keypair,
+    sol_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
     """
@@ -85,7 +79,7 @@ def test_fail_deposit_with_incorrect_txt_sol_mint(
             ref_keys=ref_keys,
             amount=1,
             main_test_wallet=main_test_wallet,
-            source_wallet=source_wallet,
+            source_wallet=sol_wallet,
             target_wallet=target_wallet,
             ls_state=init_ls_state_for_feature,
         )
@@ -96,7 +90,7 @@ def test_fail_deposit_with_unrelated_txt_sol_mint(
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
     main_test_wallet: Keypair,
-    source_wallet: Keypair,
+    sol_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
     """
@@ -121,7 +115,7 @@ def test_fail_deposit_with_unrelated_txt_sol_mint(
             ref_keys=ref_keys,
             amount=1,
             main_test_wallet=main_test_wallet,
-            source_wallet=source_wallet,
+            source_wallet=sol_wallet,
             target_wallet=target_wallet,
             ls_state=init_ls_state_for_feature,
         )

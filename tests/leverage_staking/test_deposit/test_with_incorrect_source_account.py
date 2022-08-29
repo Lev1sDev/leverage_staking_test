@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 def test_fail_deposit_with_uninitialized_source_wallet(
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
-    target_wallet: Keypair,
+    txt_sol_spl_token_wallet: Keypair,
     main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
@@ -24,7 +24,7 @@ def test_fail_deposit_with_uninitialized_source_wallet(
     Check Deposit instruction with uninitialized Source account
     Given
         - Initialized Leveraged staking state account
-        - Target account
+        - Target account (txt_sol_spl_token_wallet)
         - Main test wallet(Fee payer)
     When
         - Generate new Source wallet(Keypair.generate())
@@ -40,7 +40,7 @@ def test_fail_deposit_with_uninitialized_source_wallet(
             ref_keys=ref_keys,
             amount=1,
             source_wallet=source_wallet,
-            target_wallet=target_wallet,
+            target_wallet=txt_sol_spl_token_wallet,
             main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
         )
@@ -49,7 +49,7 @@ def test_fail_deposit_with_uninitialized_source_wallet(
 
 def test_fail_deposit_with_source_wallet_insufficient_funds(
     ref_keys: entities.ReferentialKeys,
-    target_wallet: Keypair,
+    txt_sol_spl_token_wallet: Keypair,
     main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
@@ -57,9 +57,8 @@ def test_fail_deposit_with_source_wallet_insufficient_funds(
      Test check fail transaction with source wallet has insufficient funds
     Given
         - Initialized Leveraged staking state account
-        - Source account
         - Main test account (Fee payer)
-        - Target account
+        - Target account (txt_sol_spl_token_wallet)
     When
         - Generate new Source wallet(Keypair.generate())
         - Send Deposit Instruction
@@ -76,7 +75,7 @@ def test_fail_deposit_with_source_wallet_insufficient_funds(
             ref_keys=ref_keys,
             amount=2,
             source_wallet=source_wallet,
-            target_wallet=target_wallet,
+            target_wallet=txt_sol_spl_token_wallet,
             main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
         )

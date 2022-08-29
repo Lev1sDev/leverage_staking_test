@@ -14,17 +14,18 @@ logger = logging.getLogger(__name__)
 
 
 def test_correct_update_exchange_rate(
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
     ref_keys: entities.ReferentialKeys,
-    source_wallet: Keypair,
-    target_wallet: Keypair,
+    sol_wallet: Keypair,
+    txt_sol_spl_token_wallet: Keypair,
 ):
     """
     Update exchange rate
     Given
         - Initialized Leveraged staking state account
-        - Target wallet
+        - Source wallet (Sol wallet)
+        - Target wallet (txt_sol_spl_token_wallet)
         - Main test wallet (Fee payer)
     When
         - Create sol wallet address (PDA) and airdrop 100 lamports
@@ -44,9 +45,9 @@ def test_correct_update_exchange_rate(
     call_deposit(
         ref_keys=ref_keys,
         amount=deposit_amount,
-        main_test_wallet=main_test_account,
-        source_wallet=source_wallet,
-        target_wallet=target_wallet,
+        main_test_wallet=main_test_wallet,
+        source_wallet=sol_wallet,
+        target_wallet=txt_sol_spl_token_wallet,
         ls_state=init_ls_state_for_feature,
     )
 
@@ -54,8 +55,8 @@ def test_correct_update_exchange_rate(
         LeverageStakingExecutor()
         .update_exchange_rate(init_ls_state_for_feature.public_key, ref_keys)
         .execute(
-            fee_payer=main_test_account.public_key,
-            signers=[main_test_account],
+            fee_payer=main_test_wallet.public_key,
+            signers=[main_test_wallet],
         )
     )
 
@@ -69,16 +70,17 @@ def test_correct_update_exchange_rate(
 def test_correct_update_exchange_rate_after_deposit(
     main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
-    source_wallet: Keypair,
-    target_wallet: Keypair,
+    sol_wallet: Keypair,
+    txt_sol_spl_token_wallet: Keypair,
     ref_keys: entities.ReferentialKeys,
 ):
     """
     Deposit operation does not change exchange rate
     Given
         - Initialized Leveraged staking state account
-        - Target wallet
-        - Main test account (Fee payer)
+        - Source wallet (Sol wallet)
+        - Target wallet (txt_sol_spl_token_wallet)
+        - Main test wallet (Fee payer)
     When
         - Send instruction Deposit with amount = 100 lamports
     Then
@@ -96,8 +98,8 @@ def test_correct_update_exchange_rate_after_deposit(
         ref_keys=ref_keys,
         amount=deposit_amount,
         main_test_wallet=main_test_wallet,
-        source_wallet=source_wallet,
-        target_wallet=target_wallet,
+        source_wallet=sol_wallet,
+        target_wallet=txt_sol_spl_token_wallet,
         ls_state=init_ls_state_for_feature,
     )
 
@@ -107,8 +109,8 @@ def test_correct_update_exchange_rate_after_deposit(
         ref_keys=ref_keys,
         amount=deposit_amount,
         main_test_wallet=main_test_wallet,
-        source_wallet=source_wallet,
-        target_wallet=target_wallet,
+        source_wallet=sol_wallet,
+        target_wallet=txt_sol_spl_token_wallet,
         ls_state=init_ls_state_for_feature,
     )
 

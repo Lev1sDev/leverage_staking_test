@@ -6,10 +6,7 @@ from solana.keypair import Keypair
 from solana.publickey import PublicKey
 from solana.rpc.core import RPCException
 
-from src.entities import (
-    LeverageStakingConfigExternal,
-    ReferentialKeys,
-)
+from src.entities import LeverageStakingConfigExternal
 from src.helpers import Account
 from src.leverage_staking.account_schemas import LS_STATE_ACCOUNT_SCHEMA
 from src.utils import prepare_rpc_exception
@@ -20,7 +17,6 @@ logger = logging.getLogger(__name__)
 
 
 def test_success_transaction(
-    ref_keys: ReferentialKeys,
     strategy_config: LeverageStakingConfigExternal,
     main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
@@ -37,8 +33,7 @@ def test_success_transaction(
     """
     try:
         call_instruction(
-            ref_keys=ref_keys.copy(),
-            strategy_config=strategy_config.copy(),
+            strategy_config=strategy_config,
             main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
             admin_authority=main_test_wallet,
@@ -59,7 +54,6 @@ def test_success_transaction(
     ],
 )
 def test_success_change_strategy_config(
-    ref_keys: ReferentialKeys,
     strategy_config: LeverageStakingConfigExternal,
     main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
@@ -79,10 +73,10 @@ def test_success_change_strategy_config(
     logger.info(f"Check strategy config key {key}, value - {value}")
 
     config = strategy_config.copy()
+
     setattr(config, key, value)
 
     result = call_instruction(
-        ref_keys=ref_keys.copy(),
         strategy_config=config,
         main_test_wallet=main_test_wallet,
         ls_state=init_ls_state_for_feature,
