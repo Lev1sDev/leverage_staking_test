@@ -36,3 +36,23 @@ def wait_transaction_finalized(fn):
         return resp
 
     return wrap
+
+
+def retry_fn(max_retries: int):
+    def decorator(fn):
+        @functools.wraps(fn)
+        def wrapper(*args, **kwargs):
+            count = 0
+            while count < max_retries:
+                try:
+                    return fn(*args, **kwargs)
+                except Exception as e:
+                    logger.exception(e)
+                    logger.info(f"Wait 1 seconds and Retry...")
+                    count += 1
+                    time.sleep(1)
+                    logger.info(f"Attempt {count}")
+
+        return wrapper
+
+    return decorator

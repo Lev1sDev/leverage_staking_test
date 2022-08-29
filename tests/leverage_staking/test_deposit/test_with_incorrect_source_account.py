@@ -4,13 +4,11 @@ import pytest
 from solana.keypair import Keypair
 from solana.rpc.core import RPCException
 
-from src import (
-    entities,
-)
+from src import entities
 from src.helpers import Wallet
+from tests.utils import is_rpc_error_found
 
 from .conftest import call_instruction
-from tests.utils import is_rpc_error_found
 
 logger = logging.getLogger(__name__)
 

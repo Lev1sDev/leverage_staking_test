@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 import subprocess
 from typing import (
     Any,
@@ -161,7 +162,14 @@ class Account(SolanaClientMixin):
         self.public_key = public_key or keypair.public_key
         self.keypair = keypair
 
-    def create_native(self, payer: Keypair, space: int, balance: int = None):
+    @utils.wait_transaction_finalized
+    def create_native(
+        self,
+        payer: Keypair,
+        space: int,
+        balance: int = None,
+        program_id: PublicKey = None,
+    ):
         """
         Create native account (Rent exempt default if balance not specified)
         """
@@ -182,7 +190,16 @@ class Account(SolanaClientMixin):
             )
         )
 
-        return self.client.send_transaction(tnx, payer)
+        if program_id:
+            tnx = tnx.add(
+                system_program.assign(
+                    system_program.AssignParams(
+                        program_id=program_id, account_pubkey=self.public_key
+                    )
+                )
+            )
+
+        return self.client.send_transaction(tnx, payer, self.keypair)
 
     def get_info(self, schema):
         """
@@ -258,10 +275,11 @@ class PythAccount(SolanaClientMixin):
             ref_product=self.ref_product,
         )
 
-        self.start_price_updater(price_addr=price_addr)
+        # self.start_price_updater(price_addr=price_addr)
 
         return {"price_addr": price_addr, "product_addr": product_addr}
 
+    @utils.retry_fn(max_retries=2)
     def get_or_create(
         self,
         seed: str,
@@ -278,7 +296,7 @@ class PythAccount(SolanaClientMixin):
             logger.info(f"pyth {seed} account already exist")
             return pk
 
-        process = subprocess.Popen(
+        with subprocess.Popen(
             [
                 cfg.pyth_mock_path,
                 "-o",
@@ -295,14 +313,18 @@ class PythAccount(SolanaClientMixin):
             ],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-        )
+        ) as process:
+            stdout, stderr = process.communicate()
+            if stderr:
+                raise Exception(f"Pyth account not created\n {stderr}")
 
-        stdout, stderr = process.communicate()
-        if stderr:
-            raise Exception(f"Pyth account not created\n {stderr}")
+            pk = PublicKey(stdout.decode().strip())
 
-        return PublicKey(stdout.decode().strip())
+            logger.info(f"pyth {seed} account success created: Key: {pk}")
 
+            return pk
+
+    @utils.retry_fn(max_retries=2)
     def init(
         self,
         price_addr: PublicKey,
@@ -310,7 +332,7 @@ class PythAccount(SolanaClientMixin):
         ref_price: PublicKey,
         ref_product: PublicKey,
     ):
-        process = subprocess.Popen(
+        with subprocess.Popen(
             [
                 cfg.pyth_mock_path,
                 f"-o",
@@ -333,23 +355,23 @@ class PythAccount(SolanaClientMixin):
             ],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-        )
+        ) as process:
+            _, stderr = process.communicate()
 
-        stdout, stderr = process.communicate()
-        if stderr:
-            raise Exception(f"Pyth account not initialized \n {stderr}")
+            if stderr and "init with price" not in stderr.decode():
+                raise Exception(f"Pyth account not initialized \n {stderr}")
 
-        logger.info("Pyth account success initialized")
+            logger.info("Pyth account success initialized")
 
+    @utils.retry_fn(max_retries=2)
     def start_price_updater(self, price_addr: PublicKey):
-        # run start price updater
-        process = subprocess.Popen(
+        with subprocess.Popen(
             [
                 cfg.pyth_mock_path,
                 f"-o",
                 f"{self.oracle_kp.public_key}",
                 f"-a",
-                f"{self.main_test_wallet}",
+                f"{self.main_test_wallet_path}",
                 f"-u",
                 f"{cfg.validator}",
                 f"start-price-updater",
@@ -358,25 +380,27 @@ class PythAccount(SolanaClientMixin):
                 f"-t",
                 "3",
             ],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-        )
+            shell=True,
+            stdout=None,
+            stderr=None,
+            close_fds=True,
+        ) as process:
+            pass
 
-        stdout, stderr = process.communicate()
-        if stderr:
-            raise Exception(f"Start price updater failed \n {stderr}")
 
-
-class Solend:
+class Solend(SolanaClientMixin):
     def __init__(self, program_id: PublicKey):
+        super().__init__()
         self.program_id = program_id
 
+    @utils.retry_fn(max_retries=2)
     def setup_lending_market(
         self,
         main_test_wallet: Keypair,
+        main_test_wallet_path: str,
         oracle_addr: Keypair,
     ) -> PublicKey:
-        process = subprocess.Popen(
+        with subprocess.Popen(
             [
                 cfg.solend_mock_path,
                 f"--url",
@@ -390,17 +414,26 @@ class Solend:
                 f"{oracle_addr.public_key}",
                 "--switchboard-oracle",
                 "nu11111111111111111111111111111111111111111",
+                "--fee-payer",
+                main_test_wallet_path,
             ],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-        )
+        ) as process:
+            stdout, stderr = process.communicate()
+            if stderr:
+                raise Exception(f"Creating solend lending market failed \n {stderr}")
 
-        stdout, stderr = process.communicate()
-        if stderr:
-            raise Exception(f"Creating solend lending market failed \n {stderr}")
+            if not stdout:
+                raise Exception(f"Stdout is empty")
 
-        return PublicKey(stdout.decode().strip())
+            parsed_pk = re.search(
+                r"Creating lending market ([A-z0-9]{44})", stdout.decode().strip()
+            ).group(1)
 
+            return PublicKey(parsed_pk)
+
+    @utils.retry_fn(max_retries=2)
     def setup_reserve(
         self,
         lending_market: PublicKey,
@@ -410,13 +443,13 @@ class Solend:
         main_test_wallet_path: str,
         amount: int = 10000000,
     ) -> PublicKey:
-        process = subprocess.Popen(
+        with subprocess.Popen(
             [
                 cfg.solend_mock_path,
                 f"-v",
                 "--url",
                 f"{cfg.validator}",
-                f"-program",
+                f"--program",
                 f"{self.program_id}",
                 f"add-reserve",
                 f"--market-owner",
@@ -437,15 +470,23 @@ class Solend:
                 "99",
                 f"--optimal-borrow-rate",
                 "98",
+                f"--min-borrow-rate",
+                "90",
                 f"--switchboard-feed",
                 "nu11111111111111111111111111111111111111111",
+                "--fee-payer",
+                f"{main_test_wallet_path}",
             ],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-        )
+        ) as process:
+            stdout, stderr = process.communicate()
 
-        stdout, stderr = process.communicate()
-        if stderr:
-            raise Exception(f"Creating solend reserve failed \n {stderr}")
+            if stderr:
+                raise Exception(f"Creating solend reserve failed \n {stderr}")
 
-        return PublicKey(stdout.decode().strip())
+            parsed_pk = re.search(
+                r"Adding reserve ([A-z0-9]{44})", stdout.decode().strip()
+            ).group(1)
+
+            return PublicKey(parsed_pk)

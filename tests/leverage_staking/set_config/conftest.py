@@ -31,9 +31,7 @@ def call_instruction(
                 ref_keys=ref_keys,
                 strategy_config=strategy_config,
                 funder_account=main_test_wallet.public_key,
-            ).execute(
-                fee_payer=main_test_wallet.public_key, signers=[main_test_wallet]
-            )
+            ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
         )
 
     resp = ls_executor.set_config(

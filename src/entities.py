@@ -39,6 +39,7 @@ class ReferentialKeys(DataStructure):
     lido_id: PublicKey
     lido_state: PublicKey
     st_sol_mint: PublicKey
+    admin_authority: PublicKey
 
     def as_dict(self):
         return {k: str(v) for k, v in vars(self).items()}

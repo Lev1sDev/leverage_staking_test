@@ -1,7 +1,10 @@
 import json
+import logging
 import os
+import time
 
 import pytest
+import toml
 from py.xml import html
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
@@ -17,6 +20,9 @@ from src.helpers import (
     SplMint,
     Wallet,
 )
+
+logger = logging.getLogger(__name__)
+
 
 # ------------------ BEGIN PYTEST REPORT SETTINGS ------------------
 
@@ -112,70 +118,94 @@ def main_test_wallet(main_test_wallet_path: str) -> Keypair:
 def ref_keys(
     main_test_wallet: Keypair, main_test_wallet_path: str
 ) -> entities.ReferentialKeys:
-    spl_sol_wallet = Keypair.generate()
-    spl_st_sol_wallet = Keypair.generate()
-    oracle_addr = cfg.spl_record
-    solend_program = cfg.solend_program
+    if cfg.use_pre_init_config:
+        logger.info("Use initialized leveraged staking config")
 
-    pyth_sol_data = PythAccount(
-        price_seed="SOL_PRICE",
-        product_seed="SOL_PRODUCT",
-        ref_price=cfg.sol_ref_addr,
-        ref_product=cfg.sol_ref_product,
-        oracle_kp=oracle_addr,
-        main_test_wallet=main_test_wallet,
-        main_test_wallet_path=main_test_wallet_path,
-    ).config()
+        with open(cfg.ls_config) as f:
+            data = toml.load(f)["ref_keys"]
+            keys = entities.ReferentialKeys(
+                **{k: PublicKey(v) for k, v in data.items()}
+            )
+    else:
+        logger.info("Setup leveraged staking config")
 
-    pyth_st_sol_data = PythAccount(
-        price_seed="STSOL_PRICE",
-        product_seed="STSOL_PRODUCT",
-        ref_price=cfg.sol_ref_addr,
-        ref_product=cfg.sol_ref_product,
-        oracle_kp=oracle_addr,
-        main_test_wallet=main_test_wallet,
-        main_test_wallet_path=main_test_wallet_path,
-    ).config()
+        spl_sol_wallet = Keypair.generate()
+        spl_st_sol_wallet = Keypair.generate()
+        oracle_addr = cfg.spl_record
+        solend_program = cfg.solend_program
 
-    initialize_mint_and_wallet(main_test_wallet, spl_wallet=spl_sol_wallet)
-    st_sol_mint = initialize_mint_and_wallet(
-        main_test_wallet, spl_wallet=spl_st_sol_wallet
+        pyth_sol_data = PythAccount(
+            price_seed="SOL_PRICE",
+            product_seed="SOL_PRODUCT",
+            ref_price=cfg.sol_ref_addr,
+            ref_product=cfg.sol_ref_product,
+            oracle_kp=oracle_addr,
+            main_test_wallet=main_test_wallet,
+            main_test_wallet_path=main_test_wallet_path,
+        ).config()
+
+        pyth_st_sol_data = PythAccount(
+            price_seed="STSOL_PRICE",
+            product_seed="STSOL_PRODUCT",
+            ref_price=cfg.sol_ref_addr,
+            ref_product=cfg.sol_ref_product,
+            oracle_kp=oracle_addr,
+            main_test_wallet=main_test_wallet,
+            main_test_wallet_path=main_test_wallet_path,
+        ).config()
+
+        logger.info("Creating sol mint")
+        initialize_mint_and_wallet(main_test_wallet, spl_wallet=spl_sol_wallet)
+
+        logger.info("Creating st sol mint")
+        st_sol_mint = initialize_mint_and_wallet(
+            main_test_wallet, spl_wallet=spl_st_sol_wallet
+        )
+
+        solend_lending_market = Solend(solend_program.public_key).setup_lending_market(
+            oracle_addr=oracle_addr,
+            main_test_wallet=main_test_wallet,
+            main_test_wallet_path=main_test_wallet_path,
+        )
+
+        logger.info("Creating sol reserve")
+        solend_sol_reserve = Solend(solend_program.public_key).setup_reserve(
+            lending_market=solend_lending_market,
+            source=spl_sol_wallet,
+            pyth_price=pyth_sol_data["price_addr"],
+            pyth_product=pyth_sol_data["product_addr"],
+            main_test_wallet_path=main_test_wallet_path,
+        )
+
+        logger.info("Creating st sol reserve")
+        solend_st_sol_reserve = Solend(cfg.solend_program.public_key).setup_reserve(
+            lending_market=solend_lending_market,
+            source=spl_st_sol_wallet,
+            pyth_price=pyth_sol_data["price_addr"],
+            pyth_product=pyth_sol_data["product_addr"],
+            main_test_wallet_path=main_test_wallet_path,
+        )
+
+        keys = entities.ReferentialKeys(
+            solend_id=solend_program.public_key,
+            solend_lending_market=solend_lending_market,
+            solend_sol_reserve=solend_sol_reserve,
+            solend_st_sol_reserve=solend_st_sol_reserve,
+            pyth_st_sol_price=pyth_sol_data["price_addr"],
+            pyth_sol_price=pyth_st_sol_data["price_addr"],
+            st_sol_swap_queue=cfg.st_sol_swap_queue,
+            ldo_swap_queue=cfg.ldo_swap_queue,
+            lido_id=cfg.lido_id,
+            lido_state=cfg.lido_state,
+            st_sol_mint=st_sol_mint.public_key,
+            admin_authority=PublicKey(1),
+        )
+
+    logger.info(
+        f"Referential Keys config:\n{json.dumps(keys.as_dict(), sort_keys=True, indent=4)}"
     )
 
-    solend_lending_market = Solend(solend_program.public_key).setup_lending_market(
-        oracle_addr=oracle_addr,
-        main_test_wallet=main_test_wallet,
-    )
-
-    solend_sol_reserve = Solend(solend_program.public_key).setup_reserve(
-        lending_market=solend_lending_market,
-        source=spl_st_sol_wallet,
-        pyth_price=pyth_sol_data["price_addr"],
-        pyth_product=pyth_sol_data["product_addr"],
-        main_test_wallet_path=main_test_wallet_path,
-    )
-
-    solend_st_sol_reserve = Solend(cfg.solend_program.public_key).setup_reserve(
-        lending_market=solend_lending_market,
-        source=spl_st_sol_wallet,
-        pyth_price=pyth_sol_data["price_addr"],
-        pyth_product=pyth_sol_data["product_addr"],
-        main_test_wallet_path=main_test_wallet_path,
-    )
-
-    return entities.ReferentialKeys(
-        solend_id=solend_program.public_key,
-        solend_lending_market=solend_lending_market,
-        solend_sol_reserve=solend_sol_reserve,
-        solend_st_sol_reserve=solend_st_sol_reserve,
-        pyth_st_sol_price=pyth_sol_data["price_addr"],
-        pyth_sol_price=pyth_st_sol_data["price_addr"],
-        st_sol_swap_queue=cfg.st_sol_swap_queue,
-        ldo_swap_queue=cfg.ldo_swap_queue,
-        lido_id=cfg.lido_id,
-        lido_state=cfg.lido_state,
-        st_sol_mint=st_sol_mint.public_key,
-    )
+    return keys
 
 
 @pytest.fixture(autouse=True, scope="session")

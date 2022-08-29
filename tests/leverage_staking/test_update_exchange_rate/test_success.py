@@ -1,12 +1,11 @@
 import logging
 
 from solana.keypair import Keypair
-from solana.publickey import PublicKey
 
 from src import entities
+from src.helpers import Account
 from src.leverage_staking import LeverageStakingExecutor
 from src.leverage_staking.account_schemas import LS_STATE_ACCOUNT_SCHEMA
-from src.utils import get_account_info
 from tests.leverage_staking.test_deposit.conftest import (
     call_instruction as call_deposit,
 )
@@ -20,7 +19,6 @@ def test_correct_update_exchange_rate(
     ref_keys: entities.ReferentialKeys,
     source_wallet: Keypair,
     target_wallet: Keypair,
-    sol_wallet: PublicKey,
 ):
     """
     Update exchange rate
@@ -46,7 +44,7 @@ def test_correct_update_exchange_rate(
     call_deposit(
         ref_keys=ref_keys,
         amount=deposit_amount,
-        main_test_account=main_test_account,
+        main_test_wallet=main_test_account,
         source_wallet=source_wallet,
         target_wallet=target_wallet,
         ls_state=init_ls_state_for_feature,
@@ -62,18 +60,17 @@ def test_correct_update_exchange_rate(
     )
 
     logger.info(f"Check exchange rate txt_sol_supply / pool_value = 0.5")
-    account_data = get_account_info(
-        init_ls_state_for_feature.public_key, LS_STATE_ACCOUNT_SCHEMA
+    account_data = Account(keypair=init_ls_state_for_feature).get_info(
+        LS_STATE_ACCOUNT_SCHEMA
     )
     assert account_data["txt_sol_supply"] / account_data["pool_value"] == 0.5
 
 
 def test_correct_update_exchange_rate_after_deposit(
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
     source_wallet: Keypair,
     target_wallet: Keypair,
-    sol_wallet: PublicKey,
     ref_keys: entities.ReferentialKeys,
 ):
     """
@@ -98,7 +95,7 @@ def test_correct_update_exchange_rate_after_deposit(
     call_deposit(
         ref_keys=ref_keys,
         amount=deposit_amount,
-        main_test_account=main_test_account,
+        main_test_wallet=main_test_wallet,
         source_wallet=source_wallet,
         target_wallet=target_wallet,
         ls_state=init_ls_state_for_feature,
@@ -109,14 +106,15 @@ def test_correct_update_exchange_rate_after_deposit(
     call_deposit(
         ref_keys=ref_keys,
         amount=deposit_amount,
-        main_test_account=main_test_account,
+        main_test_wallet=main_test_wallet,
         source_wallet=source_wallet,
         target_wallet=target_wallet,
         ls_state=init_ls_state_for_feature,
     )
 
     logger.info(f"Check exchange rate txt_sol_supply / pool_value = 0.5")
-    account_data = get_account_info(
-        init_ls_state_for_feature.public_key, LS_STATE_ACCOUNT_SCHEMA
+    account_data = Account(keypair=init_ls_state_for_feature).get_info(
+        LS_STATE_ACCOUNT_SCHEMA
     )
+
     assert account_data["txt_sol_supply"] / account_data["pool_value"] == 0.5

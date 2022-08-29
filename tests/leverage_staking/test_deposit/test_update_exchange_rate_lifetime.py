@@ -20,7 +20,8 @@ def call_instruction_with_timeout(
     ls_state: Keypair,
 ):
     LeverageStakingExecutor().update_exchange_rate(
-        ls_state.public_key, ref_keys).execute(
+        ls_state.public_key, ref_keys
+    ).execute(
         fee_payer=main_test_wallet.public_key,
         signers=[main_test_wallet],
     )
