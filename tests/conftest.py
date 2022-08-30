@@ -12,7 +12,10 @@ from config import (
     CREDS_DIR,
     cfg,
 )
-from src import entities
+from src import (
+    address,
+    entities,
+)
 from src.helpers import (
     PythAccount,
     Solend,
@@ -113,13 +116,6 @@ def main_test_wallet(main_test_wallet_path: str) -> Keypair:
     return kp
 
 
-@pytest.fixture()
-def sol_wallet() -> Keypair:
-    kp = Keypair.generate()
-    Wallet(keypair=kp).air_drop_sol(20)
-    return kp
-
-
 @pytest.fixture(autouse=True, scope="session")
 def ref_keys(
     main_test_wallet: Keypair, main_test_wallet_path: str
@@ -212,6 +208,13 @@ def ref_keys(
     )
 
     return keys
+
+
+@pytest.fixture()
+def simple_wallet() -> Keypair:
+    kp = Keypair.generate()
+    Wallet(keypair=kp).air_drop_sol(20)
+    return kp
 
 
 @pytest.fixture(autouse=True, scope="session")

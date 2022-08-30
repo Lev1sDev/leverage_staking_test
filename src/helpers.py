@@ -60,8 +60,6 @@ class Wallet(SolanaClientMixin):
         """
         Create spl wallet
         """
-        client = Client(cfg.validator)
-
         tnx = (
             Transaction(fee_payer=payer.public_key)
             .add(
@@ -69,7 +67,7 @@ class Wallet(SolanaClientMixin):
                     system_program.CreateAccountParams(
                         from_pubkey=payer.public_key,
                         new_account_pubkey=self.public_key,
-                        lamports=client.get_minimum_balance_for_rent_exemption(
+                        lamports=self.client.get_minimum_balance_for_rent_exemption(
                             spl_constance.ACCOUNT_LEN
                         )["result"],
                         space=spl_constance.ACCOUNT_LEN,
@@ -89,8 +87,7 @@ class Wallet(SolanaClientMixin):
                 )
             )
         )
-
-        return client.send_transaction(tnx, payer, self.keypair)
+        return self.client.send_transaction(tnx, payer, self.keypair)
 
 
 class SplMint(SolanaClientMixin):

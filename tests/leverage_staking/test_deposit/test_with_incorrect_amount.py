@@ -30,7 +30,7 @@ def test_fail_deposit_transaction(
     error: str,
     ref_keys: entities.ReferentialKeys,
     main_test_wallet: Keypair,
-    sol_wallet: Keypair,
+    simple_wallet: Keypair,
     txt_sol_spl_token_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
@@ -53,7 +53,7 @@ def test_fail_deposit_transaction(
         call_instruction(
             ref_keys=ref_keys,
             amount=amount,
-            source_wallet=sol_wallet,
+            source_wallet=simple_wallet,
             target_wallet=txt_sol_spl_token_wallet,
             main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
@@ -66,7 +66,7 @@ def test_fail_deposit_balance_source_wallet(
     amount: int,
     ref_keys: entities.ReferentialKeys,
     main_test_wallet: Keypair,
-    sol_wallet: Keypair,
+    simple_wallet: Keypair,
     txt_sol_spl_token_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
@@ -89,13 +89,15 @@ def test_fail_deposit_balance_source_wallet(
 
     client = Client(cfg.validator)
 
-    pre_main_acc_balance = client.get_balance(sol_wallet.public_key)["result"]["value"]
+    pre_main_acc_balance = client.get_balance(simple_wallet.public_key)["result"][
+        "value"
+    ]
 
     try:
         call_instruction(
             ref_keys=ref_keys,
             amount=amount,
-            source_wallet=sol_wallet,
+            source_wallet=simple_wallet,
             target_wallet=txt_sol_spl_token_wallet,
             main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
@@ -103,7 +105,9 @@ def test_fail_deposit_balance_source_wallet(
     except RPCException:
         pass
 
-    post_main_acc_balance = client.get_balance(sol_wallet.public_key)["result"]["value"]
+    post_main_acc_balance = client.get_balance(simple_wallet.public_key)["result"][
+        "value"
+    ]
 
     assert float(pre_main_acc_balance) == float(post_main_acc_balance)
 
@@ -113,7 +117,7 @@ def test_fail_deposit_balance_target_wallet(
     amount: int,
     ref_keys: entities.ReferentialKeys,
     main_test_wallet: Keypair,
-    sol_wallet: Keypair,
+    simple_wallet: Keypair,
     txt_sol_spl_token_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
@@ -143,7 +147,7 @@ def test_fail_deposit_balance_target_wallet(
         call_instruction(
             ref_keys=ref_keys,
             amount=amount,
-            source_wallet=sol_wallet,
+            source_wallet=simple_wallet,
             target_wallet=txt_sol_spl_token_wallet,
             main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,

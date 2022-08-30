@@ -1,6 +1,7 @@
 import logging
 
 from solana.keypair import Keypair
+from solana.publickey import PublicKey
 
 from src import entities
 from src.helpers import Account
@@ -17,8 +18,9 @@ def test_correct_update_exchange_rate(
     main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
     ref_keys: entities.ReferentialKeys,
-    sol_wallet: Keypair,
+    simple_wallet: Keypair,
     txt_sol_spl_token_wallet: Keypair,
+    sol_wallet: PublicKey,
 ):
     """
     Update exchange rate
@@ -46,7 +48,7 @@ def test_correct_update_exchange_rate(
         ref_keys=ref_keys,
         amount=deposit_amount,
         main_test_wallet=main_test_wallet,
-        source_wallet=sol_wallet,
+        source_wallet=simple_wallet,
         target_wallet=txt_sol_spl_token_wallet,
         ls_state=init_ls_state_for_feature,
     )
@@ -70,7 +72,7 @@ def test_correct_update_exchange_rate(
 def test_correct_update_exchange_rate_after_deposit(
     main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
-    sol_wallet: Keypair,
+    simple_wallet: Keypair,
     txt_sol_spl_token_wallet: Keypair,
     ref_keys: entities.ReferentialKeys,
 ):
@@ -98,7 +100,7 @@ def test_correct_update_exchange_rate_after_deposit(
         ref_keys=ref_keys,
         amount=deposit_amount,
         main_test_wallet=main_test_wallet,
-        source_wallet=sol_wallet,
+        source_wallet=simple_wallet,
         target_wallet=txt_sol_spl_token_wallet,
         ls_state=init_ls_state_for_feature,
     )
@@ -109,7 +111,7 @@ def test_correct_update_exchange_rate_after_deposit(
         ref_keys=ref_keys,
         amount=deposit_amount,
         main_test_wallet=main_test_wallet,
-        source_wallet=sol_wallet,
+        source_wallet=simple_wallet,
         target_wallet=txt_sol_spl_token_wallet,
         ls_state=init_ls_state_for_feature,
     )

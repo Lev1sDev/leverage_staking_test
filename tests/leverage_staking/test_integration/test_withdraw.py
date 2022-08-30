@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 def test_success_withdraw_transaction(
     ref_keys: entities.ReferentialKeys,
     main_test_wallet: Keypair,
-    sol_wallet: Keypair,
+    simple_wallet: Keypair,
     txt_sol_spl_token_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
@@ -45,7 +45,7 @@ def test_success_withdraw_transaction(
     call_deposit(
         ref_keys=ref_keys,
         amount=amount,
-        source_wallet=sol_wallet,
+        source_wallet=simple_wallet,
         target_wallet=txt_sol_spl_token_wallet,
         main_test_wallet=main_test_wallet,
         ls_state=init_ls_state_for_feature,
@@ -57,7 +57,7 @@ def test_success_withdraw_transaction(
             ref_keys=ref_keys,
             amount=amount,
             source_wallet=txt_sol_spl_token_wallet,
-            target_wallet=sol_wallet,
+            target_wallet=simple_wallet,
             main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
         )
@@ -68,7 +68,7 @@ def test_success_withdraw_transaction(
 def test_success_withdraw_balance_source_wallet(
     ref_keys: entities.ReferentialKeys,
     main_test_wallet: Keypair,
-    sol_wallet: Keypair,
+    simple_wallet: Keypair,
     txt_sol_spl_token_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
@@ -94,7 +94,7 @@ def test_success_withdraw_balance_source_wallet(
     call_deposit(
         ref_keys=ref_keys,
         amount=amount,
-        source_wallet=sol_wallet,
+        source_wallet=simple_wallet,
         target_wallet=txt_sol_spl_token_wallet,
         main_test_wallet=main_test_wallet,
         ls_state=init_ls_state_for_feature,
@@ -112,7 +112,7 @@ def test_success_withdraw_balance_source_wallet(
         ref_keys=ref_keys,
         amount=amount,
         source_wallet=txt_sol_spl_token_wallet,
-        target_wallet=sol_wallet,
+        target_wallet=simple_wallet,
         main_test_wallet=main_test_wallet,
         ls_state=init_ls_state_for_feature,
     )
@@ -128,7 +128,7 @@ def test_success_withdraw_balance_source_wallet(
 def test_success_withdraw_balance_target_wallet(
     ref_keys: entities.ReferentialKeys,
     main_test_wallet: Keypair,
-    sol_wallet: Keypair,
+    simple_wallet: Keypair,
     txt_sol_spl_token_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
@@ -154,7 +154,7 @@ def test_success_withdraw_balance_target_wallet(
     call_deposit(
         ref_keys=ref_keys,
         amount=amount,
-        source_wallet=sol_wallet,
+        source_wallet=simple_wallet,
         target_wallet=txt_sol_spl_token_wallet,
         main_test_wallet=main_test_wallet,
         ls_state=init_ls_state_for_feature,
@@ -162,17 +162,19 @@ def test_success_withdraw_balance_target_wallet(
 
     client = Client(cfg.validator)
 
-    pre_target_balance = client.get_balance(sol_wallet.public_key)["result"]["value"]
+    pre_target_balance = client.get_balance(simple_wallet.public_key)["result"]["value"]
 
     logger.info(f"Setup withdraw {amount} txt SOL and claim withdraw")
     call_withdraw(
         ref_keys=ref_keys,
         amount=amount,
         source_wallet=txt_sol_spl_token_wallet,
-        target_wallet=sol_wallet,
+        target_wallet=simple_wallet,
         main_test_wallet=main_test_wallet,
         ls_state=init_ls_state_for_feature,
     )
 
-    post_target_balance = client.get_balance(sol_wallet.public_key)["result"]["value"]
+    post_target_balance = client.get_balance(simple_wallet.public_key)["result"][
+        "value"
+    ]
     assert float(post_target_balance) > float(pre_target_balance)

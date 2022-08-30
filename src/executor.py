@@ -7,7 +7,9 @@ import borsh_construct
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
 from solana.rpc.api import Client
-from solana.rpc.commitment import Confirmed
+from solana.rpc.commitment import (
+    Finalized,
+)
 from solana.rpc.types import TxOpts
 from solana.transaction import (
     Transaction,
@@ -16,7 +18,6 @@ from solana.transaction import (
 
 from config import cfg
 from src.entities import AccountKeysStructure
-from src.utils import wait_transaction_finalized
 
 logger = logging.getLogger(__name__)
 
@@ -80,14 +81,12 @@ class BaseExecutor(ABC):
         resp = self.__client.send_transaction(
             transaction,
             *signers,
-            opts=TxOpts(skip_confirmation=False, preflight_commitment=Confirmed),
+            opts=TxOpts(skip_confirmation=False, preflight_commitment=Finalized),
         )
 
         logger.info(f"Transaction success - signature: {resp['result']}")
 
         self.reset()
-
-        wait_transaction_finalized(resp["result"])
 
         return resp
 

@@ -1,4 +1,5 @@
 import logging
+import time
 
 import pytest
 from solana.keypair import Keypair
@@ -14,18 +15,17 @@ logger = logging.getLogger(__name__)
 
 
 def test_fail_deposit_with_uninitialized_source_wallet(
-    ref_keys: entities.ReferentialKeys,
-    strategy_config: entities.LeverageStakingConfigExternal,
-    txt_sol_spl_token_wallet: Keypair,
-    main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
+    ref_keys: entities.ReferentialKeys,
+    main_test_wallet: Keypair,
+    txt_sol_spl_token_wallet: Keypair,
 ):
     """
     Check Deposit instruction with uninitialized Source account
     Given
         - Initialized Leveraged staking state account
         - Target account (txt_sol_spl_token_wallet)
-        - Main test wallet(Fee payer)
+        - Main test wallet (Fee payer)
     When
         - Generate new Source wallet(Keypair.generate())
         - Send Deposit Instruction
@@ -49,6 +49,7 @@ def test_fail_deposit_with_uninitialized_source_wallet(
 
 def test_fail_deposit_with_source_wallet_insufficient_funds(
     ref_keys: entities.ReferentialKeys,
+    sol_wallet: Keypair,
     txt_sol_spl_token_wallet: Keypair,
     main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
