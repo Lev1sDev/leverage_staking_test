@@ -1,5 +1,4 @@
 import logging
-import time
 
 import pytest
 from solana.keypair import Keypair
@@ -13,8 +12,8 @@ logger = logging.getLogger(__name__)
 
 
 @pytest.fixture()
-def new_ls_state_account(main_test_account: Keypair) -> Keypair:
-    return create_ls_state_account(main_test_account)
+def new_ls_state_account(main_test_wallet: Keypair) -> Keypair:
+    return create_ls_state_account(main_test_wallet)
 
 
 def call_instruction(

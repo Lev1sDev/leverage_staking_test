@@ -30,7 +30,8 @@ logger = logging.getLogger(__name__)
 def test_fail_set_config_with_incorrect_params(
     ref_keys: ReferentialKeys,
     strategy_config: LeverageStakingConfigExternal,
-    main_test_account: Keypair,
+    main_test_wallet: Keypair,
+    init_ls_state_for_feature: Keypair,
     key: str,
     value: Union[int, PublicKey],
 ):
@@ -46,13 +47,16 @@ def test_fail_set_config_with_incorrect_params(
     """
     logger.info(f"Check invalid strategy config key {key}, value - {value}")
 
-    setattr(strategy_config, key, value)
+    config = strategy_config.copy()
+
+    setattr(config, key, value)
 
     with pytest.raises(RPCException) as exc:
         call_instruction(
-            ref_keys=ref_keys,
-            strategy_config=strategy_config,
-            main_test_account=main_test_account,
+            strategy_config=config,
+            main_test_wallet=main_test_wallet,
+            ls_state=init_ls_state_for_feature,
+            admin_authority=main_test_wallet,
         )
 
     result = is_rpc_error_found(exc, "Invalid config")

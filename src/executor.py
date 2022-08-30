@@ -1,6 +1,5 @@
 import json
 import logging
-import time
 from abc import ABC
 from typing import List
 
@@ -8,6 +7,10 @@ import borsh_construct
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
 from solana.rpc.api import Client
+from solana.rpc.commitment import (
+    Finalized,
+)
+from solana.rpc.types import TxOpts
 from solana.transaction import (
     Transaction,
     TransactionInstruction,
@@ -15,7 +18,6 @@ from solana.transaction import (
 
 from config import cfg
 from src.entities import AccountKeysStructure
-from src.utils import wait_transaction_finalized
 
 logger = logging.getLogger(__name__)
 
@@ -76,13 +78,15 @@ class BaseExecutor(ABC):
             instructions=self.__instructions,
         )
 
-        resp = self.__client.send_transaction(transaction, *signers)
+        resp = self.__client.send_transaction(
+            transaction,
+            *signers,
+            opts=TxOpts(skip_confirmation=False, preflight_commitment=Finalized),
+        )
 
         logger.info(f"Transaction success - signature: {resp['result']}")
 
         self.reset()
-
-        wait_transaction_finalized(resp["result"])
 
         return resp
 

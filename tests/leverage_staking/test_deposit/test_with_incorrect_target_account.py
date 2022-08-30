@@ -2,24 +2,24 @@ import logging
 
 import pytest
 from solana.keypair import Keypair
-from solana.publickey import PublicKey
 from solana.rpc.core import RPCException
 
-from src import entities, utils
-from tests.leverage_staking.test_deposit.conftest import call_instruction
+from src import entities
+from src.helpers import Wallet
+from tests.leverage_staking.test_deposit.conftest import (
+    call_instruction,
+    incorrect_txt_sol_mint,
+)
 from tests.utils import is_rpc_error_found
 
 logger = logging.getLogger(__name__)
 
 
-INCORRECT_TXT_SOL_MINT = PublicKey('tAMR2unjcGgnFRnZCLMARNhopMhyC8VKY5qJJwTiuTv')
-
-
 def test_fail_deposit_with_uninitialized_target_wallet(
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
-    main_test_account: Keypair,
-    source_wallet: Keypair,
+    main_test_wallet: Keypair,
+    simple_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
     """
@@ -35,14 +35,14 @@ def test_fail_deposit_with_uninitialized_target_wallet(
         - Raise Incorrect target walletException
     """
     logger.info("Generate uninitialized target keypair")
-    target_wallet= Keypair()
+    target_wallet = Keypair()
 
     with pytest.raises(RPCException) as exc:
         call_instruction(
             ref_keys=ref_keys,
             amount=1,
-            main_test_account=main_test_account,
-            source_wallet=source_wallet,
+            main_test_wallet=main_test_wallet,
+            source_wallet=simple_wallet,
             target_wallet=target_wallet,
             ls_state=init_ls_state_for_feature,
         )
@@ -52,16 +52,16 @@ def test_fail_deposit_with_uninitialized_target_wallet(
 def test_fail_deposit_with_incorrect_txt_sol_mint(
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
-    main_test_account: Keypair,
-    source_wallet: Keypair,
+    main_test_wallet: Keypair,
+    simple_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
     """
-    Check Deposit instruction with Target walletfor incorrect txtSOL mint
+    Check Deposit instruction with Target wallet for incorrect txtSOL mint
     Given
         - Initialized Leveraged staking state account
         - Source account
-        - Target walletfor incorrect txtSOL mint
+        - Target wallet for incorrect txtSOL mint
         - Main test account (Fee payer)
     When
         - Send Deposit Instruction
@@ -69,15 +69,17 @@ def test_fail_deposit_with_incorrect_txt_sol_mint(
         - Raise Incorrect target walletException
     """
     logger.info("Generate target keypair for incorrect txtSOL mint")
-    mint = INCORRECT_TXT_SOL_MINT
-    target_wallet= utils.create_spl_token_account(main_test_account, mint)
+    mint = incorrect_txt_sol_mint().pubkey
+
+    target_wallet = Keypair.generate()
+    Wallet(keypair=target_wallet).spl_create(main_test_wallet, mint)
 
     with pytest.raises(RPCException) as exc:
         call_instruction(
             ref_keys=ref_keys,
             amount=1,
-            main_test_account=main_test_account,
-            source_wallet=source_wallet,
+            main_test_wallet=main_test_wallet,
+            source_wallet=simple_wallet,
             target_wallet=target_wallet,
             ls_state=init_ls_state_for_feature,
         )
@@ -87,16 +89,16 @@ def test_fail_deposit_with_incorrect_txt_sol_mint(
 def test_fail_deposit_with_unrelated_txt_sol_mint(
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
-    main_test_account: Keypair,
-    source_wallet: Keypair,
+    main_test_wallet: Keypair,
+    simple_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
     """
-    Check Deposit instruction with Target walletunrelated txtSOL mint
+    Check Deposit instruction with Target wallet unrelated txtSOL mint
     Given
         - Initialized Leveraged staking state account
         - Source account
-        - Target walletunrelated txtSOL mint
+        - Target wallet unrelated txtSOL mint
         - Main test account (Fee payer)
     When
         - Send Deposit Instruction
@@ -104,14 +106,16 @@ def test_fail_deposit_with_unrelated_txt_sol_mint(
         - Raise Incorrect target walletException
     """
     logger.info("Generate target keypair unrelated txtSOL mint")
-    target_wallet= utils.air_drop_for_account(20)
+
+    target_wallet = Keypair.generate()
+    Wallet(keypair=target_wallet).air_drop_sol(1)
 
     with pytest.raises(RPCException) as exc:
         call_instruction(
             ref_keys=ref_keys,
             amount=1,
-            main_test_account=main_test_account,
-            source_wallet=source_wallet,
+            main_test_wallet=main_test_wallet,
+            source_wallet=simple_wallet,
             target_wallet=target_wallet,
             ls_state=init_ls_state_for_feature,
         )

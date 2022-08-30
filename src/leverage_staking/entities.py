@@ -126,6 +126,60 @@ class DepositParams(AccountKeysStructure):
 
 
 @dataclass
+class SetupWithdrawParams(AccountKeysStructure):
+    amount: int
+    ls_state: PublicKey
+    source_wallet: PublicKey
+    target_wallet: PublicKey
+    program_id: PublicKey
+    admin_authority: PublicKey
+
+    def as_account_keys(self) -> List[AccountMeta]:
+        txt_sol_wallet = address.find_txt_sol_wallet(self.ls_state, self.program_id)
+
+        return [
+            AccountMeta(self.ls_state, is_writable=True, is_signer=False),
+            AccountMeta(self.source_wallet, is_writable=True, is_signer=False),
+            AccountMeta(txt_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(self.admin_authority, is_writable=False, is_signer=True),
+            AccountMeta(self.target_wallet, is_writable=False, is_signer=False),
+            AccountMeta(
+                spl_constants.TOKEN_PROGRAM_ID, is_writable=False, is_signer=False
+            ),
+        ]
+
+
+@dataclass
+class ClaimWithdrawParams(AccountKeysStructure):
+    ls_state: PublicKey
+    source_wallet: PublicKey
+    target_wallet: PublicKey
+    program_id: PublicKey
+
+    def as_account_keys(self) -> List[AccountMeta]:
+        operational_authority = address.find_operational_authority(
+            self.ls_state, self.program_id
+        )
+        sol_wallet = address.create_sol_wallet_addr(operational_authority)
+        txt_sol_wallet = address.find_txt_sol_wallet(self.ls_state, self.program_id)
+        txt_sol_mint = address.find_txt_sol_mint(self.ls_state, self.program_id)
+
+        return [
+            AccountMeta(self.ls_state, is_writable=True, is_signer=False),
+            AccountMeta(sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(self.target_wallet, is_writable=True, is_signer=False),
+            AccountMeta(self.source_wallet, is_writable=True, is_signer=False),
+            AccountMeta(txt_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(txt_sol_mint, is_writable=True, is_signer=False),
+            AccountMeta(operational_authority, is_writable=False, is_signer=False),
+            AccountMeta(
+                spl_constants.TOKEN_PROGRAM_ID, is_writable=False, is_signer=False
+            ),
+            AccountMeta(SYS_PROGRAM_ID, is_writable=False, is_signer=False),
+        ]
+
+
+@dataclass
 class UpdateExchangeRateParams(AccountKeysStructure):
     ls_state: PublicKey
     ref_keys: ReferentialKeys
