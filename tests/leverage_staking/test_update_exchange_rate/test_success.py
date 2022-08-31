@@ -20,7 +20,7 @@ def test_correct_update_exchange_rate(
     ref_keys: entities.ReferentialKeys,
     simple_wallet: Keypair,
     txt_sol_spl_token_wallet: Keypair,
-    sol_wallet: PublicKey,
+    native_sol_wallet: PublicKey,
 ):
     """
     Update exchange rate
@@ -75,6 +75,7 @@ def test_correct_update_exchange_rate_after_deposit(
     simple_wallet: Keypair,
     txt_sol_spl_token_wallet: Keypair,
     ref_keys: entities.ReferentialKeys,
+    native_sol_wallet: PublicKey,
 ):
     """
     Deposit operation does not change exchange rate

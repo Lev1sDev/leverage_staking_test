@@ -16,6 +16,7 @@ from src import (
     address,
     entities,
 )
+from spl.token import constants as spl_constants
 from src.helpers import (
     PythAccount,
     Solend,
@@ -188,20 +189,19 @@ def ref_keys(
             main_test_wallet_path=main_test_wallet_path,
         )
 
-        keys = entities.ReferentialKeys(
-            solend_id=solend_program.public_key,
-            solend_lending_market=solend_lending_market,
-            solend_sol_reserve=solend_sol_reserve,
-            solend_st_sol_reserve=solend_st_sol_reserve,
-            pyth_st_sol_price=pyth_sol_data["price_addr"],
-            pyth_sol_price=pyth_st_sol_data["price_addr"],
-            st_sol_swap_queue=cfg.st_sol_swap_queue,
-            ldo_swap_queue=cfg.ldo_swap_queue,
-            lido_id=cfg.lido_id,
-            lido_state=cfg.lido_state,
-            st_sol_mint=st_sol_mint.public_key,
-            admin_authority=PublicKey(1),
-        )
+        # keys = entities.ReferentialKeys(
+        #     solend_id=solend_program.public_key,
+        #     solend_lending_market=solend_lending_market,
+        #     solend_sol_reserve=solend_sol_reserve,
+        #     solend_st_sol_reserve=solend_st_sol_reserve,
+        #     pyth_st_sol_price=pyth_sol_data["price_addr"],
+        #     pyth_sol_price=pyth_st_sol_data["price_addr"],
+        #     dex_connector_id=cfg.dex_connector_id,
+        #     lido_id=cfg.lido_id,
+        #     lido_state=cfg.lido_state,
+        #     st_sol_mint=st_sol_mint.public_key,
+        #     admin_authority=PublicKey(1),
+        # )
 
     logger.info(
         f"Referential Keys config:\n{json.dumps(keys.as_dict(), sort_keys=True, indent=4)}"
@@ -211,19 +211,20 @@ def ref_keys(
 
 
 @pytest.fixture()
-def simple_wallet() -> Keypair:
+def simple_wallet(main_test_wallet: Keypair) -> Keypair:
     kp = Keypair.generate()
-    Wallet(keypair=kp).air_drop_sol(20)
+    mint = spl_constants.WRAPPED_SOL_MINT
+    Wallet(keypair=kp).spl_create(payer=main_test_wallet, mint=mint)
     return kp
 
 
-@pytest.fixture(autouse=True, scope="session")
-def strategy_config() -> entities.LeverageStakingConfigExternal:
-    return entities.LeverageStakingConfigExternal(
-        min_ltv=10000000000,  # 1
-        max_ltv=100000000000,  # 10
-        profit_percent=2000000000,  # 2%
-        profit_calc_interval=1000,  # Once per 1000 slots i.e. per 400 sec
-        max_pool_value=100000000000000,  # 100000 - SOL
-        profit_wallet=PublicKey("PRFQ1B51pEcdiRuBmY2ej3ustmsUbznh8qiFfRUdKp6"),
-    )
+# @pytest.fixture(autouse=True, scope="session")
+# def strategy_config() -> entities.LeverageStakingConfigExternal:
+#     return entities.LeverageStakingConfigExternal(
+#         min_ltv=10000000000,  # 1
+#         max_ltv=100000000000,  # 10
+#         profit_percent=2000000000,  # 2%
+#         profit_calc_interval=1000,  # Once per 1000 slots i.e. per 400 sec
+#         max_pool_value=100000000000000,  # 100000 - SOL
+#         profit_wallet=PublicKey("PRFQ1B51pEcdiRuBmY2ej3ustmsUbznh8qiFfRUdKp6"),
+#     )

@@ -1,11 +1,15 @@
-from solana import system_program
 from solana.publickey import PublicKey
+from spl.token import constants as spl_constants
 
-TXT_SOL_MINT_SEED = b"TXTM"
-ST_SOL_WALLET_SEED = b"STSW"
-TXT_SOL_WALLET_SEED = b"TXTS"
-OBLIGATION_SEED = b"OBLG"
-SOL_WALLET_SEED = "SW"
+TXT_SOL_MINT_SEED = b"0XTM"
+NATIVE_SOL_WALLET_SEED = b"1NAW"
+SPL_TOKEN_SOL_WALLET_SEED = b"2STW"
+ST_SOL_WALLET_SEED = b"3STW"
+CST_SOL_WALLET_SEED = b"4CSW"
+TXT_SOL_WALLET_SEED = b"5TXW"
+UNWRAP_SOL_WALLET_SEED = b"6UNW"
+OBLIGATION_SEED = b"7OBL"
+SWAP_QUEUE_SEED = b"SWAP_QUEUE"
 
 
 def find_txt_sol_mint(ls_state: PublicKey, program_id: PublicKey) -> PublicKey:
@@ -29,19 +33,57 @@ def find_operational_authority(ls_state: PublicKey, program_id: PublicKey) -> Pu
     return PublicKey.find_program_address([bytes(ls_state)], program_id)[0]
 
 
-def create_sol_wallet_addr(operational_authority: PublicKey) -> PublicKey:
-    return PublicKey.create_with_seed(
-        operational_authority, SOL_WALLET_SEED, system_program.SYS_PROGRAM_ID
+def create_native_sol_wallet_addr(
+        ls_state: PublicKey, program_id: PublicKey) -> PublicKey:
+    return PublicKey.create_program_address(
+        [bytes(ls_state), NATIVE_SOL_WALLET_SEED], program_id
     )
 
 
-def find_txt_sol_wallet(leverage_staking_state: PublicKey, program_id: PublicKey):
+def create_spl_token_sol_wallet_addr(
+        ls_state: PublicKey, program_id: PublicKey) -> PublicKey:
+    return PublicKey.create_program_address(
+        [bytes(ls_state), SPL_TOKEN_SOL_WALLET_SEED], program_id
+    )
+
+
+def find_cst_sol_wallet(ls_state: PublicKey, program_id: PublicKey) -> PublicKey:
     return PublicKey.find_program_address(
-        [bytes(leverage_staking_state), TXT_SOL_WALLET_SEED], program_id
+        [bytes(ls_state), CST_SOL_WALLET_SEED], program_id
+    )[0]
+
+
+def find_txt_sol_wallet(ls_state: PublicKey, program_id: PublicKey) -> PublicKey:
+    return PublicKey.find_program_address(
+        [bytes(ls_state), TXT_SOL_WALLET_SEED], program_id
     )[0]
 
 
 def find_obligation(ls_state: PublicKey, program_id: PublicKey) -> PublicKey:
     return PublicKey.find_program_address(
         [bytes(ls_state), OBLIGATION_SEED], program_id
+    )[0]
+
+
+def find_st_sol_to_sol_swap_queue(
+    admin_authority: PublicKey, dex_connector_id: PublicKey, st_sol_mint: PublicKey
+) -> PublicKey:
+    return PublicKey.find_program_address(
+        [
+            SWAP_QUEUE_SEED, bytes(admin_authority),
+            bytes(st_sol_mint), bytes(spl_constants.WRAPPED_SOL_MINT)
+        ],
+        dex_connector_id
+    )[0]
+
+
+def find_ldo_sol_to_sol_swap_queue(
+    admin_authority: PublicKey, dex_connector_id: PublicKey, ldo_mint: PublicKey
+) -> PublicKey:
+    return PublicKey.find_program_address(
+        [
+            SWAP_QUEUE_SEED, bytes(admin_authority),
+            bytes(ldo_mint), bytes(spl_constants.WRAPPED_SOL_MINT)
+        ],
+        dex_connector_id
     )[0]

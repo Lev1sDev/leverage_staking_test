@@ -22,8 +22,8 @@ CONTRACT_ACCOUNTS_DATA = [
     (
         "Sol wallet",
         DEFAULT_NATIVE_ACCOUNT_SIZE,
-        lambda ls, m_acc: address.create_sol_wallet_addr(
-            address.find_operational_authority(ls, cfg.ls_program.public_key)
+        lambda ls, m_acc: address.create_native_sol_wallet_addr(
+            ls, cfg.ls_program.public_key
         ),
     ),
     (

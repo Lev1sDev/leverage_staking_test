@@ -14,19 +14,24 @@ INT_TYPE = U64
 ref_keys_params = CStruct(
     "pyth_st_sol_price" / PUB_KEY_TYPE,
     "pyth_sol_price" / PUB_KEY_TYPE,
-    "st_sol_swap_queue" / PUB_KEY_TYPE,
-    "ldo_swap_queue" / PUB_KEY_TYPE,
+    "dex_connector_id" / PUB_KEY_TYPE,
+    "ldo_mint" / PUB_KEY_TYPE,
+    "slnd_mint" / PUB_KEY_TYPE,
     "lido_id" / PUB_KEY_TYPE,
     "lido_state" / PUB_KEY_TYPE,
+    "gas_wallet" / PUB_KEY_TYPE,
+    "profit_wallet" / PUB_KEY_TYPE,
 )
 
 strategy_config = CStruct(
-    "min_ltv" / INT_TYPE,
-    "max_ltv" / INT_TYPE,
+    "ltv_low" / INT_TYPE,
+    "ltv_high" / INT_TYPE,
+    "ltv_max" / INT_TYPE,
     "profit_percent" / INT_TYPE,
     "profit_calc_interval" / INT_TYPE,
+    "swap_max_price_impact" / INT_TYPE,
+    "gas_refill_max_rate" / INT_TYPE,
     "max_pool_value" / INT_TYPE,
-    "profit_wallet" / PUB_KEY_TYPE,
 )
 
 CONTRACT_LAYOUT = Enum(
