@@ -12,13 +12,15 @@ from solana import system_program
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
 from solana.rpc.api import Client
+from solana.rpc.commitment import Finalized
 from solana.rpc.types import RPCResponse
 from solana.transaction import Transaction
 from solana.utils.helpers import decode_byte_string
 from spl.token import (
-    constants as spl_constance,
+    constants as spl_constants,
     instructions as spl_instructions,
 )
+from spl.token.client import Token
 
 from config import cfg
 from src.account_schema_fields import (
@@ -47,110 +49,15 @@ class Wallet(SolanaClientMixin):
         """
         Air drop sol for wallet
         """
-        return self.client.request_airdrop(self.public_key, sol_amount)
+        return self.client.request_airdrop(
+            self.public_key, sol_amount, commitment=Finalized
+        )
 
     def air_drop_sol(self, amount: int):
         return self.__air_drop(int(1000000000 * amount))
 
     def air_drop_lamports(self, amount: int):
         return self.__air_drop(amount)
-
-    @utils.wait_transaction_finalized
-    def spl_create(self, payer: Keypair, mint: PublicKey):
-        """
-        Create spl wallet
-        """
-        tnx = (
-            Transaction(fee_payer=payer.public_key)
-            .add(
-                system_program.create_account(
-                    system_program.CreateAccountParams(
-                        from_pubkey=payer.public_key,
-                        new_account_pubkey=self.public_key,
-                        lamports=self.client.get_minimum_balance_for_rent_exemption(
-                            spl_constance.ACCOUNT_LEN
-                        )["result"],
-                        space=spl_constance.ACCOUNT_LEN,
-                        program_id=spl_constance.TOKEN_PROGRAM_ID,
-                    )
-                )
-            )
-            .add(
-                # create spl account
-                spl_instructions.initialize_account(
-                    spl_instructions.InitializeAccountParams(
-                        program_id=spl_constance.TOKEN_PROGRAM_ID,
-                        account=self.public_key,
-                        mint=mint,
-                        owner=payer.public_key,
-                    )
-                )
-            )
-        )
-        return self.client.send_transaction(tnx, payer, self.keypair)
-
-
-class SplMint(SolanaClientMixin):
-    def __init__(self, mint: Keypair = None):
-        super().__init__()
-        self.mint = mint or Keypair.generate()
-
-    @utils.wait_transaction_finalized
-    def create(self, payer: Keypair, mint_authority: PublicKey):
-        client = Client(cfg.validator)
-
-        logger.info(f"Spl token create token: {self.mint.public_key}")
-
-        tnx = (
-            Transaction(fee_payer=payer.public_key)
-            .add(
-                system_program.create_account(
-                    system_program.CreateAccountParams(
-                        from_pubkey=payer.public_key,
-                        new_account_pubkey=self.mint.public_key,
-                        lamports=client.get_minimum_balance_for_rent_exemption(
-                            spl_constance.MINT_LEN
-                        )["result"],
-                        space=spl_constance.MINT_LEN,
-                        program_id=spl_constance.TOKEN_PROGRAM_ID,
-                    )
-                )
-            )
-            .add(
-                spl_instructions.initialize_mint(
-                    spl_instructions.InitializeMintParams(
-                        program_id=spl_constance.TOKEN_PROGRAM_ID,
-                        mint=self.mint.public_key,
-                        decimals=9,
-                        mint_authority=mint_authority,
-                        freeze_authority=None,
-                    )
-                )
-            )
-        )
-
-        return client.send_transaction(tnx, payer, self.mint)
-
-    def mint_tokens(
-        self,
-        payer: Keypair,
-        dest: PublicKey,
-        mint_authority: PublicKey,
-        amount: int,
-    ):
-        tnx = Transaction(fee_payer=payer.public_key).add(
-            spl_instructions.mint_to(
-                spl_instructions.MintToParams(
-                    dest=dest,
-                    mint=self.mint.public_key,
-                    amount=amount,
-                    program_id=spl_constance.TOKEN_PROGRAM_ID,
-                    mint_authority=mint_authority,
-                )
-            )
-        )
-
-        return self.client.send_transaction(tnx, payer)
 
 
 class Account(SolanaClientMixin):
@@ -272,7 +179,7 @@ class PythAccount(SolanaClientMixin):
             ref_product=self.ref_product,
         )
 
-        # self.start_price_updater(price_addr=price_addr)
+        self.start_price_updater(price_addr=price_addr)
 
         return {"price_addr": price_addr, "product_addr": product_addr}
 
@@ -360,9 +267,8 @@ class PythAccount(SolanaClientMixin):
 
             logger.info("Pyth account success initialized")
 
-    @utils.retry_fn(max_retries=2)
     def start_price_updater(self, price_addr: PublicKey):
-        with subprocess.Popen(
+        cmd = " ".join(
             [
                 cfg.pyth_mock_path,
                 f"-o",
@@ -376,13 +282,11 @@ class PythAccount(SolanaClientMixin):
                 f"{price_addr}",
                 f"-t",
                 "3",
-            ],
-            shell=True,
-            stdout=None,
-            stderr=None,
-            close_fds=True,
-        ) as process:
-            pass
+                "&",
+            ]
+        )
+
+        subprocess.call(cmd, shell=True)
 
 
 class Solend(SolanaClientMixin):
@@ -434,12 +338,32 @@ class Solend(SolanaClientMixin):
     def setup_reserve(
         self,
         lending_market: PublicKey,
-        source: Keypair,
+        source: PublicKey,
         pyth_price: PublicKey,
         pyth_product: PublicKey,
         main_test_wallet_path: str,
         amount: int = 10000000,
     ) -> PublicKey:
+
+        """
+        OUTPUT=$(
+  /home/sol/solend-mock -v \
+        --url $SOLANA_CLUSTER \
+        --program $SOLEND_PROGRAM add-reserve \
+        --market-owner $USER_KEYPAIR \
+        --source-owner=$USER_KEYPAIR \
+        --market $LENDING_MARKET \
+        --source $USER_SOL_TOKEN_ACCOUNT \
+        --amount 10000000 \
+        --pyth-price $SOL_PRICE_ADDR \
+        --pyth-product $SOL_PRODUCT_ADDR \
+        --max-borrow-rate 99 \
+        --optimal-borrow-rate 98 \
+        --min-borrow-rate 90 \
+        --switchboard-feed "nu11111111111111111111111111111111111111111"
+    )
+        """
+
         with subprocess.Popen(
             [
                 cfg.solend_mock_path,
@@ -456,7 +380,7 @@ class Solend(SolanaClientMixin):
                 f"--market",
                 f"{lending_market}",
                 f"--source",
-                f"{source.public_key}",
+                f"{source}",
                 f"--amount",
                 f"{amount}",
                 f"--pyth-price",
