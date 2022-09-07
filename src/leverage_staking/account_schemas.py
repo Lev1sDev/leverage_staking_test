@@ -4,15 +4,6 @@ from borsh_construct import (
     CStruct,
     U16,
     I128,
-    I32,
-    F32,
-    F64,
-    U32,
-    U128,
-    I8,
-    I16,
-    I64
-
 )
 
 PUB_KEY_TYPE = U8[32]

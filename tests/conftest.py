@@ -1,17 +1,21 @@
 import json
 import logging
 import os
+from typing import Tuple
 
 import pytest
 from py.xml import html
 from solana.keypair import Keypair
+from solana.publickey import PublicKey
+from solana.rpc.api import Client
+from spl.token import constants as spl_constants
+from spl.token.client import Token
 
 from config import (
     CREDS_DIR,
+    cfg,
 )
-from spl.token import constants as spl_constants
 from src.helpers import (
-    SplMint,
     Wallet,
 )
 
@@ -67,27 +71,24 @@ def pytest_runtest_makereport(item, call):
 # ------------------ END PYTEST REPORT SETTINGS ------------------
 
 
-def initialize_mint_and_wallet(main_test_wallet: Keypair, spl_wallet: Keypair = None):
-    mint = Keypair.generate()
+def initialize_spl_token(main_test_wallet: Keypair) -> Tuple[Token, PublicKey]:
+    client = Client(cfg.validator)
 
-    mint_helper = SplMint(mint)
-
-    mint_helper.create(
-        payer=main_test_wallet, mint_authority=main_test_wallet.public_key
-    )
-
-    spl_wallet = spl_wallet or Keypair.generate()
-
-    Wallet(keypair=spl_wallet).spl_create(payer=main_test_wallet, mint=mint.public_key)
-
-    mint_helper.mint_tokens(
+    spl_token = Token.create_mint(
+        conn=client,
         payer=main_test_wallet,
-        dest=spl_wallet.public_key,
         mint_authority=main_test_wallet.public_key,
-        amount=100000000,
+        decimals=9,
+        program_id=spl_constants.TOKEN_PROGRAM_ID,
     )
 
-    return mint
+    spl_wallet = spl_token.create_account(owner=main_test_wallet.public_key)
+
+    spl_token.mint_to(
+        dest=spl_wallet, mint_authority=main_test_wallet, amount=100000000
+    )
+
+    return spl_token, spl_wallet
 
 
 @pytest.fixture(autouse=True, scope="session")
@@ -99,7 +100,7 @@ def main_test_wallet_path() -> str:
 def main_test_wallet(main_test_wallet_path: str) -> Keypair:
     kp = Keypair.generate()
 
-    Wallet(keypair=kp).air_drop_sol(20)
+    Wallet(keypair=kp).air_drop_sol(10)
 
     # save keypair to creds dir
     with open(main_test_wallet_path, "w+") as f:
