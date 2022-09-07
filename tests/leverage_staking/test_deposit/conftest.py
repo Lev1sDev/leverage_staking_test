@@ -17,7 +17,7 @@ def call_instruction(
     amount: int,
     main_test_wallet: Keypair,
     source_wallet: Keypair,
-    target_wallet: Keypair,
+    target_wallet: PublicKey,
     ls_state: Keypair,
 ):
     """
@@ -33,7 +33,7 @@ def call_instruction(
             amount,
             ls_state=ls_state.public_key,
             source_wallet=source_wallet.public_key,
-            target_wallet=target_wallet.public_key,
+            target_wallet=target_wallet,
             user_transfer_authority=main_test_wallet.public_key
         )
         .execute(

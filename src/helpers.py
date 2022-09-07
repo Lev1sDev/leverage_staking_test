@@ -2,11 +2,6 @@ import json
 import logging
 import re
 import subprocess
-from typing import (
-    Any,
-    Dict,
-    Mapping,
-)
 
 from borsh_construct import CStruct
 from solana import system_program
@@ -17,17 +12,7 @@ from solana.rpc.commitment import Finalized
 from solana.rpc.types import RPCResponse
 from solana.transaction import Transaction
 from solana.utils.helpers import decode_byte_string
-from spl.token import (
-    constants as spl_constants,
-    instructions as spl_instructions,
-)
-from spl.token.client import Token
-
 from config import cfg
-from src.account_schema_fields import (
-    AccountSchemaField,
-    TabulationField,
-)
 
 from . import utils
 

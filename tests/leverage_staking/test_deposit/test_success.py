@@ -1,4 +1,5 @@
 from solana.keypair import Keypair
+from solana.publickey import PublicKey
 from solana.rpc.api import Client
 from solana.rpc.core import RPCException
 from solana.utils.helpers import decode_byte_string
@@ -86,7 +87,7 @@ def test_success_deposit_balance_target_wallet(
     ref_keys: entities.ReferentialKeys,
     main_test_wallet: Keypair,
     simple_wallet: Keypair,
-    txt_sol_spl_token_wallet: Keypair,
+    txt_sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
 ):
     """
@@ -103,7 +104,7 @@ def test_success_deposit_balance_target_wallet(
     """
     client = Client(cfg.validator)
 
-    resp = client.get_account_info(txt_sol_spl_token_wallet.public_key)
+    resp = client.get_account_info(txt_sol_spl_token_wallet)
     pre_txt_sol_acc_balance = SPL_TOKEN_ACCOUNT_LAYOUT.parse(
         decode_byte_string(resp["result"]["value"]["data"][0])
     )["amount"]
@@ -117,7 +118,7 @@ def test_success_deposit_balance_target_wallet(
         ls_state=init_ls_state_for_feature,
     )
 
-    resp = client.get_account_info(txt_sol_spl_token_wallet.public_key)
+    resp = client.get_account_info(txt_sol_spl_token_wallet)
     post_txt_sol_acc_balance = SPL_TOKEN_ACCOUNT_LAYOUT.parse(
         decode_byte_string(resp["result"]["value"]["data"][0])
     )["amount"]

@@ -4,8 +4,10 @@ from borsh_construct import (
     CStruct,
     U16,
     I128,
-)
+    U128
 
+)
+from construct import Float64b
 PUB_KEY_TYPE = U8[32]
 
 LS_STATE_ACCOUNT_SCHEMA = CStruct(

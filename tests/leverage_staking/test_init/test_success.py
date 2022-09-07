@@ -14,6 +14,7 @@ from src import (
 from src.helpers import Account
 from src.leverage_staking import address
 from src.leverage_staking.account_schemas import LS_STATE_ACCOUNT_SCHEMA
+from src.leverage_staking.layout import CONTRACT_LAYOUT
 from src.utils import prepare_rpc_exception
 
 from .conftest import call_instruction
@@ -60,11 +61,33 @@ def test_init_transaction_success(
     Then
         - Transaction success return correct signature
     """
+    # data = [0, 228, 122, 203, 49, 254, 215, 7, 43, 190, 78, 80, 167, 218, 122, 88, 90,
+    #        217, 125, 52, 23, 253, 106, 108, 47, 30, 177, 219, 31, 228, 52, 134, 115,
+    #        244, 117, 9, 189, 223, 88, 15, 68, 62, 82, 62, 72, 195, 251, 10, 142, 18,
+    #        212, 101, 84, 251, 100, 87, 181, 112, 189, 174, 130, 58, 132, 180, 212, 192,
+    #        121, 231, 209, 136, 146, 219, 12, 72, 225, 23, 171, 100, 115, 148, 73, 119,
+    #        171, 250, 139, 27, 169, 188, 157, 120, 106, 109, 194, 37, 27, 231, 196, 6,
+    #        133, 82, 7, 101, 90, 79, 76, 79, 182, 109, 230, 155, 132, 208, 139, 188, 85,
+    #        254, 238, 252, 23, 129, 150, 10, 169, 252, 76, 81, 121, 126, 166, 6, 133, 82,
+    #        7, 101, 90, 79, 76, 79, 182, 109, 230, 155, 132, 208, 139, 188, 85, 254, 238,
+    #        252, 23, 129, 150, 10, 169, 252, 76, 81, 121, 126, 166, 5, 12, 165, 62, 57,
+    #        150, 209, 148, 243, 139, 99, 241, 76, 22, 34, 57, 240, 95, 250, 40, 108, 182,
+    #        67, 13, 184, 111, 2, 217, 183, 23, 160, 162, 108, 224, 131, 18, 160, 38, 105,
+    #        93, 199, 122, 171, 241, 183, 4, 170, 33, 3, 239, 1, 193, 152, 8, 171, 199,
+    #        182, 55, 146, 96, 100, 48, 3, 85, 160, 123, 14, 210, 47, 122, 156, 72, 180,
+    #        97, 47, 112, 157, 247, 128, 156, 223, 227, 181, 203, 244, 80, 69, 66, 42, 40,
+    #        202, 193, 253, 239, 92, 173, 5, 190, 50, 2, 56, 16, 88, 241, 242, 222, 235,
+    #        53, 120, 79, 51, 12, 158, 226, 40, 220, 104, 236, 250, 57, 190, 136, 33, 28,
+    #        147, 9, 66, 3, 0, 70, 195, 35, 0, 0, 0, 0, 0, 39, 185, 41, 0, 0, 0, 0, 0, 8,
+    #        175, 47, 0, 0, 0, 0, 0, 45, 49, 1, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0,
+    #        101, 205, 29, 0, 0, 0, 0, 0, 101, 205, 29, 0, 0, 0, 0, 0, 232, 118, 72, 23,
+    #        0, 0, 0]
+    # parsing_data = CONTRACT_LAYOUT.parse(bytearray(data))
     actual_acc_info = Account(public_key=PublicKey("HQpCoDHWUtqmQ5hF2s6KpYPLRUhEoAappJLoHq4Tv97K")).get_info(
         LS_STATE_ACCOUNT_SCHEMA
     )
-    ltv_low = actual_acc_info["ltv_low"]
-    logger.info(f"ltv_low: {ltv_low}")
+    info = actual_acc_info["solend_id"]
+    logger.info(PublicKey(info))
     # try:
     #     call_instruction(
     #         ref_keys=ref_keys,

@@ -3,14 +3,19 @@ from borsh_construct import (
     U64,
     CStruct,
     Enum,
-    I128
+    I128,
+    F64,
+    U128,
+    F32,
+    U32
 )
+from construct import Float64b
 from spl.token._layouts import (  # noqa
     ACCOUNT_LAYOUT as SPL_TOKEN_ACCOUNT_LAYOUT,
 )
-
+from decimal import Decimal
 PUB_KEY_TYPE = U8[32]
-Decimal9 = I128
+Decimal9 = U32[8]
 
 ref_keys_params = CStruct(
     "pyth_st_sol_price" / PUB_KEY_TYPE,
