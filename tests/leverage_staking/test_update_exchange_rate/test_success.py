@@ -55,7 +55,11 @@ def test_correct_update_exchange_rate(
 
     (
         LeverageStakingExecutor()
-        .update_exchange_rate(init_ls_state_for_feature.public_key, ref_keys)
+        .update_exchange_rate(
+            init_ls_state_for_feature.public_key,
+            ref_keys,
+            main_test_wallet.public_key
+        )
         .execute(
             fee_payer=main_test_wallet.public_key,
             signers=[main_test_wallet],

@@ -70,9 +70,7 @@ class LSConfig(Config):
 
     st_sol_ref_addr = field('ST_SOL_REF_ADDR', provider=__public_key_provider)
     st_sol_ref_product = field('ST_SOL_REF_PRODUCT', provider=__public_key_provider)
-    st_sol_swap_queue = field('ST_SOL_SWAP_QUEUE', provider=__public_key_provider)
 
-    ldo_swap_queue = field('LDO_SWAP_QUEUE', provider=__public_key_provider)
     lido_id = field('LIDO_ID', provider=__public_key_provider)
     lido_state = field('LIDO_STATE', provider=__public_key_provider)
 

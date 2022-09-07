@@ -19,7 +19,11 @@ def call_instruction(
     """
     result = (
         LeverageStakingExecutor()
-        .update_exchange_rate(ls_state.public_key, ref_keys)
+        .update_exchange_rate(
+            ls_state.public_key,
+            ref_keys,
+            main_test_wallet.public_key
+        )
         .setup_withdraw(
             amount=amount,
             ls_state=ls_state.public_key,

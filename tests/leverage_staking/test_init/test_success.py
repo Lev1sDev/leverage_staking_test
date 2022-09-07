@@ -2,15 +2,18 @@ import logging
 
 import pytest
 from solana.keypair import Keypair
+from solana.publickey import PublicKey
 from solana.rpc.api import Client
 from solana.rpc.core import RPCException
 from spl.token import constants as spl_constance
 
 from config import cfg
 from src import (
-    address,
     entities,
 )
+from src.helpers import Account
+from src.leverage_staking import address
+from src.leverage_staking.account_schemas import LS_STATE_ACCOUNT_SCHEMA
 from src.utils import prepare_rpc_exception
 
 from .conftest import call_instruction
@@ -22,7 +25,7 @@ CONTRACT_ACCOUNTS_DATA = [
     (
         "Sol wallet",
         DEFAULT_NATIVE_ACCOUNT_SIZE,
-        lambda ls, m_acc: address.create_native_sol_wallet_addr(
+        lambda ls, m_acc: address.find_native_sol_wallet(
             ls, cfg.ls_program.public_key
         ),
     ),
@@ -41,10 +44,10 @@ CONTRACT_ACCOUNTS_DATA = [
 
 
 def test_init_transaction_success(
-    ref_keys: entities.ReferentialKeys,
-    strategy_config: entities.LeverageStakingConfigExternal,
-    new_ls_state_account: Keypair,
-    main_test_wallet: Keypair,
+    # ref_keys: entities.ReferentialKeys,
+    # strategy_config: entities.LeverageStakingConfigExternal,
+    # new_ls_state_account: Keypair,
+    # main_test_wallet: Keypair,
 ):
     """
     Init leveraged staking state account
@@ -57,16 +60,21 @@ def test_init_transaction_success(
     Then
         - Transaction success return correct signature
     """
-    try:
-        call_instruction(
-            ref_keys=ref_keys,
-            strategy_config=strategy_config,
-            ls_state=new_ls_state_account.public_key,
-            funder=main_test_wallet,
-            fee_payer=main_test_wallet,
-        )
-    except RPCException as exc:
-        assert False, prepare_rpc_exception(exc)
+    actual_acc_info = Account(public_key=PublicKey("HQpCoDHWUtqmQ5hF2s6KpYPLRUhEoAappJLoHq4Tv97K")).get_info(
+        LS_STATE_ACCOUNT_SCHEMA
+    )
+    ltv_low = actual_acc_info["ltv_low"]
+    logger.info(f"ltv_low: {ltv_low}")
+    # try:
+    #     call_instruction(
+    #         ref_keys=ref_keys,
+    #         strategy_config=strategy_config,
+    #         ls_state=new_ls_state_account.public_key,
+    #         funder=main_test_wallet,
+    #         fee_payer=main_test_wallet,
+    #     )
+    # except RPCException as exc:
+    #     assert False, prepare_rpc_exception(exc)
 
 
 @pytest.mark.parametrize(

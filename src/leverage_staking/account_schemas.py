@@ -1,45 +1,98 @@
-from src.account_schema_fields import (
-    IntField,
-    PubkeyField,
-    TabulationField,
+from borsh_construct import (
+    U8,
+    U64,
+    CStruct,
+    U16,
+    I128,
+    I32,
+    F32,
+    F64,
+    U32,
+    U128,
+    I8,
+    I16,
+    I64
+
 )
 
-LS_STATE_ACCOUNT_SCHEMA = {
-    "state_fmt_version": IntField(bytes_length=1),
-    "program_version": IntField(bytes_length=8),
-    "magic": IntField(bytes_length=2),
+PUB_KEY_TYPE = U8[32]
+
+LS_STATE_ACCOUNT_SCHEMA = CStruct(
+    "state_fmt_version" / U8,
+    "program_version" / U64,
+    "magic" / U16,
+
     # bumb seed
-    "txt_sol_mint": IntField(bytes_length=1),
-    "txt_sol_mint_authority": IntField(bytes_length=1),
-    "operational_authority": IntField(bytes_length=1),
-    "txt_sol_wallet": IntField(bytes_length=1),
-    "st_sol_wallet": IntField(bytes_length=1),
-    "obligation": IntField(bytes_length=1),
-    "_padding": TabulationField(bytes_length=7),
-    "withdraw_queue_length": TabulationField(bytes_length=8),
+    "txt_sol_mint" / U8,
+    "txt_sol_mint_authority" / U8,
+    "operational_authority" / U8,
+    "native_sol_wallet" / U8,
+    "spl_token_sol_wallet" / U8,
+    "txt_sol_wallet" / U8,
+    "st_sol_wallet" / U8,
+    "cst_sol_wallet" / U8,
+    "unwrap_sol_wallet" / U8,
+    "obligation" / U8,
+
+    "rebalance_state" / U8,
+    "options" / U8,
+    "padding" / U8,
+    "loan" / U64,
+    "withdraw_reserve" / U64,
+    "withdraw_queue_length" / U64,
+    "exchange_rate_history_length" / U64,
+
     # ref keys
-    "solend_id": PubkeyField(),
-    "solend_lending_market": PubkeyField(),
-    "solend_sol_reserve": PubkeyField(),
-    "solend_st_sol_reserve": PubkeyField(),
-    "pyth_st_sol_price": PubkeyField(),
-    "pyth_sol_price": PubkeyField(),
-    "st_sol_swap_queue": PubkeyField(),
-    "ldo_swap_queue": PubkeyField(),
-    "lido_id": PubkeyField(),
-    "lido_state": PubkeyField(),
-    "st_sol_mint": PubkeyField(),
-    "admin_authority": PubkeyField(),
+    "solend_id" / PUB_KEY_TYPE,
+    "solend_lending_market" / PUB_KEY_TYPE,
+    "solend_sol_reserve" / PUB_KEY_TYPE,
+    "solend_st_sol_reserve" / PUB_KEY_TYPE,
+    "pyth_st_sol_price" / PUB_KEY_TYPE,
+    "pyth_sol_price" / PUB_KEY_TYPE,
+    "dex_connector_id" / PUB_KEY_TYPE,
+    "lido_id" / PUB_KEY_TYPE,
+    "lido_state" / PUB_KEY_TYPE,
+    "st_sol_mint" / PUB_KEY_TYPE,
+    "cst_sol_mint" / PUB_KEY_TYPE,
+    "slnd_mint" / PUB_KEY_TYPE,
+    "ldo_mint" / PUB_KEY_TYPE,
+    "admin_authority" / PUB_KEY_TYPE,
+    "gas_wallet" / PUB_KEY_TYPE,
+    "profit_wallet" / PUB_KEY_TYPE,
+
     # exchange rate
-    "computed_at": IntField(bytes_length=8),
-    "txt_sol_supply": IntField(bytes_length=8),
-    "pool_value": IntField(bytes_length=8),
+    "computed_at" / U64,
+    "txt_sol_supply" / U64,
+    "pool_value" / U64,
+
+    # Profit calculator
+    "computed_at" / U64,
+    "txt_sol_supply" / U64,
+    "pool_value" / U64,
+    "remaining_amount" / U64,
+
+    # Stats fields
+    "pool_value" / U64,
+    "pool_value_slot" / U64,
+    "ltv" / I128,
+    "ltv_slot" / U64,
+    "max_observed_ltv" / U64,
+    "profit_underfunding_cnt" / U64,
+
+    # Gas limiter
+    "last_transfer_amount" / U64,
+    "last_transfer_slot" / U64,
+    "gas_refill_max_rate" / I128,
+
     # config
-    "min_ltv": IntField(bytes_length=8),
-    "max_ltv": IntField(bytes_length=8),
-    "profit_percent": IntField(bytes_length=8),
-    "profit_calc_interval": IntField(bytes_length=8),
-    "max_pool_value": IntField(bytes_length=8),
-    "profit_wallet": PubkeyField(),
-    "_future_padding": TabulationField(bytes_length=288),
-}
+    "ltv_low" / I128,
+    "ltv_high" / I128,
+    "ltv_max" / I128,
+    "profit_percent" / I128,
+    "deposit_fee" / I128,
+    "profit_calc_interval" / U64,
+    "swap_max_price_impact" / I128,
+    "max_pool_value" / U64,
+
+    "future_padding" / U8[3424],
+)

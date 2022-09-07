@@ -7,7 +7,7 @@ from solana.system_program import SYS_PROGRAM_ID
 from solana.transaction import AccountMeta
 from spl.token import constants as spl_constants
 
-from src import address
+from src.leverage_staking import address
 from src.entities import (
     AccountKeysStructure,
     DataStructure,
@@ -47,16 +47,15 @@ class InitContractParams(AccountKeysStructure):
         txt_sol_mint_authority = address.find_txt_sol_mint_authority(
             txt_sol_mint, program_id
         )
-        operational_authority = address.find_operational_authority(ls_state, program_id)
-        native_sol_wallet = address.create_native_sol_wallet_addr(ls_state, program_id)
-        spl_token_sol_wallet = address.create_spl_token_sol_wallet_addr(
-            ls_state, program_id
-        )
-
         st_sol_wallet = address.find_st_sol_wallet(ls_state, program_id)
         cst_sol_wallet = address.find_cst_sol_wallet(ls_state, program_id)
         txt_sol_wallet = address.find_txt_sol_wallet(ls_state, program_id)
+        operational_authority = address.find_operational_authority(ls_state, program_id)
         obligation = address.find_obligation(ls_state, program_id)
+        native_sol_wallet = address.find_native_sol_wallet(ls_state, program_id)
+        spl_token_sol_wallet = address.find_spl_token_sol_wallet(
+            ls_state, program_id
+        )
 
         return [
             AccountMeta(ls_state, is_writable=True, is_signer=False),

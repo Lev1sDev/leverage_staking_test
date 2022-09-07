@@ -83,12 +83,15 @@ def test_check_strategy_config_data(
     )
 
     actual_config = entities.LeverageStakingConfigExternal(
-        min_ltv=actual_acc_info["min_ltv"],
-        max_ltv=actual_acc_info["max_ltv"],
+        ltv_low=actual_acc_info["ltv_low"],
+        ltv_high=actual_acc_info["ltv_high"],
+        ltv_max=actual_acc_info["ltv_max"],
         profit_percent=actual_acc_info["profit_percent"],
+        deposit_fee=actual_acc_info["deposit_fee"],
         profit_calc_interval=actual_acc_info["profit_calc_interval"],
+        swap_max_price_impact=actual_acc_info["swap_max_price_impact"],
+        gas_refill_max_rate=actual_acc_info["gas_refill_max_rate"],
         max_pool_value=actual_acc_info["max_pool_value"],
-        profit_wallet=PublicKey(actual_acc_info["profit_wallet"]),
     )
 
     assert actual_config == config

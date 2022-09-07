@@ -45,12 +45,15 @@ def test_success_transaction(
 @pytest.mark.parametrize(
     "key,value",
     [
-        ("min_ltv", 9999999999),
-        ("max_ltv", 99999999999),
-        ("profit_percent", 199999999),
-        ("profit_calc_interval", 999),
-        ("max_pool_value", 99999999999999),
-        ("profit_wallet", PublicKey("PRFQ1B51pEcdiRuBmY2ej3ustmsUbznh8qiFfRUdKp6")),
+        ("ltv_low", 599999999),
+        ("ltv_high", 699999999),
+        ("ltv_max", 799999999),
+        ("profit_percent", 19999999),
+        ("deposit_fee", 19999999),
+        ("profit_calc_interval", 9),
+        ("swap_max_price_impact", 499999999),
+        ("gas_refill_max_rate", 499999999),
+        ("max_pool_value", 99999999999),
     ],
 )
 def test_success_change_strategy_config(

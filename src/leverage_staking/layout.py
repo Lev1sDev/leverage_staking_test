@@ -3,13 +3,14 @@ from borsh_construct import (
     U64,
     CStruct,
     Enum,
+    I128
 )
 from spl.token._layouts import (  # noqa
     ACCOUNT_LAYOUT as SPL_TOKEN_ACCOUNT_LAYOUT,
 )
 
 PUB_KEY_TYPE = U8[32]
-INT_TYPE = U64
+Decimal9 = I128
 
 ref_keys_params = CStruct(
     "pyth_st_sol_price" / PUB_KEY_TYPE,
@@ -24,22 +25,23 @@ ref_keys_params = CStruct(
 )
 
 strategy_config = CStruct(
-    "ltv_low" / INT_TYPE,
-    "ltv_high" / INT_TYPE,
-    "ltv_max" / INT_TYPE,
-    "profit_percent" / INT_TYPE,
-    "profit_calc_interval" / INT_TYPE,
-    "swap_max_price_impact" / INT_TYPE,
-    "gas_refill_max_rate" / INT_TYPE,
-    "max_pool_value" / INT_TYPE,
+    "ltv_low" / Decimal9,
+    "ltv_high" / Decimal9,
+    "ltv_max" / Decimal9,
+    "profit_percent" / Decimal9,
+    "deposit_fee" / Decimal9,
+    "profit_calc_interval" / U64,
+    "swap_max_price_impact" / Decimal9,
+    "gas_refill_max_rate" / Decimal9,
+    "max_pool_value" / U64,
 )
 
 CONTRACT_LAYOUT = Enum(
-    "Init" / CStruct("keys" / ref_keys_params, "strategy_config" / strategy_config),
+    "Init" / CStruct("strategy_config" / strategy_config, "keys" / ref_keys_params),
     "SetConfig" / CStruct("strategy_config" / strategy_config),
-    "Deposit" / CStruct("amount" / INT_TYPE),
+    "Deposit" / CStruct("amount" / U64),
     "Rebalance",
-    "SetupWithdraw" / CStruct("amount" / INT_TYPE),
+    "SetupWithdraw" / CStruct("amount" / U64),
     "ClaimWithdraw",
     "UpdateExchangeRate",
     enum_name="LeveragedStakingInstruction",

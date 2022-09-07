@@ -37,7 +37,11 @@ def test_withdraw_request_not_found(
     with pytest.raises(RPCException) as exc:
         (
             LeverageStakingExecutor()
-            .update_exchange_rate(init_ls_state_for_feature.public_key, ref_keys)
+            .update_exchange_rate(
+                init_ls_state_for_feature.public_key,
+                ref_keys,
+                main_test_wallet.public_key
+            )
             .claim_withdraw(
                 ls_state=init_ls_state_for_feature.public_key,
                 source_wallet=txt_sol_spl_token_wallet.public_key,

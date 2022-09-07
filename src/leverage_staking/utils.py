@@ -3,7 +3,7 @@ from solana.keypair import Keypair
 from config import cfg
 from src.helpers import Account
 
-DEFAULT_U_SIZE = 112 * 128 + 4032
+DEFAULT_U_SIZE = (152 * 128) + 8 + (192 * 240)
 
 
 def create_ls_state_account(payer: Keypair) -> Keypair:

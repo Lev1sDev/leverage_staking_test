@@ -55,6 +55,7 @@ class LeverageStakingConfigExternal(DataStructure):
     ltv_high: int
     ltv_max: int
     profit_percent: int
+    deposit_fee: int
     profit_calc_interval: int
     swap_max_price_impact: int
     gas_refill_max_rate: int
@@ -66,6 +67,7 @@ class LeverageStakingConfigExternal(DataStructure):
             "ltv_high": self.ltv_high,
             "ltv_max": self.ltv_max,
             "profit_percent": self.profit_percent,
+            "deposit_fee": self.deposit_fee,
             "profit_calc_interval": self.profit_calc_interval,
             "swap_max_price_impact": self.swap_max_price_impact,
             "gas_refill_max_rate": self.gas_refill_max_rate,

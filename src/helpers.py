@@ -8,6 +8,7 @@ from typing import (
     Mapping,
 )
 
+from borsh_construct import CStruct
 from solana import system_program
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
@@ -216,24 +217,10 @@ class Account(SolanaClientMixin):
         return data
 
     def __parse_account_data(
-        self, resp: RPCResponse, schema: Mapping[str, AccountSchemaField]
+        self, resp: RPCResponse, schema: CStruct
     ):
         b58decoded = decode_byte_string(resp["result"]["value"]["data"][0])
-        cursor = 0
-        account_data: Dict[str, Any] = dict()
-        for name, field in schema.items():
-            if not isinstance(field, TabulationField):
-                value = field.parse(
-                    data=b58decoded[cursor : cursor + field.bytes_length],
-                    parsed_values=account_data,
-                )
-                account_data[name] = value
-
-            cursor += field.bytes_length
-
-        logger.info(f"Account data len declared={cursor}, actual={len(b58decoded)}")
-
-        return account_data
+        return schema.parse(b58decoded)
 
 
 class PythAccount(SolanaClientMixin):
