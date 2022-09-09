@@ -75,5 +75,10 @@ class LSConfig(Config):
     lido_id = field('LIDO_ID', provider=__public_key_provider)
     lido_state = field('LIDO_STATE', provider=__public_key_provider)
 
+    dex_program = field('DEX_PROGRAM', provider=__public_key_provider)
+    dex_whirlpool_program = field('DEX_WHIRLPOOL_PROGRAM', provider=__public_key_provider)
+    dex_pyth_price_feed = field('DEX_PYTH_PRICE_FEED', provider=__public_key_provider)
+    dex_pyth_price_inverted = field('DEX_PYTH_PRICE_INVERTED', provider=__bool_provider, default=False)
+
 
 cfg = LSConfig()

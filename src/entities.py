@@ -81,3 +81,33 @@ class LeverageStakingConfigExternal(DataStructure):
         wallet = PublicKey(bytes(data_as_dict["profit_wallet"]))
         data_as_dict["profit_wallet"] = wallet
         return cls(**data_as_dict)
+
+
+@dataclass
+class DexSettings(DataStructure):
+    dex_id: str
+    single_swap_vol: int
+    relax_time: int
+
+    def as_dict(self):
+        return vars(self)
+
+
+@dataclass
+class DexConfig(DataStructure):
+    mint_first: PublicKey  # first mint for exchange
+    mint_second: PublicKey  # second mint for exchange
+
+    pyth_price_feed: PublicKey
+    pyth_price_inverted: bool
+
+    dex_settings: List[DexSettings]  # DEX list configs
+
+    def as_dict(self):
+        return {
+            "mint_a": bytes(self.mint_first),
+            "mint_b": bytes(self.mint_second),
+            "pyth_price_feed": bytes(self.pyth_price_feed),
+            "pyth_price_inverted": self.pyth_price_inverted,
+            "dex_configs": [el.as_dict() for el in self.dex_settings],
+        }
