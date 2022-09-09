@@ -2,20 +2,13 @@ from borsh_construct import (
     U8,
     U64,
     CStruct,
-    Enum,
-    I128,
-    F64,
-    U128,
-    F32,
-    U32
+    Enum
 )
-from construct import Float64b
 from spl.token._layouts import (  # noqa
     ACCOUNT_LAYOUT as SPL_TOKEN_ACCOUNT_LAYOUT,
 )
-from decimal import Decimal
+
 PUB_KEY_TYPE = U8[32]
-Decimal9 = U32[8]
 
 ref_keys_params = CStruct(
     "pyth_st_sol_price" / PUB_KEY_TYPE,
@@ -30,19 +23,19 @@ ref_keys_params = CStruct(
 )
 
 strategy_config = CStruct(
-    "ltv_low" / Decimal9,
-    "ltv_high" / Decimal9,
-    "ltv_max" / Decimal9,
-    "profit_percent" / Decimal9,
-    "deposit_fee" / Decimal9,
+    "ltv_low" / U64,
+    "ltv_high" / U64,
+    "ltv_max" / U64,
+    "profit_percent" / U64,
+    # "deposit_fee" / U64,
     "profit_calc_interval" / U64,
-    "swap_max_price_impact" / Decimal9,
-    "gas_refill_max_rate" / Decimal9,
+    "swap_max_price_impact" / U64,
+    "gas_refill_max_rate" / U64,
     "max_pool_value" / U64,
 )
 
 CONTRACT_LAYOUT = Enum(
-    "Init" / CStruct("strategy_config" / strategy_config, "keys" / ref_keys_params),
+    "Init" / CStruct("keys" / ref_keys_params, "strategy_config" / strategy_config),
     "SetConfig" / CStruct("strategy_config" / strategy_config),
     "Deposit" / CStruct("amount" / U64),
     "Rebalance",

@@ -67,7 +67,7 @@ LS_STATE_ACCOUNT_SCHEMA = CStruct(
     # Stats fields
     "pool_value" / U64,
     "pool_value_slot" / U64,
-    "ltv" / I128,
+    "ltv" / U64,
     "ltv_slot" / U64,
     "max_observed_ltv" / U64,
     "profit_underfunding_cnt" / U64,
@@ -75,16 +75,16 @@ LS_STATE_ACCOUNT_SCHEMA = CStruct(
     # Gas limiter
     "last_transfer_amount" / U64,
     "last_transfer_slot" / U64,
-    "gas_refill_max_rate" / I128,
+    "gas_refill_max_rate" / U64,
 
     # config
-    "ltv_low" / I128,
-    "ltv_high" / I128,
-    "ltv_max" / I128,
-    "profit_percent" / I128,
-    "deposit_fee" / I128,
+    "ltv_low" / U64,
+    "ltv_high" / U64,
+    "ltv_max" / U64,
+    "profit_percent" / U64,
+    "deposit_fee" / U64,
     "profit_calc_interval" / U64,
-    "swap_max_price_impact" / I128,
+    "swap_max_price_impact" / U64,
     "max_pool_value" / U64,
 
     "future_padding" / U8[3424],
