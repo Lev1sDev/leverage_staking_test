@@ -1,16 +1,18 @@
 from solana.publickey import PublicKey
 
 from config import cfg
-from src.dex_connector import address
+from src.dex_connector import (
+    address,
+    layout,
+)
 from src.dex_connector.entities import InitializePairParams
-from src.dex_connector.layout import DEX_INSTRUCTIONS_LAYOUT
 from src.entities import DexConfig
 from src.executor import BaseExecutor
 
 
 class DexConnectorExecutor(BaseExecutor):
-    CONTRACT_LAYOUT = DEX_INSTRUCTIONS_LAYOUT
-    program_id = cfg.dex_program
+    CONTRACT_LAYOUT = layout.DEX_INSTRUCTIONS_LAYOUT
+    MAIN_PROGRAM_ID = cfg.dex_program.public_key
 
     def initialize_pair(
         self,
@@ -25,21 +27,21 @@ class DexConnectorExecutor(BaseExecutor):
         pair_state = address.get_token_pair_state(
             mint_first=config.mint_first,
             mint_second=config.mint_second,
-            program_id=self.program_id,
+            program_id=self.MAIN_PROGRAM_ID,
             market=market,
         )
 
         swap_queue_a = address.get_swap_queue(
-            self.program_id, authority, config.mint_first, config.mint_second
+            self.MAIN_PROGRAM_ID, authority, config.mint_first, config.mint_second
         )
         swap_queue_b = address.get_swap_queue(
-            self.program_id, authority, config.mint_second, config.mint_first
+            self.MAIN_PROGRAM_ID, authority, config.mint_second, config.mint_first
         )
         program_wallet_a = address.get_program_wallet(
-            self.program_id, authority, config.mint_first, config.mint_second
+            self.MAIN_PROGRAM_ID, authority, config.mint_first, config.mint_second
         )
         program_wallet_b = address.get_program_wallet(
-            self.program_id, authority, config.mint_second, config.mint_first
+            self.MAIN_PROGRAM_ID, authority, config.mint_second, config.mint_first
         )
 
         self._append_instruction(
@@ -56,11 +58,22 @@ class DexConnectorExecutor(BaseExecutor):
                 program_wallet_b=program_wallet_b,
             ),
             data=dict(
-                pyth_price_feed=config.pyth_price_feed,
+                pyth_price_feed=bytes(config.pyth_price_feed),
                 pyth_price_inverted=config.pyth_price_inverted,
-                dex_configs=config.as_dict()["dex_configs"],
+                dex_configs=[
+                    {
+                        "dex_id": dex_s.get_dex_index(),
+                        "params": {
+                            "single_swap_vol": dex_s.single_swap_vol,
+                            "slots_to_relax": dex_s.slots_to_relax,
+                        },
+                    }
+                    for dex_s in config.dex_settings
+                ],
             ),
         )
+
+        return self
 
     def set_swap_config(self):
         pass

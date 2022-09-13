@@ -12,7 +12,7 @@ def mints_seeds_ordered(
 ) -> Tuple[PublicKey, PublicKey, bool]:
     return (
         (mint_second, mint_first, True)
-        if mint_first > mint_second
+        if len(str(mint_first)) > len(str(mint_second))
         else (mint_first, mint_second, False)
     )
 
@@ -44,6 +44,7 @@ def get_swap_queue(
 ) -> PublicKey:
     return PublicKey.find_program_address(
         [
+            SWAP_QUEUE_SEED,
             bytes(market),
             bytes(source_mint),
             bytes(target_mint),

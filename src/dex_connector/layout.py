@@ -1,6 +1,5 @@
 from borsh_construct import (
     U8,
-    U16,
     U64,
     Bool,
     CStruct,
@@ -8,11 +7,9 @@ from borsh_construct import (
     Vec,
 )
 
-dex_params = CStruct(
-    "single_swap_vol" / U16, "relax_time" / U8, "_future_padding" / U8[1]
-)
+dex_params = CStruct("single_swap_vol" / U64, "slots_to_relax" / U64)
 
-dex_config = CStruct("dex_id" / U8, "_future_padding" / U8[1], "params" / dex_params)
+dex_config = CStruct("dex_id" / U8, "params" / dex_params)
 
 DEX_INSTRUCTIONS_LAYOUT = Enum(
     "InitializePair"

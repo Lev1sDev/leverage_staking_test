@@ -1,6 +1,8 @@
 import json
 import os
+from io import StringIO
 
+import yaml
 from betterconf import Config, field
 from betterconf.config import EnvironmentProvider
 from dotenv import load_dotenv
@@ -22,6 +24,14 @@ class PublicKeyProvider(EnvironmentProvider):
             val = str(val)
 
         return PublicKey(val)
+
+
+class PublicKeyFromFileProvider(EnvironmentProvider):
+    def get(self, name: str) -> PublicKey:
+        file_name = super().get(name)
+        with open(os.path.join(CREDS_DIR, file_name)) as f:
+            raw_str = f.read().strip()
+            return PublicKey(raw_str)
 
 
 class KeyPairProvider(EnvironmentProvider):
@@ -49,6 +59,7 @@ class LSConfig(Config):
     __keypair_provider = KeyPairProvider()
     __file_provider = CredsFileProvider()
     __bool_provider = BoolProvider()
+    __pub_key_from_file_provider = PublicKeyFromFileProvider()
 
     use_pre_init_config = field('USE_PRE_INIT_CONFIG', default=False, provider=__bool_provider)
 
@@ -75,10 +86,13 @@ class LSConfig(Config):
     lido_id = field('LIDO_ID', provider=__public_key_provider)
     lido_state = field('LIDO_STATE', provider=__public_key_provider)
 
-    dex_program = field('DEX_PROGRAM', provider=__public_key_provider)
-    dex_whirlpool_program = field('DEX_WHIRLPOOL_PROGRAM', provider=__public_key_provider)
-    dex_pyth_price_feed = field('DEX_PYTH_PRICE_FEED', provider=__public_key_provider)
+    dex_configs = field('DEX_CONFIGS', provider=__file_provider)
+    dex_program = field('DEX_PROGRAM', provider=__keypair_provider)
+    dex_whirlpool_program = field('DEX_WHIRLPOOL_PROGRAM', provider=__keypair_provider)
+    dex_pyth_price_feed = field('DEX_PYTH_PRICE_FEED', provider=__pub_key_from_file_provider)
     dex_pyth_price_inverted = field('DEX_PYTH_PRICE_INVERTED', provider=__bool_provider, default=False)
+    dex_primary_mint = field('DEX_PRIMARY_MINT', provider=__keypair_provider)
+    dex_secondary_mint = field('DEX_SECONDARY_MINT', provider=__keypair_provider)
 
 
 cfg = LSConfig()

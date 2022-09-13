@@ -1,6 +1,58 @@
+from io import StringIO
+from typing import (
+    Dict,
+    Tuple,
+)
+
 import pytest
+import yaml
+from solana.publickey import PublicKey
+
+from config import cfg
+from src.entities import (
+    DexConfig,
+    DexSettings,
+)
 
 
-@pytest.fixture(scope="session")
-def dex_configs():
-    pass
+@pytest.fixture(autouse=True, scope="session")
+def dex_configs() -> Dict[Tuple[PublicKey, PublicKey], DexConfig]:
+    with open(cfg.dex_configs, "r") as f:
+        # fix incorrect yml key format
+        raw_data = f.read().strip().replace("[", "").replace("]", "")
+
+        conf_data = yaml.safe_load(StringIO(raw_data))
+
+    dex_configs = {}
+
+    for token_pair, dex_conf_by_id in conf_data.items():
+        mint_first, mint_second = token_pair.split(",")
+
+        mint_first = PublicKey(mint_first.strip())
+        mint_second = PublicKey(mint_second.strip())
+
+        dex_configs[(mint_first, mint_second)] = DexConfig(
+            mint_first=mint_first,
+            mint_second=mint_second,
+            pyth_price_feed=cfg.dex_pyth_price_feed,
+            pyth_price_inverted=cfg.dex_pyth_price_inverted,
+            dex_settings=[
+                DexSettings(
+                    dex_id=dex_id,
+                    single_swap_vol=dex_config["single_swap_vol"],
+                    slots_to_relax=dex_config["slots_to_relax"],
+                )
+                for dex_id, dex_config in dex_conf_by_id.items()
+            ],
+        )
+
+    return dex_configs
+
+
+@pytest.fixture
+def main_dex_config(
+    dex_configs: Dict[Tuple[PublicKey, PublicKey], DexConfig]
+) -> DexConfig:
+    return dex_configs[
+        (cfg.dex_primary_mint.public_key, cfg.dex_secondary_mint.public_key)
+    ]

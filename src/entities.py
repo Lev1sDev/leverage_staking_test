@@ -87,10 +87,16 @@ class LeverageStakingConfigExternal(DataStructure):
 class DexSettings(DataStructure):
     dex_id: str
     single_swap_vol: int
-    relax_time: int
+    slots_to_relax: int
 
     def as_dict(self):
         return vars(self)
+
+    def __str__(self) -> str:
+        return self.dex_id
+
+    def get_dex_index(self) -> int:
+        return {"Unknown": 0, "Orca": 1}[self.dex_id]
 
 
 @dataclass
