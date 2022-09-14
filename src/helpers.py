@@ -3,15 +3,23 @@ import logging
 import re
 import subprocess
 
+import spl.token.instructions as spl_token
 from borsh_construct import CStruct
 from solana import system_program
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
 from solana.rpc.api import Client
 from solana.rpc.commitment import Finalized
-from solana.rpc.types import RPCResponse
+from solana.rpc.types import (
+    RPCResponse,
+    TxOpts,
+)
 from solana.transaction import Transaction
 from solana.utils.helpers import decode_byte_string
+from spl.token import constants as spl_constants
+from spl.token._layouts import MINT_LAYOUT
+from spl.token.client import Token
+
 from config import cfg
 
 from . import utils
@@ -44,6 +52,81 @@ class Wallet(SolanaClientMixin):
 
     def air_drop_lamports(self, amount: int):
         return self.__air_drop(amount)
+
+    def create_spl_token_account(
+        self, payer: Keypair, mint: PublicKey, amount: int = None
+    ):
+        client = Client(cfg.validator)
+        tnx = Transaction(fee_payer=payer.public_key)
+        tnx.add(
+            system_program.create_account(
+                system_program.CreateAccountParams(
+                    from_pubkey=payer.public_key,
+                    new_account_pubkey=self.keypair.public_key,
+                    lamports=Token.get_min_balance_rent_for_exempt_for_account(client),
+                    space=spl_constants.ACCOUNT_LEN,
+                    program_id=spl_constants.TOKEN_PROGRAM_ID,
+                )
+            )
+        )
+        if amount:
+            tnx.add(
+                system_program.transfer(
+                    system_program.TransferParams(
+                        from_pubkey=payer.public_key,
+                        to_pubkey=self.keypair.public_key,
+                        lamports=amount,
+                    )
+                )
+            )
+        tnx.add(
+            spl_token.initialize_account(
+                spl_token.InitializeAccountParams(
+                    program_id=spl_constants.TOKEN_PROGRAM_ID,
+                    account=self.keypair.public_key,
+                    mint=mint,
+                    owner=payer.public_key,
+                )
+            )
+        )
+        return client.send_transaction(
+            tnx,
+            payer,
+            self.keypair,
+            opts=TxOpts(skip_confirmation=False, preflight_commitment=Finalized),
+        )
+
+    def create_mint_account(self, payer: Keypair):
+        client = Client(cfg.validator)
+        tnx = Transaction(fee_payer=payer.public_key)
+        tnx.add(
+            system_program.create_account(
+                system_program.CreateAccountParams(
+                    from_pubkey=payer.public_key,
+                    new_account_pubkey=self.keypair.public_key,
+                    lamports=Token.get_min_balance_rent_for_exempt_for_mint(client),
+                    space=MINT_LAYOUT.sizeof(),
+                    program_id=spl_constants.TOKEN_PROGRAM_ID,
+                )
+            )
+        )
+        tnx.add(
+            spl_token.initialize_mint(
+                spl_token.InitializeMintParams(
+                    program_id=spl_constants.TOKEN_PROGRAM_ID,
+                    mint=self.keypair.public_key,
+                    decimals=9,
+                    mint_authority=payer.public_key,
+                )
+            )
+        )
+
+        return client.send_transaction(
+            tnx,
+            payer,
+            self.keypair,
+            opts=TxOpts(skip_confirmation=False, preflight_commitment=Finalized),
+        )
 
 
 class Account(SolanaClientMixin):
@@ -102,15 +185,11 @@ class Account(SolanaClientMixin):
 
         data = self.__parse_account_data(resp, schema)
 
-        logger.info(
-            f"Parsed account data:\n {json.dumps(data, sort_keys=True, indent=4, default=str)}"
-        )
+        logger.info(f"Parsed account data:\n {json.dumps(data, indent=4, default=str)}")
 
         return data
 
-    def __parse_account_data(
-        self, resp: RPCResponse, schema: CStruct
-    ):
+    def __parse_account_data(self, resp: RPCResponse, schema: CStruct):
         b58decoded = decode_byte_string(resp["result"]["value"]["data"][0])
         return schema.parse(b58decoded)
 

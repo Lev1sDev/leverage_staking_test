@@ -7,12 +7,12 @@ from solana.system_program import SYS_PROGRAM_ID
 from solana.transaction import AccountMeta
 from spl.token import constants as spl_constants
 
-from src.leverage_staking import address
 from src.entities import (
     AccountKeysStructure,
     DataStructure,
     ReferentialKeys,
 )
+from src.leverage_staking import address
 
 
 @dataclass
@@ -53,9 +53,7 @@ class InitContractParams(AccountKeysStructure):
         operational_authority = address.find_operational_authority(ls_state, program_id)
         obligation = address.find_obligation(ls_state, program_id)
         native_sol_wallet = address.find_native_sol_wallet(ls_state, program_id)
-        spl_token_sol_wallet = address.find_spl_token_sol_wallet(
-            ls_state, program_id
-        )
+        spl_token_sol_wallet = address.find_spl_token_sol_wallet(ls_state, program_id)
 
         return [
             AccountMeta(ls_state, is_writable=True, is_signer=False),
@@ -107,6 +105,7 @@ class SetConfigParams(AccountKeysStructure):
 
 @dataclass
 class DepositParams(AccountKeysStructure):
+    ref_keys: ReferentialKeys
     amount: int
     ls_state: PublicKey
     user_transfer_authority: PublicKey
@@ -116,11 +115,11 @@ class DepositParams(AccountKeysStructure):
 
     def as_account_keys(self) -> List[AccountMeta]:
         txt_sol_mint = address.find_txt_sol_mint(self.ls_state, self.program_id)
-        spl_token_sol_wallet = address.create_spl_token_sol_wallet_addr(
-            self.ls_state, self.program_id
-        )
         txt_sol_mint_authority = address.find_txt_sol_mint_authority(
             txt_sol_mint, self.program_id
+        )
+        spl_token_sol_wallet = address.find_spl_token_sol_wallet(
+            self.ls_state, self.program_id
         )
 
         return [
@@ -129,8 +128,9 @@ class DepositParams(AccountKeysStructure):
             AccountMeta(self.target_wallet, is_writable=True, is_signer=False),
             AccountMeta(spl_token_sol_wallet, is_writable=True, is_signer=False),
             AccountMeta(txt_sol_mint, is_writable=True, is_signer=False),
+            AccountMeta(self.ref_keys.profit_wallet, is_writable=True, is_signer=False),
             AccountMeta(
-                self.user_transfer_authority, is_writable=False, is_signer=False
+                self.user_transfer_authority, is_writable=False, is_signer=True
             ),
             AccountMeta(txt_sol_mint_authority, is_writable=False, is_signer=False),
             AccountMeta(
@@ -174,7 +174,7 @@ class ClaimWithdrawParams(AccountKeysStructure):
         operational_authority = address.find_operational_authority(
             self.ls_state, self.program_id
         )
-        spl_token_sol_wallet = address.create_spl_token_sol_wallet_addr(
+        spl_token_sol_wallet = address.find_spl_token_sol_wallet(
             self.ls_state, self.program_id
         )
         txt_sol_wallet = address.find_txt_sol_wallet(self.ls_state, self.program_id)
@@ -203,10 +203,10 @@ class UpdateExchangeRateParams(AccountKeysStructure):
 
     def as_account_keys(self) -> List[AccountMeta]:
         ref_keys = self.ref_keys
-        native_sol_wallet = address.create_native_sol_wallet_addr(
+        native_sol_wallet = address.find_native_sol_wallet(
             self.ls_state, self.program_id
         )
-        spl_token_sol_wallet = address.create_spl_token_sol_wallet_addr(
+        spl_token_sol_wallet = address.find_spl_token_sol_wallet(
             self.ls_state, self.program_id
         )
         obligation = address.find_obligation(self.ls_state, self.program_id)

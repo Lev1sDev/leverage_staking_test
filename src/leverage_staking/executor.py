@@ -4,6 +4,7 @@ from typing import (
 )
 
 from solana.publickey import PublicKey
+
 from config import cfg
 from src.entities import (
     LeverageStakingConfigExternal,
@@ -67,7 +68,7 @@ class LeverageStakingExecutor(BaseExecutor):
                     lido_id=ref_keys.lido_id,
                     lido_state=ref_keys.lido_state,
                     gas_wallet=ref_keys.gas_wallet,
-                    profit_wallet=ref_keys.profit_wallet
+                    profit_wallet=ref_keys.profit_wallet,
                 ).as_dict(),
                 strategy_config=strategy_config.as_dict(),
             ),
@@ -102,14 +103,16 @@ class LeverageStakingExecutor(BaseExecutor):
 
     def deposit(
         self,
+        ref_keys: ReferentialKeys,
         amount: int,
         ls_state: PublicKey,
         source_wallet: PublicKey,
         target_wallet: PublicKey,
-        user_transfer_authority: PublicKey
+        user_transfer_authority: PublicKey,
     ):
         """
         Deposit SOL. Change investors SOL to txtSOL tokens.
+        @param ref_keys:
         @param amount:
         @param ls_state:
         @param source_wallet:
@@ -120,6 +123,7 @@ class LeverageStakingExecutor(BaseExecutor):
         self._append_instruction(
             instruction_name="Deposit",
             acc_keys=DepositParams(
+                ref_keys=ref_keys,
                 amount=amount,
                 ls_state=ls_state,
                 user_transfer_authority=user_transfer_authority,
@@ -204,7 +208,7 @@ class LeverageStakingExecutor(BaseExecutor):
         self,
         ls_state: PublicKey,
         ref_keys: entities.ReferentialKeys,
-        admin_authority: PublicKey
+        admin_authority: PublicKey,
     ):
         """
         Claim SOL transfer(s) for all existing withdrawal requests.
@@ -220,7 +224,7 @@ class LeverageStakingExecutor(BaseExecutor):
                 ls_state=ls_state,
                 ref_keys=ref_keys,
                 program_id=self.MAIN_PROGRAM_ID,
-                admin_authority=admin_authority
+                admin_authority=admin_authority,
             ),
             data={},
         )

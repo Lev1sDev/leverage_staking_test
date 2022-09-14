@@ -54,6 +54,7 @@ class LSConfig(Config):
 
     validator = field('VALIDATOR', provider=__provider)
 
+    program_version = field('PROGRAM_VERSION', provider=__provider)
     ls_program = field('LS_PROGRAM', provider=__keypair_provider)
     ls_config = field('LS_CONFIG', provider=__file_provider)
 

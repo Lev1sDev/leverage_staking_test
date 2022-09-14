@@ -34,15 +34,13 @@ def find_operational_authority(ls_state: PublicKey, program_id: PublicKey) -> Pu
     return PublicKey.find_program_address([bytes(ls_state)], program_id)[0]
 
 
-def find_native_sol_wallet(
-        ls_state: PublicKey, program_id: PublicKey) -> PublicKey:
+def find_native_sol_wallet(ls_state: PublicKey, program_id: PublicKey) -> PublicKey:
     return PublicKey.find_program_address(
         [bytes(ls_state), NATIVE_SOL_WALLET_SEED], program_id
     )[0]
 
 
-def find_spl_token_sol_wallet(
-        ls_state: PublicKey, program_id: PublicKey) -> PublicKey:
+def find_spl_token_sol_wallet(ls_state: PublicKey, program_id: PublicKey) -> PublicKey:
     return PublicKey.find_program_address(
         [bytes(ls_state), SPL_TOKEN_SOL_WALLET_SEED], program_id
     )[0]
@@ -73,7 +71,7 @@ def find_st_sol_to_sol_swap_queue(
         program_id=dex_connector_id,
         market=admin_authority,
         source_mint=st_sol_mint,
-        target_mint=spl_constants.WRAPPED_SOL_MINT
+        target_mint=spl_constants.WRAPPED_SOL_MINT,
     )
 
 
@@ -84,5 +82,5 @@ def find_ldo_sol_to_sol_swap_queue(
         program_id=dex_connector_id,
         market=admin_authority,
         source_mint=ldo_mint,
-        target_mint=spl_constants.WRAPPED_SOL_MINT
+        target_mint=spl_constants.WRAPPED_SOL_MINT,
     )

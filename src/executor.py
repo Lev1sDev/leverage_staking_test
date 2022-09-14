@@ -39,7 +39,7 @@ class BaseExecutor(ABC):
         logger.info(
             (
                 f"Append instruction {instruction_name} with: \n"
-                f"Account Keys: \n {json.dumps(acc_keys.as_dict(), sort_keys=True, indent=4)} \n"
+                f"Account Keys: \n {acc_keys.as_account_keys()} \n"
                 f"Data: \n {json.dumps(data, sort_keys=True, indent=4, default=str)}"
             )
         )
