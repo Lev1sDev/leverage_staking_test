@@ -78,7 +78,7 @@ class BaseExecutor(ABC):
 
         resp = self.__client.send_transaction(
             transaction,
-            *signers,
+            *set(signers),
             opts=TxOpts(skip_confirmation=False, preflight_commitment=Finalized),
         )
 

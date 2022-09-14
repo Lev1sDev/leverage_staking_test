@@ -6,9 +6,12 @@ from typing import (
 
 import pytest
 import yaml
+from solana.keypair import Keypair
 from solana.publickey import PublicKey
 
 from config import cfg
+from src.dex_connector import address
+from src.dex_connector.executor import DexConnectorExecutor
 from src.entities import (
     DexConfig,
     DexSettings,
@@ -49,10 +52,41 @@ def dex_configs() -> Dict[Tuple[PublicKey, PublicKey], DexConfig]:
     return dex_configs
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True, scope="session")
 def main_dex_config(
     dex_configs: Dict[Tuple[PublicKey, PublicKey], DexConfig]
 ) -> DexConfig:
     return dex_configs[
         (cfg.dex_primary_mint.public_key, cfg.dex_secondary_mint.public_key)
     ]
+
+
+@pytest.fixture(scope="module")
+def initialized_token_pair(
+    main_test_wallet: Keypair, main_dex_config: DexConfig, dex_authority: Keypair
+) -> PublicKey:
+    """
+    Initialize main dex token pair
+    As authority and funder used main_test_wallet
+    :return PairState pda address
+    """
+    DexConnectorExecutor().initialize_pair(
+        main_test_wallet=main_test_wallet.public_key,
+        config=main_dex_config,
+        authority=dex_authority.public_key,
+        market=dex_authority.public_key,
+    ).execute(
+        fee_payer=main_test_wallet.public_key, signers=[main_test_wallet, dex_authority]
+    )
+
+    return address.get_token_pair_state(
+        program_id=DexConnectorExecutor.MAIN_PROGRAM_ID,
+        market=dex_authority.public_key,
+        mint_first=main_dex_config.mint_first,
+        mint_second=main_dex_config.mint_second,
+    )
+
+
+@pytest.fixture(scope="module")
+def dex_authority() -> Keypair:
+    return Keypair.generate()
