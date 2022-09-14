@@ -102,6 +102,7 @@ class LeverageStakingExecutor(BaseExecutor):
 
     def deposit(
         self,
+        ref_keys: ReferentialKeys,
         amount: int,
         ls_state: PublicKey,
         source_wallet: PublicKey,
@@ -110,6 +111,7 @@ class LeverageStakingExecutor(BaseExecutor):
     ):
         """
         Deposit SOL. Change investors SOL to txtSOL tokens.
+        @param ref_keys:
         @param amount:
         @param ls_state:
         @param source_wallet:
@@ -120,6 +122,7 @@ class LeverageStakingExecutor(BaseExecutor):
         self._append_instruction(
             instruction_name="Deposit",
             acc_keys=DepositParams(
+                ref_keys=ref_keys,
                 amount=amount,
                 ls_state=ls_state,
                 user_transfer_authority=user_transfer_authority,

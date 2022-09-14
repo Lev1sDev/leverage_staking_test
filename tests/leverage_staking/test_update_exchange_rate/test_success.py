@@ -18,8 +18,8 @@ def test_correct_update_exchange_rate(
     main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
     ref_keys: entities.ReferentialKeys,
-    simple_wallet: Keypair,
-    txt_sol_spl_token_wallet: Keypair,
+    sol_spl_token_wallet: PublicKey,
+    txt_sol_spl_token_wallet: PublicKey,
     native_sol_wallet: PublicKey,
 ):
     """
@@ -30,8 +30,8 @@ def test_correct_update_exchange_rate(
         - Target wallet (txt_sol_spl_token_wallet)
         - Main test wallet (Fee payer)
     When
-        - Create sol wallet address (PDA) and airdrop 100 lamports
-        - Mint to target wallet 100 txt lamports
+        - Create sol wallet address (PDA) and airdrop 98 lamports
+        - Mint to target wallet 100 txt lamports (100 - fee = 98)
         - Send instruction UpdateExchangeRate
     Then
         - Get leverage staking state account info
@@ -48,7 +48,7 @@ def test_correct_update_exchange_rate(
         ref_keys=ref_keys,
         amount=deposit_amount,
         main_test_wallet=main_test_wallet,
-        source_wallet=simple_wallet,
+        source_wallet=sol_spl_token_wallet,
         target_wallet=txt_sol_spl_token_wallet,
         ls_state=init_ls_state_for_feature,
     )
@@ -69,15 +69,15 @@ def test_correct_update_exchange_rate(
     logger.info(f"Check exchange rate txt_sol_supply / pool_value = 0.5")
     account_data = Account(keypair=init_ls_state_for_feature).get_info(
         LS_STATE_ACCOUNT_SCHEMA
-    )
+    )["exchange_rate"]
     assert account_data["txt_sol_supply"] / account_data["pool_value"] == 0.5
 
 
 def test_correct_update_exchange_rate_after_deposit(
     main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
-    simple_wallet: Keypair,
-    txt_sol_spl_token_wallet: Keypair,
+    sol_spl_token_wallet: PublicKey,
+    txt_sol_spl_token_wallet: PublicKey,
     ref_keys: entities.ReferentialKeys,
     native_sol_wallet: PublicKey,
 ):
@@ -89,7 +89,7 @@ def test_correct_update_exchange_rate_after_deposit(
         - Target wallet (txt_sol_spl_token_wallet)
         - Main test wallet (Fee payer)
     When
-        - Send instruction Deposit with amount = 100 lamports
+        - Send instruction Deposit with amount = 100 lamports (100 - fee = 98)
     Then
         - Get leverage staking state account info
         and check exchange rate txt_sol_supply / pool_value = 0.5
@@ -105,7 +105,7 @@ def test_correct_update_exchange_rate_after_deposit(
         ref_keys=ref_keys,
         amount=deposit_amount,
         main_test_wallet=main_test_wallet,
-        source_wallet=simple_wallet,
+        source_wallet=sol_spl_token_wallet,
         target_wallet=txt_sol_spl_token_wallet,
         ls_state=init_ls_state_for_feature,
     )
@@ -116,7 +116,7 @@ def test_correct_update_exchange_rate_after_deposit(
         ref_keys=ref_keys,
         amount=deposit_amount,
         main_test_wallet=main_test_wallet,
-        source_wallet=simple_wallet,
+        source_wallet=sol_spl_token_wallet,
         target_wallet=txt_sol_spl_token_wallet,
         ls_state=init_ls_state_for_feature,
     )
@@ -124,6 +124,6 @@ def test_correct_update_exchange_rate_after_deposit(
     logger.info(f"Check exchange rate txt_sol_supply / pool_value = 0.5")
     account_data = Account(keypair=init_ls_state_for_feature).get_info(
         LS_STATE_ACCOUNT_SCHEMA
-    )
+    )["exchange_rate"]
 
     assert account_data["txt_sol_supply"] / account_data["pool_value"] == 0.5

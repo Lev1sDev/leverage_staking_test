@@ -2,6 +2,7 @@ import logging
 
 import pytest
 from solana.keypair import Keypair
+from solana.publickey import PublicKey
 from solana.rpc.core import RPCException
 
 from src.leverage_staking import (
@@ -15,8 +16,8 @@ logger = logging.getLogger(__name__)
 
 def test_withdraw_request_not_found(
     ref_keys: entities.ReferentialKeys,
-    txt_sol_spl_token_wallet: Keypair,
-    simple_wallet: Keypair,
+    txt_sol_spl_token_wallet: PublicKey,
+    sol_spl_token_wallet: PublicKey,
     main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
@@ -44,8 +45,8 @@ def test_withdraw_request_not_found(
             )
             .claim_withdraw(
                 ls_state=init_ls_state_for_feature.public_key,
-                source_wallet=txt_sol_spl_token_wallet.public_key,
-                target_wallet=simple_wallet.public_key,
+                source_wallet=txt_sol_spl_token_wallet,
+                target_wallet=sol_spl_token_wallet,
             )
             .execute(
                 fee_payer=main_test_wallet.public_key,

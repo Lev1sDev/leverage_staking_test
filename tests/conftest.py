@@ -73,17 +73,10 @@ def main_test_wallet_path() -> str:
 def main_test_wallet(main_test_wallet_path: str) -> Keypair:
     kp = Keypair.generate()
 
-    Wallet(keypair=kp).air_drop_sol(10)
-
+    Wallet(keypair=kp).air_drop_sol(100)
+    logger.info(f"main_test_wallet: {kp.public_key}")
     # save keypair to creds dir
     with open(main_test_wallet_path, "w+") as f:
         json.dump(kp.to_solders().to_bytes_array(), f)
 
-    return kp
-
-
-@pytest.fixture()
-def simple_wallet() -> Keypair:
-    kp = Keypair.generate()
-    Wallet(keypair=kp).air_drop_sol(20)
     return kp

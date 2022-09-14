@@ -103,7 +103,7 @@ class Account(SolanaClientMixin):
         data = self.__parse_account_data(resp, schema)
 
         logger.info(
-            f"Parsed account data:\n {json.dumps(data, sort_keys=True, indent=4, default=str)}"
+            f"Parsed account data:\n {json.dumps(data, indent=4, default=str)}"
         )
 
         return data

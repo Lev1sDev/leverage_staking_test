@@ -1,20 +1,26 @@
 import logging
 import json
+
 import toml
 from typing import Tuple
+import spl.token.instructions as spl_token
+from spl.token._layouts import MINT_LAYOUT
+from solana import system_program
+from solana.transaction import Transaction
+from spl.token.constants import WRAPPED_SOL_MINT
+
 from src.helpers import (
     PythAccount,
-    Solend,
+    Solend
 )
 import pytest
 from solana.keypair import Keypair
 
 from config import cfg
 from src import (
-    entities,
+    entities, utils,
 )
 from src.leverage_staking import address
-from src.helpers import Wallet
 from src.leverage_staking import LeverageStakingExecutor
 from src.leverage_staking.utils import create_ls_state_account
 from solana.publickey import PublicKey
@@ -48,8 +54,12 @@ def init_ls_state_for_feature(
 
 
 @pytest.fixture(scope="module")
-def native_sol_wallet(init_ls_state_for_feature: Keypair):
-    amount = 100
+def native_sol_wallet(
+        init_ls_state_for_feature: Keypair,
+        strategy_config: entities.LeverageStakingConfigExternal
+):
+    fee = int(100 * (strategy_config.deposit_fee / (10 ** 9)))
+    amount = 100 - fee
 
     logger.info(f"Create sol wallet address (PDA) and airdrop {amount} lamports")
 
@@ -63,21 +73,116 @@ def native_sol_wallet(init_ls_state_for_feature: Keypair):
 
 
 @pytest.fixture()
+def sol_spl_token_wallet(main_test_wallet: Keypair) -> PublicKey:
+    new_keypair = Keypair()
+    mint = WRAPPED_SOL_MINT
+    create_spl_token_account(new_keypair, main_test_wallet, mint, 1000000)
+    return new_keypair.public_key
+
+    # spl_wallet = Token.create_wrapped_native_account(
+    #     conn=client,
+    #     program_id=spl_constants.TOKEN_PROGRAM_ID,
+    #     owner=main_test_wallet.public_key,
+    #     payer=main_test_wallet,
+    #     amount=100,
+    # )
+    # logger.info(f"source account: {spl_wallet}")
+    # return spl_wallet
+
+
+@pytest.fixture()
 def txt_sol_spl_token_wallet(
-    init_ls_state_for_feature: Keypair, main_test_wallet: Keypair
+    init_ls_state_for_feature: Keypair,
+    main_test_wallet: Keypair
 ) -> PublicKey:
-    client = Client(cfg.validator)
+    new_keypair = Keypair()
     mint = address.find_txt_sol_mint(
         init_ls_state_for_feature.public_key, cfg.ls_program.public_key
     )
-    spl_wallet = Token(
-        conn=client,
-        pubkey=mint,
-        program_id=spl_constants.TOKEN_PROGRAM_ID,
-        payer=main_test_wallet
-    ).create_account(owner=main_test_wallet.public_key)
+    create_spl_token_account(new_keypair, main_test_wallet, mint)
+    return new_keypair.public_key
 
-    return spl_wallet
+    # spl_token = Token(
+    #     conn=client,
+    #     pubkey=mint,
+    #     program_id=spl_constants.TOKEN_PROGRAM_ID,
+    #     payer=main_test_wallet
+    # )
+    # spl_wallet = spl_token.create_account(
+    #     owner=main_test_wallet.public_key
+    # )
+    # logger.info(f"target account: {spl_wallet}")
+    # return spl_wallet
+
+
+@utils.wait_transaction_finalized
+def create_spl_token_account(
+    new_keypair: Keypair, main_test_wallet: Keypair, mint: PublicKey, amount: int = None
+):
+    client = Client(cfg.validator)
+    tnx = Transaction(fee_payer=main_test_wallet.public_key)
+    tnx.add(
+        system_program.create_account(
+            system_program.CreateAccountParams(
+                from_pubkey=main_test_wallet.public_key,
+                new_account_pubkey=new_keypair.public_key,
+                lamports=Token.get_min_balance_rent_for_exempt_for_account(client),
+                space=spl_constants.ACCOUNT_LEN,
+                program_id=spl_constants.TOKEN_PROGRAM_ID,
+            )
+        )
+    )
+    if amount:
+        tnx.add(
+            system_program.transfer(
+                system_program.TransferParams(
+                    from_pubkey=main_test_wallet.public_key,
+                    to_pubkey=new_keypair.public_key, lamports=amount
+                )
+            )
+        )
+    tnx.add(
+        spl_token.initialize_account(
+            spl_token.InitializeAccountParams(
+                program_id=spl_constants.TOKEN_PROGRAM_ID,
+                account=new_keypair.public_key,
+                mint=mint,
+                owner=main_test_wallet.public_key,
+            )
+        )
+    )
+    return client.send_transaction(tnx, main_test_wallet, new_keypair)
+
+
+@utils.wait_transaction_finalized
+def create_mint_account(
+    new_keypair: Keypair, main_test_wallet: Keypair,
+):
+    client = Client(cfg.validator)
+    tnx = Transaction(fee_payer=main_test_wallet.public_key)
+    tnx.add(
+        system_program.create_account(
+            system_program.CreateAccountParams(
+                from_pubkey=main_test_wallet.public_key,
+                new_account_pubkey=new_keypair.public_key,
+                lamports=Token.get_min_balance_rent_for_exempt_for_mint(client),
+                space=MINT_LAYOUT.sizeof(),
+                program_id=spl_constants.TOKEN_PROGRAM_ID,
+            )
+        )
+    )
+    tnx.add(
+        spl_token.initialize_mint(
+            spl_token.InitializeMintParams(
+                program_id=spl_constants.TOKEN_PROGRAM_ID,
+                mint=new_keypair.public_key,
+                decimals=9,
+                mint_authority=main_test_wallet.public_key,
+            )
+        )
+    )
+
+    return client.send_transaction(tnx, main_test_wallet, new_keypair)
 
 
 def initialize_spl_token(main_test_wallet: Keypair) -> Tuple[Token, PublicKey]:

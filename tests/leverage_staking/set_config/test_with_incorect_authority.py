@@ -2,7 +2,6 @@ import logging
 
 import pytest
 from solana.keypair import Keypair
-from solana.publickey import PublicKey
 from solana.rpc.core import RPCException
 
 from src import entities
@@ -83,14 +82,14 @@ def test_check_strategy_config_data(
     )
 
     actual_config = entities.LeverageStakingConfigExternal(
-        ltv_low=actual_acc_info["ltv_low"],
-        ltv_high=actual_acc_info["ltv_high"],
-        ltv_max=actual_acc_info["ltv_max"],
-        profit_percent=actual_acc_info["profit_percent"],
+        ltv_low=actual_acc_info["ltv_low"] // (10 ** 9),
+        ltv_high=actual_acc_info["ltv_high"] // (10 ** 9),
+        ltv_max=actual_acc_info["ltv_max"] // (10 ** 9),
+        profit_percent=actual_acc_info["profit_percent"] // (10 ** 9),
         deposit_fee=actual_acc_info["deposit_fee"],
         profit_calc_interval=actual_acc_info["profit_calc_interval"],
-        swap_max_price_impact=actual_acc_info["swap_max_price_impact"],
-        gas_refill_max_rate=actual_acc_info["gas_refill_max_rate"],
+        swap_max_price_impact=actual_acc_info["swap_max_price_impact"] // (10 ** 9),
+        gas_refill_max_rate=actual_acc_info["gas_refill_max_rate"] // (10 ** 9),
         max_pool_value=actual_acc_info["max_pool_value"],
     )
 
