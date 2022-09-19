@@ -7,10 +7,8 @@ from solana.rpc.core import RPCException
 from spl.token import constants as spl_constance
 
 from config import cfg
-from src import (
-    address,
-    entities,
-)
+from src import entities
+from src.leverage_staking import address
 from src.utils import prepare_rpc_exception
 
 from .conftest import call_instruction
@@ -22,9 +20,7 @@ CONTRACT_ACCOUNTS_DATA = [
     (
         "Sol wallet",
         DEFAULT_NATIVE_ACCOUNT_SIZE,
-        lambda ls, m_acc: address.create_sol_wallet_addr(
-            address.find_operational_authority(ls, cfg.ls_program.public_key)
-        ),
+        lambda ls, m_acc: address.find_native_sol_wallet(ls, cfg.ls_program.public_key),
     ),
     (
         "St sol wallet",
@@ -57,6 +53,7 @@ def test_init_transaction_success(
     Then
         - Transaction success return correct signature
     """
+
     try:
         call_instruction(
             ref_keys=ref_keys,

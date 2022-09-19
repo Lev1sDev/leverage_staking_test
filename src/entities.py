@@ -34,12 +34,16 @@ class ReferentialKeys(DataStructure):
     solend_st_sol_reserve: PublicKey
     pyth_st_sol_price: PublicKey
     pyth_sol_price: PublicKey
-    st_sol_swap_queue: PublicKey
-    ldo_swap_queue: PublicKey
+    dex_connector_id: PublicKey
     lido_id: PublicKey
     lido_state: PublicKey
     st_sol_mint: PublicKey
+    cst_sol_mint: PublicKey
+    slnd_mint: PublicKey
+    ldo_mint: PublicKey
     admin_authority: PublicKey
+    gas_wallet: PublicKey
+    profit_wallet: PublicKey
 
     def as_dict(self):
         return {k: str(v) for k, v in vars(self).items()}
@@ -47,21 +51,27 @@ class ReferentialKeys(DataStructure):
 
 @dataclass
 class LeverageStakingConfigExternal(DataStructure):
-    min_ltv: int
-    max_ltv: int
+    ltv_low: int
+    ltv_high: int
+    ltv_max: int
     profit_percent: int
+    deposit_fee: int
     profit_calc_interval: int
+    swap_max_price_impact: int
+    gas_refill_max_rate: int
     max_pool_value: int
-    profit_wallet: PublicKey
 
     def as_dict(self):
         return {
-            "min_ltv": self.min_ltv,
-            "max_ltv": self.max_ltv,
+            "ltv_low": self.ltv_low,
+            "ltv_high": self.ltv_high,
+            "ltv_max": self.ltv_max,
             "profit_percent": self.profit_percent,
+            "deposit_fee": self.deposit_fee,
             "profit_calc_interval": self.profit_calc_interval,
+            "swap_max_price_impact": self.swap_max_price_impact,
+            "gas_refill_max_rate": self.gas_refill_max_rate,
             "max_pool_value": self.max_pool_value,
-            "profit_wallet": bytes(self.profit_wallet),
         }
 
     @classmethod

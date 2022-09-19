@@ -1,10 +1,9 @@
 from solana.keypair import Keypair
-from solana.rpc.api import Client
+from solana.publickey import PublicKey
 from solana.rpc.core import RPCException
-from solana.utils.helpers import decode_byte_string
 
-from config import cfg
 from src import entities
+from src.helpers import Account
 from src.leverage_staking.layout import SPL_TOKEN_ACCOUNT_LAYOUT
 from tests.leverage_staking.test_deposit.conftest import call_instruction
 
@@ -12,8 +11,8 @@ from tests.leverage_staking.test_deposit.conftest import call_instruction
 def test_success_deposit_transaction(
     ref_keys: entities.ReferentialKeys,
     main_test_wallet: Keypair,
-    simple_wallet: Keypair,
-    txt_sol_spl_token_wallet: Keypair,
+    txt_sol_spl_token_wallet: PublicKey,
+    sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
 ):
     """
@@ -31,8 +30,8 @@ def test_success_deposit_transaction(
     try:
         call_instruction(
             ref_keys=ref_keys,
-            amount=1,
-            source_wallet=simple_wallet,
+            amount=100,
+            source_wallet=sol_spl_token_wallet,
             target_wallet=txt_sol_spl_token_wallet,
             main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
@@ -44,8 +43,8 @@ def test_success_deposit_transaction(
 def test_success_deposit_balance_source_wallet(
     ref_keys: entities.ReferentialKeys,
     main_test_wallet: Keypair,
-    simple_wallet: Keypair,
-    txt_sol_spl_token_wallet: Keypair,
+    sol_spl_token_wallet: PublicKey,
+    txt_sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
 ):
     """
@@ -60,24 +59,22 @@ def test_success_deposit_balance_source_wallet(
     Then
         - Source wallet has correct balance
     """
-    client = Client(cfg.validator)
-
-    pre_source_acc_balance = client.get_balance(simple_wallet.public_key)["result"][
-        "value"
-    ]
+    pre_source_acc_balance = Account(sol_spl_token_wallet).get_info(
+        SPL_TOKEN_ACCOUNT_LAYOUT
+    )["amount"]
 
     call_instruction(
         ref_keys=ref_keys,
-        amount=1,
-        source_wallet=simple_wallet,
+        amount=100,
+        source_wallet=sol_spl_token_wallet,
         target_wallet=txt_sol_spl_token_wallet,
         main_test_wallet=main_test_wallet,
         ls_state=init_ls_state_for_feature,
     )
 
-    post_source_acc_balance = client.get_balance(simple_wallet.public_key)["result"][
-        "value"
-    ]
+    post_source_acc_balance = Account(sol_spl_token_wallet).get_info(
+        SPL_TOKEN_ACCOUNT_LAYOUT
+    )["amount"]
 
     assert float(pre_source_acc_balance) > float(post_source_acc_balance)
 
@@ -85,8 +82,8 @@ def test_success_deposit_balance_source_wallet(
 def test_success_deposit_balance_target_wallet(
     ref_keys: entities.ReferentialKeys,
     main_test_wallet: Keypair,
-    simple_wallet: Keypair,
-    txt_sol_spl_token_wallet: Keypair,
+    sol_spl_token_wallet: PublicKey,
+    txt_sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
 ):
     """
@@ -101,25 +98,21 @@ def test_success_deposit_balance_target_wallet(
     Then
         - Target wallet has correct balance
     """
-    client = Client(cfg.validator)
-
-    resp = client.get_account_info(txt_sol_spl_token_wallet.public_key)
-    pre_txt_sol_acc_balance = SPL_TOKEN_ACCOUNT_LAYOUT.parse(
-        decode_byte_string(resp["result"]["value"]["data"][0])
+    pre_txt_sol_acc_balance = Account(txt_sol_spl_token_wallet).get_info(
+        SPL_TOKEN_ACCOUNT_LAYOUT
     )["amount"]
 
     call_instruction(
         ref_keys=ref_keys,
-        amount=1,
-        source_wallet=simple_wallet,
+        amount=100,
+        source_wallet=sol_spl_token_wallet,
         target_wallet=txt_sol_spl_token_wallet,
         main_test_wallet=main_test_wallet,
         ls_state=init_ls_state_for_feature,
     )
 
-    resp = client.get_account_info(txt_sol_spl_token_wallet.public_key)
-    post_txt_sol_acc_balance = SPL_TOKEN_ACCOUNT_LAYOUT.parse(
-        decode_byte_string(resp["result"]["value"]["data"][0])
+    post_txt_sol_acc_balance = Account(txt_sol_spl_token_wallet).get_info(
+        SPL_TOKEN_ACCOUNT_LAYOUT
     )["amount"]
 
     assert float(post_txt_sol_acc_balance) > float(pre_txt_sol_acc_balance)
