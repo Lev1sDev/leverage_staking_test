@@ -9,11 +9,12 @@ from spl.token.constants import WRAPPED_SOL_MINT
 
 from config import cfg
 from src import entities
-from src.helpers import Wallet
+from src.helpers import Wallet, Account
 from src.leverage_staking import (
     LeverageStakingExecutor,
     address,
 )
+from src.leverage_staking.layout import LS_STATE_LAYOUT
 from src.leverage_staking.utils import create_ls_state_account
 
 logger = logging.getLogger(__name__)
@@ -93,3 +94,31 @@ def strategy_config() -> entities.LeverageStakingConfigExternal:
         gas_refill_max_rate=500000000,
         max_pool_value=100000000000,
     )
+
+
+@pytest.fixture(scope="session", autouse=True)
+def check_ls_state_version(
+    ref_keys: entities.ReferentialKeys,
+    strategy_config: entities.LeverageStakingConfigExternal,
+    main_test_wallet: Keypair,
+):
+    """
+    Check Leveraged Staking program version
+    """
+    logger.info(f"Check Leveraged Staking program version is {cfg.program_version}")
+
+    ls_keypair = create_ls_state_account(main_test_wallet)
+
+    LeverageStakingExecutor().init(
+        ref_keys=ref_keys,
+        strategy_config=strategy_config,
+        ls_state=ls_keypair.public_key,
+        funder_account=main_test_wallet.public_key,
+    ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
+
+    account_info = Account(ls_keypair.public_key).get_info(
+        LS_STATE_LAYOUT
+    )
+    program_version = bytearray(account_info["program_version"]).decode()
+    if cfg.program_version != program_version:
+        raise Exception("Incorrect Leveraged Staking program version")
