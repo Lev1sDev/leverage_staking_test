@@ -19,6 +19,7 @@ from solana.utils.helpers import decode_byte_string
 from spl.token import constants as spl_constants
 from spl.token._layouts import MINT_LAYOUT
 from spl.token.client import Token
+from spl.token.constants import WRAPPED_SOL_MINT
 
 from config import cfg
 
@@ -53,8 +54,39 @@ class Wallet(SolanaClientMixin):
     def air_drop_lamports(self, amount: int):
         return self.__air_drop(amount)
 
-    def create_spl_token_account(
-        self, payer: Keypair, mint: PublicKey, amount: int = None
+    def create_spl_token_account(self, payer: Keypair, mint: PublicKey):
+        client = Client(cfg.validator)
+        tnx = Transaction(fee_payer=payer.public_key)
+        tnx.add(
+            system_program.create_account(
+                system_program.CreateAccountParams(
+                    from_pubkey=payer.public_key,
+                    new_account_pubkey=self.keypair.public_key,
+                    lamports=Token.get_min_balance_rent_for_exempt_for_account(client),
+                    space=spl_constants.ACCOUNT_LEN,
+                    program_id=spl_constants.TOKEN_PROGRAM_ID,
+                )
+            )
+        )
+        tnx.add(
+            spl_token.initialize_account(
+                spl_token.InitializeAccountParams(
+                    program_id=spl_constants.TOKEN_PROGRAM_ID,
+                    account=self.keypair.public_key,
+                    mint=mint,
+                    owner=payer.public_key,
+                )
+            )
+        )
+        return client.send_transaction(
+            tnx,
+            payer,
+            self.keypair,
+            opts=TxOpts(skip_confirmation=False, preflight_commitment=Finalized),
+        )
+
+    def create_native_spl_token_account(
+        self, payer: Keypair, source_transfer_wallet: Keypair, amount: int
     ):
         client = Client(cfg.validator)
         tnx = Transaction(fee_payer=payer.public_key)
@@ -69,22 +101,21 @@ class Wallet(SolanaClientMixin):
                 )
             )
         )
-        if amount:
-            tnx.add(
-                system_program.transfer(
-                    system_program.TransferParams(
-                        from_pubkey=payer.public_key,
-                        to_pubkey=self.keypair.public_key,
-                        lamports=amount,
-                    )
+        tnx.add(
+            system_program.transfer(
+                system_program.TransferParams(
+                    from_pubkey=source_transfer_wallet.public_key,
+                    to_pubkey=self.keypair.public_key,
+                    lamports=amount,
                 )
             )
+        )
         tnx.add(
             spl_token.initialize_account(
                 spl_token.InitializeAccountParams(
                     program_id=spl_constants.TOKEN_PROGRAM_ID,
                     account=self.keypair.public_key,
-                    mint=mint,
+                    mint=WRAPPED_SOL_MINT,
                     owner=payer.public_key,
                 )
             )
@@ -92,6 +123,7 @@ class Wallet(SolanaClientMixin):
         return client.send_transaction(
             tnx,
             payer,
+            source_transfer_wallet,
             self.keypair,
             opts=TxOpts(skip_confirmation=False, preflight_commitment=Finalized),
         )

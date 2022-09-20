@@ -4,7 +4,6 @@ import pytest
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
 from solana.rpc.core import RPCException
-from spl.token.constants import WRAPPED_SOL_MINT
 
 from src import entities
 from src.helpers import Wallet
@@ -40,7 +39,7 @@ def test_fail_deposit_with_invalid_source_wallet(
 
     source_wallet = Keypair()
     Wallet(keypair=source_wallet).create_spl_token_account(
-        main_test_wallet, mint.public_key, 1000000
+        main_test_wallet, mint.public_key
     )
 
     with pytest.raises(RPCException) as exc:
@@ -75,9 +74,12 @@ def test_fail_deposit_with_source_wallet_insufficient_funds(
     """
     logger.info("Generate source keypair with insufficient funds")
 
+    source_transfer_wallet = Keypair()
+    Wallet(keypair=source_transfer_wallet).air_drop_sol(10)
+
     source_wallet = Keypair()
-    Wallet(keypair=source_wallet).create_spl_token_account(
-        main_test_wallet, WRAPPED_SOL_MINT
+    Wallet(keypair=source_wallet).create_native_spl_token_account(
+        main_test_wallet, source_transfer_wallet, 10
     )
 
     with pytest.raises(RPCException) as exc:

@@ -96,7 +96,7 @@ seeds = CStruct(
 
 LS_STATE_LAYOUT = CStruct(
     "state_fmt_version" / U8,
-    "program_version" / U8[5],
+    "program_version" / U8[8],
     "magic" / U8[2],
     # seeds
     "seeds" / seeds,

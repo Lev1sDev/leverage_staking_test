@@ -9,7 +9,10 @@ from spl.token.constants import WRAPPED_SOL_MINT
 
 from config import cfg
 from src import entities
-from src.helpers import Wallet, Account
+from src.helpers import (
+    Account,
+    Wallet,
+)
 from src.leverage_staking import (
     LeverageStakingExecutor,
     address,
@@ -45,9 +48,10 @@ def init_ls_state_for_feature(
 @pytest.fixture()
 def sol_spl_token_wallet(main_test_wallet: Keypair) -> PublicKey:
     new_keypair = Keypair()
-    mint = WRAPPED_SOL_MINT
-    Wallet(keypair=new_keypair).create_spl_token_account(
-        main_test_wallet, mint, 1000000
+    source_transfer_wallet = Keypair()
+    Wallet(keypair=source_transfer_wallet).air_drop_sol(10)
+    Wallet(keypair=new_keypair).create_native_spl_token_account(
+        main_test_wallet, source_transfer_wallet, 10000
     )
     return new_keypair.public_key
 
@@ -116,9 +120,7 @@ def check_ls_state_version(
         funder_account=main_test_wallet.public_key,
     ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
 
-    account_info = Account(ls_keypair.public_key).get_info(
-        LS_STATE_LAYOUT
-    )
-    program_version = bytearray(account_info["program_version"]).decode()
+    account_info = Account(ls_keypair.public_key).get_info(LS_STATE_LAYOUT)
+    program_version = bytearray(account_info["program_version"][:-3]).decode()
     if cfg.program_version != program_version:
         raise Exception("Incorrect Leveraged Staking program version")

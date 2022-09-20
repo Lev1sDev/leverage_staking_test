@@ -86,7 +86,7 @@ def test_check_strategy_config_data(
         ltv_high=actual_acc_info["ltv_high"] // (10**9),
         ltv_max=actual_acc_info["ltv_max"] // (10**9),
         profit_percent=actual_acc_info["profit_percent"] // (10**9),
-        deposit_fee=actual_acc_info["deposit_fee"],
+        deposit_fee=actual_acc_info["deposit_fee"] // (10**9),
         profit_calc_interval=actual_acc_info["profit_calc_interval"],
         swap_max_price_impact=actual_acc_info["swap_max_price_impact"] // (10**9),
         gas_refill_max_rate=actual_acc_info["gas_refill_max_rate"] // (10**9),
