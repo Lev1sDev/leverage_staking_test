@@ -3,9 +3,13 @@ import copy
 from dataclasses import dataclass
 from typing import List
 
+from borsh_construct import CStruct
 from construct import Container
+from solana.keypair import Keypair
 from solana.publickey import PublicKey
+from solana.rpc.types import RPCResponse
 from solana.transaction import AccountMeta
+from solana.utils.helpers import decode_byte_string
 
 
 class DataStructure(abc.ABC):
@@ -24,6 +28,22 @@ class AccountKeysStructure(abc.ABC):
 
     def as_dict(self):
         return {k: str(v) for k, v in vars(self).items()}
+
+
+class CStructEntity(abc.ABC):
+    CSTRUCT_LAYOUT: CStruct
+
+    @classmethod
+    @abc.abstractmethod
+    def from_cstruct(cls, struct: CStruct):
+        pass
+
+    @classmethod
+    def from_rpc_resp(cls, resp: RPCResponse):
+        parsed_struct = cls.CSTRUCT_LAYOUT.parse(
+            decode_byte_string(resp["result"]["value"]["data"][0])
+        )
+        return cls.from_cstruct(parsed_struct)
 
 
 @dataclass
@@ -108,6 +128,7 @@ class DexConfig(DataStructure):
     pyth_price_inverted: bool
 
     dex_settings: List[DexSettings]  # DEX list configs
+    mint_owner: Keypair
 
     def as_dict(self):
         return {

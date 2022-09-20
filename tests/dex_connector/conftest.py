@@ -8,6 +8,9 @@ import pytest
 import yaml
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
+from solana.rpc.api import Client
+from spl.token import constants as spl_constants
+from spl.token.client import Token
 
 from config import cfg
 from src.dex_connector import address
@@ -47,6 +50,7 @@ def dex_configs() -> Dict[Tuple[PublicKey, PublicKey], DexConfig]:
                 )
                 for dex_id, dex_config in dex_conf_by_id.items()
             ],
+            mint_owner=cfg.host_identity,
         )
 
     return dex_configs
@@ -90,3 +94,30 @@ def initialized_token_pair(
 @pytest.fixture(scope="module")
 def dex_authority() -> Keypair:
     return Keypair.generate()
+
+
+def prepare_spl_wallet(fee_payer: Keypair, mint_pk: PublicKey) -> PublicKey:
+    mint = Token(
+        conn=Client(cfg.validator),
+        program_id=spl_constants.TOKEN_PROGRAM_ID,
+        pubkey=mint_pk,
+        payer=fee_payer,
+    )
+
+    wallet = mint.create_account(fee_payer.public_key)
+
+    mint.mint_to(dest=wallet, amount=1000, mint_authority=fee_payer)
+
+    return wallet
+
+
+@pytest.fixture(scope="module")
+def spl_source_wallet(
+    main_test_wallet: Keypair, main_dex_config: DexConfig
+) -> PublicKey:
+    return prepare_spl_wallet(main_test_wallet, main_dex_config.mint_first)
+
+
+@pytest.fixture(scope="module")
+def spl_target_wallet(main_test_wallet: Keypair, main_dex_config: DexConfig):
+    return prepare_spl_wallet(main_test_wallet, main_dex_config.mint_second)

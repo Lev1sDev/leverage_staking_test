@@ -5,6 +5,8 @@ else
   mkdir ./.creds/static_keys
   mkdir ./.creds/dex_connector
 
+  scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/identity.json ./.creds/
+
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/fake-pyth ./.creds/
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/solend-mock ./.creds/
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/spl_record-keypair.json ./.creds/

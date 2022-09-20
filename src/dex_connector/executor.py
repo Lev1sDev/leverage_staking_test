@@ -1,3 +1,4 @@
+from solana.keypair import Keypair
 from solana.publickey import PublicKey
 
 from config import cfg
@@ -5,7 +6,11 @@ from src.dex_connector import (
     address,
     layout,
 )
-from src.dex_connector.entities import InitializePairParams
+from src.dex_connector.entities import (
+    InitializePairParams,
+    SetSwapConfigParams,
+    SetupSwapParams,
+)
 from src.entities import DexConfig
 from src.executor import BaseExecutor
 
@@ -75,11 +80,72 @@ class DexConnectorExecutor(BaseExecutor):
 
         return self
 
-    def set_swap_config(self):
-        pass
+    def set_swap_config(self, authority: PublicKey, config: DexConfig):
+        pair_state = address.get_token_pair_state(
+            self.MAIN_PROGRAM_ID,
+            mint_first=config.mint_first,
+            mint_second=config.mint_second,
+            market=authority,
+        )
 
-    def setup_swap(self):
-        pass
+        self._append_instruction(
+            "SetSwapConfig",
+            acc_keys=SetSwapConfigParams(authority=authority, pair_state=pair_state),
+            data=dict(
+                dex_configs=[
+                    {
+                        "dex_id": dex_s.get_dex_index(),
+                        "params": {
+                            "single_swap_vol": dex_s.single_swap_vol,
+                            "slots_to_relax": dex_s.slots_to_relax,
+                        },
+                    }
+                    for dex_s in config.dex_settings
+                ]
+            ),
+        )
+
+        return self
+
+    def setup_swap(
+        self,
+        amount: int,
+        price_impact: float,
+        config: DexConfig,
+        source_wallet: PublicKey,
+        target_wallet: PublicKey,
+        authority: PublicKey,
+        owner: PublicKey,
+    ):
+        self._append_instruction(
+            "SetupSwap",
+            acc_keys=SetupSwapParams(
+                pair_state=address.get_token_pair_state(
+                    self.MAIN_PROGRAM_ID,
+                    authority,
+                    config.mint_first,
+                    config.mint_second,
+                ),
+                swap_queue=address.get_swap_queue(
+                    self.MAIN_PROGRAM_ID,
+                    authority,
+                    config.mint_first,
+                    config.mint_second,
+                ),
+                program_wallet=address.get_program_wallet(
+                    self.MAIN_PROGRAM_ID,
+                    authority,
+                    config.mint_first,
+                    config.mint_second,
+                ),
+                source_wallet=source_wallet,
+                target_wallet=target_wallet,
+                owner=owner,
+            ),
+            data={"amount": amount, "price_impact": price_impact},
+        )
+
+        return self
 
     def cancel_swap(self):
         pass

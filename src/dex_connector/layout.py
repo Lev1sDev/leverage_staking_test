@@ -1,4 +1,5 @@
 from borsh_construct import (
+    I128,
     U8,
     U16,
     U64,
@@ -24,7 +25,7 @@ DEX_INSTRUCTIONS_LAYOUT = Enum(
     "SetupSwap"
     / CStruct(
         "amount" / U64,
-        "price_impact" / U64,
+        "price_impact" / I128,
     ),
     "CancelSwap",
     "ClaimSwap",
@@ -53,4 +54,24 @@ DEX_STATE_LAYOUT = CStruct(
         "single_swap_vol" / U64,
         "future_padding2" / U8[24],
     )[175],
+)
+
+SWAP_REQUEST_LAYOUT = CStruct(
+    "owner" / U8[32],
+    "target_wallet" / U8[32],
+    "created_at" / U64,  # solana_program::clock::Slot
+    "amount_to_swap" / U64,
+    "remaining_amount" / U64,
+    "swapped_amount" / U64,
+    "price_impact" / I128,
+)
+
+SWAP_QUEUE_LAYOUT = CStruct(
+    "version" / U8,
+    "magic" / U8[2],
+    "full" / U8,
+    "start" / U16,
+    "end" / U16,
+    "future_padding" / U8[40],
+    "data" / SWAP_REQUEST_LAYOUT[91],
 )

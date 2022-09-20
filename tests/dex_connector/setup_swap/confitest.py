@@ -1,0 +1,36 @@
+import logging
+
+from solana.keypair import Keypair
+from spl.token.instructions import get_associated_token_address
+
+from src.dex_connector.executor import DexConnectorExecutor
+from src.entities import DexConfig
+
+logger = logging.getLogger(__name__)
+
+
+def call(
+    config: DexConfig,
+    authority: Keypair,
+    payer: Keypair,
+    amount: int = 10,
+    price_impact: int = 1,
+):
+    logger.info("Get spl source wallet by first mint from dex_config")
+    source_wallet = get_associated_token_address(
+        config.mint_owner.public_key, config.mint_first
+    )
+    logger.info("Get spl target wallet by second mint from dex_config")
+    target_wallet = get_associated_token_address(
+        config.mint_owner.public_key, config.mint_second
+    )
+
+    DexConnectorExecutor().setup_swap(
+        amount=amount,
+        price_impact=price_impact,
+        config=config,
+        authority=authority.public_key,
+        owner=config.mint_owner.public_key,
+        source_wallet=source_wallet,
+        target_wallet=target_wallet,
+    ).execute(fee_payer=payer.public_key, signers=[payer, config.mint_owner])

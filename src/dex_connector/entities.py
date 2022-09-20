@@ -1,12 +1,82 @@
 from dataclasses import dataclass
 from typing import List
 
+from borsh_construct import CStruct
 from solana import system_program
 from solana.publickey import PublicKey
 from solana.transaction import AccountMeta
 from spl.token import constants as spl_constants
 
-from src.entities import AccountKeysStructure
+from src.dex_connector.layout import (
+    SWAP_QUEUE_LAYOUT,
+    SWAP_REQUEST_LAYOUT,
+)
+from src.entities import (
+    AccountKeysStructure,
+    CStructEntity,
+)
+
+"""
+SWAP_QUEUE_LAYOUT = CStruct(
+    "version" / U8,
+    "magic" / U8[2],
+    "full" / U8,
+    "start" / U16,
+    "end" / U16,
+    "future_padding" / U8[40],
+    "data" / SWAP_REQUEST_LAYOUT[91]
+)
+"""
+
+
+@dataclass
+class SwapRequest(CStructEntity):
+    CSTRUCT_LAYOUT = SWAP_REQUEST_LAYOUT
+
+    owner: PublicKey
+    target_wallet: PublicKey
+    created_at: int
+    amount_to_swap: int
+    remaining_amount: int
+    swapped_amount: int
+    price_impact: int
+
+    @classmethod
+    def from_cstruct(cls, struct: CStruct) -> "SwapRequest":
+        return cls(
+            **dict(
+                owner=PublicKey(struct.owner),
+                target_wallet=PublicKey(struct.target_wallet),
+                created_at=struct.created_at,
+                amount_to_swap=struct.amount_to_swap,
+                remaining_amount=struct.remaining_amount,
+                swapped_amount=struct.swapped_amount,
+                price_impact=struct.price_impact,
+            )
+        )
+
+
+@dataclass
+class SwapQueue(CStructEntity):
+    CSTRUCT_LAYOUT = SWAP_QUEUE_LAYOUT
+
+    start: int
+    end: int
+    data: List[SwapRequest]
+
+    @classmethod
+    def from_cstruct(cls, struct: CStruct) -> "SwapQueue":
+        return cls(
+            **dict(
+                start=struct.start,
+                end=struct.end,
+                data=[
+                    SwapRequest.from_cstruct(struct)
+                    for struct in struct.data
+                    if struct.created_at != 0
+                ],
+            )
+        )
 
 
 @dataclass
