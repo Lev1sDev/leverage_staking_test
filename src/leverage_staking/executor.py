@@ -62,10 +62,13 @@ class LeverageStakingExecutor(BaseExecutor):
                 keys=ReferentialKeysParams(
                     pyth_st_sol_price=ref_keys.pyth_st_sol_price,
                     pyth_sol_price=ref_keys.pyth_sol_price,
-                    st_sol_swap_queue=ref_keys.st_sol_swap_queue,
-                    ldo_swap_queue=ref_keys.ldo_swap_queue,
+                    dex_connector_id=ref_keys.dex_connector_id,
+                    ldo_mint=ref_keys.ldo_mint,
+                    slnd_mint=ref_keys.slnd_mint,
                     lido_id=ref_keys.lido_id,
                     lido_state=ref_keys.lido_state,
+                    gas_wallet=ref_keys.gas_wallet,
+                    profit_wallet=ref_keys.profit_wallet,
                 ).as_dict(),
                 strategy_config=strategy_config.as_dict(),
             ),
@@ -100,24 +103,30 @@ class LeverageStakingExecutor(BaseExecutor):
 
     def deposit(
         self,
+        ref_keys: ReferentialKeys,
         amount: int,
         ls_state: PublicKey,
         source_wallet: PublicKey,
         target_wallet: PublicKey,
+        user_transfer_authority: PublicKey,
     ):
         """
         Deposit SOL. Change investors SOL to txtSOL tokens.
+        @param ref_keys:
         @param amount:
         @param ls_state:
         @param source_wallet:
         @param target_wallet:
+        @param user_transfer_authority:
         :return:
         """
         self._append_instruction(
             instruction_name="Deposit",
             acc_keys=DepositParams(
+                ref_keys=ref_keys,
                 amount=amount,
                 ls_state=ls_state,
+                user_transfer_authority=user_transfer_authority,
                 program_id=self.MAIN_PROGRAM_ID,
                 source_wallet=source_wallet,
                 target_wallet=target_wallet,
@@ -196,19 +205,26 @@ class LeverageStakingExecutor(BaseExecutor):
         return self
 
     def update_exchange_rate(
-        self, ls_state: PublicKey, ref_keys: entities.ReferentialKeys
+        self,
+        ls_state: PublicKey,
+        ref_keys: entities.ReferentialKeys,
+        admin_authority: PublicKey,
     ):
         """
         Claim SOL transfer(s) for all existing withdrawal requests.
         @param ls_state:
         @param ref_keys:
+        @param admin_authority:
         :return:
         """
 
         self._append_instruction(
             instruction_name="UpdateExchangeRate",
             acc_keys=UpdateExchangeRateParams(
-                ls_state=ls_state, ref_keys=ref_keys, program_id=self.MAIN_PROGRAM_ID
+                ls_state=ls_state,
+                ref_keys=ref_keys,
+                program_id=self.MAIN_PROGRAM_ID,
+                admin_authority=admin_authority,
             ),
             data={},
         )

@@ -7,9 +7,7 @@ import borsh_construct
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
 from solana.rpc.api import Client
-from solana.rpc.commitment import (
-    Finalized,
-)
+from solana.rpc.commitment import Finalized
 from solana.rpc.types import TxOpts
 from solana.transaction import (
     Transaction,
@@ -41,7 +39,7 @@ class BaseExecutor(ABC):
         logger.info(
             (
                 f"Append instruction {instruction_name} with: \n"
-                f"Account Keys: \n {json.dumps(acc_keys.as_dict(), sort_keys=True, indent=4)} \n"
+                f"Account Keys: \n {acc_keys.as_account_keys()} \n"
                 f"Data: \n {json.dumps(data, sort_keys=True, indent=4, default=str)}"
             )
         )

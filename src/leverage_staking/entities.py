@@ -7,22 +7,25 @@ from solana.system_program import SYS_PROGRAM_ID
 from solana.transaction import AccountMeta
 from spl.token import constants as spl_constants
 
-from src import address
 from src.entities import (
     AccountKeysStructure,
     DataStructure,
     ReferentialKeys,
 )
+from src.leverage_staking import address
 
 
 @dataclass
 class ReferentialKeysParams(DataStructure):
     pyth_st_sol_price: PublicKey
     pyth_sol_price: PublicKey
-    st_sol_swap_queue: PublicKey
-    ldo_swap_queue: PublicKey
+    dex_connector_id: PublicKey
+    ldo_mint: PublicKey
+    slnd_mint: PublicKey
     lido_id: PublicKey
     lido_state: PublicKey
+    gas_wallet: PublicKey
+    profit_wallet: PublicKey
 
     def as_dict(self):
         return {k: bytes(v) for k, v in vars(self).items()}
@@ -44,17 +47,20 @@ class InitContractParams(AccountKeysStructure):
         txt_sol_mint_authority = address.find_txt_sol_mint_authority(
             txt_sol_mint, program_id
         )
-        operational_authority = address.find_operational_authority(ls_state, program_id)
-        sol_wallet = address.create_sol_wallet_addr(operational_authority)
-
         st_sol_wallet = address.find_st_sol_wallet(ls_state, program_id)
+        cst_sol_wallet = address.find_cst_sol_wallet(ls_state, program_id)
         txt_sol_wallet = address.find_txt_sol_wallet(ls_state, program_id)
+        operational_authority = address.find_operational_authority(ls_state, program_id)
         obligation = address.find_obligation(ls_state, program_id)
+        native_sol_wallet = address.find_native_sol_wallet(ls_state, program_id)
+        spl_token_sol_wallet = address.find_spl_token_sol_wallet(ls_state, program_id)
 
         return [
             AccountMeta(ls_state, is_writable=True, is_signer=False),
-            AccountMeta(sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(native_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(spl_token_sol_wallet, is_writable=True, is_signer=False),
             AccountMeta(st_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(cst_sol_wallet, is_writable=True, is_signer=False),
             AccountMeta(txt_sol_wallet, is_writable=True, is_signer=False),
             AccountMeta(obligation, is_writable=True, is_signer=False),
             AccountMeta(self.funding_account, is_writable=True, is_signer=True),
@@ -68,6 +74,10 @@ class InitContractParams(AccountKeysStructure):
             AccountMeta(
                 ref_keys.solend_st_sol_reserve, is_writable=False, is_signer=False
             ),
+            AccountMeta(
+                spl_constants.WRAPPED_SOL_MINT, is_writable=False, is_signer=False
+            ),
+            AccountMeta(ref_keys.cst_sol_mint, is_writable=False, is_signer=False),
             AccountMeta(ref_keys.st_sol_mint, is_writable=False, is_signer=False),
             AccountMeta(operational_authority, is_writable=False, is_signer=False),
             AccountMeta(txt_sol_mint_authority, is_writable=False, is_signer=False),
@@ -95,33 +105,37 @@ class SetConfigParams(AccountKeysStructure):
 
 @dataclass
 class DepositParams(AccountKeysStructure):
+    ref_keys: ReferentialKeys
     amount: int
     ls_state: PublicKey
+    user_transfer_authority: PublicKey
     source_wallet: PublicKey
     target_wallet: PublicKey
     program_id: PublicKey
 
     def as_account_keys(self) -> List[AccountMeta]:
         txt_sol_mint = address.find_txt_sol_mint(self.ls_state, self.program_id)
-        operational_authority = address.find_operational_authority(
-            self.ls_state, self.program_id
-        )
-        sol_wallet = address.create_sol_wallet_addr(operational_authority)
         txt_sol_mint_authority = address.find_txt_sol_mint_authority(
             txt_sol_mint, self.program_id
+        )
+        spl_token_sol_wallet = address.find_spl_token_sol_wallet(
+            self.ls_state, self.program_id
         )
 
         return [
             AccountMeta(self.ls_state, is_writable=True, is_signer=False),
-            AccountMeta(self.source_wallet, is_writable=True, is_signer=True),
+            AccountMeta(self.source_wallet, is_writable=True, is_signer=False),
             AccountMeta(self.target_wallet, is_writable=True, is_signer=False),
-            AccountMeta(sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(spl_token_sol_wallet, is_writable=True, is_signer=False),
             AccountMeta(txt_sol_mint, is_writable=True, is_signer=False),
+            AccountMeta(self.ref_keys.profit_wallet, is_writable=True, is_signer=False),
+            AccountMeta(
+                self.user_transfer_authority, is_writable=False, is_signer=True
+            ),
             AccountMeta(txt_sol_mint_authority, is_writable=False, is_signer=False),
             AccountMeta(
                 spl_constants.TOKEN_PROGRAM_ID, is_writable=False, is_signer=False
             ),
-            AccountMeta(SYS_PROGRAM_ID, is_writable=False, is_signer=False),
         ]
 
 
@@ -160,13 +174,15 @@ class ClaimWithdrawParams(AccountKeysStructure):
         operational_authority = address.find_operational_authority(
             self.ls_state, self.program_id
         )
-        sol_wallet = address.create_sol_wallet_addr(operational_authority)
+        spl_token_sol_wallet = address.find_spl_token_sol_wallet(
+            self.ls_state, self.program_id
+        )
         txt_sol_wallet = address.find_txt_sol_wallet(self.ls_state, self.program_id)
         txt_sol_mint = address.find_txt_sol_mint(self.ls_state, self.program_id)
 
         return [
             AccountMeta(self.ls_state, is_writable=True, is_signer=False),
-            AccountMeta(sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(spl_token_sol_wallet, is_writable=True, is_signer=False),
             AccountMeta(self.target_wallet, is_writable=True, is_signer=False),
             AccountMeta(self.source_wallet, is_writable=True, is_signer=False),
             AccountMeta(txt_sol_wallet, is_writable=True, is_signer=False),
@@ -175,7 +191,6 @@ class ClaimWithdrawParams(AccountKeysStructure):
             AccountMeta(
                 spl_constants.TOKEN_PROGRAM_ID, is_writable=False, is_signer=False
             ),
-            AccountMeta(SYS_PROGRAM_ID, is_writable=False, is_signer=False),
         ]
 
 
@@ -184,18 +199,28 @@ class UpdateExchangeRateParams(AccountKeysStructure):
     ls_state: PublicKey
     ref_keys: ReferentialKeys
     program_id: PublicKey
+    admin_authority: PublicKey
 
     def as_account_keys(self) -> List[AccountMeta]:
         ref_keys = self.ref_keys
-        operational_authority = address.find_operational_authority(
+        native_sol_wallet = address.find_native_sol_wallet(
             self.ls_state, self.program_id
         )
-        sol_wallet = address.create_sol_wallet_addr(operational_authority)
+        spl_token_sol_wallet = address.find_spl_token_sol_wallet(
+            self.ls_state, self.program_id
+        )
         obligation = address.find_obligation(self.ls_state, self.program_id)
+        st_sol_swap_queue = address.find_st_sol_to_sol_swap_queue(
+            self.admin_authority, ref_keys.dex_connector_id, ref_keys.st_sol_mint
+        )
+        ldo_swap_queue = address.find_ldo_sol_to_sol_swap_queue(
+            self.admin_authority, ref_keys.dex_connector_id, ref_keys.ldo_mint
+        )
 
         return [
             AccountMeta(self.ls_state, is_writable=True, is_signer=False),
-            AccountMeta(sol_wallet, is_writable=False, is_signer=False),
+            AccountMeta(native_sol_wallet, is_writable=False, is_signer=False),
+            AccountMeta(spl_token_sol_wallet, is_writable=False, is_signer=False),
             AccountMeta(obligation, is_writable=False, is_signer=False),
             AccountMeta(
                 ref_keys.solend_st_sol_reserve, is_writable=False, is_signer=False
@@ -205,6 +230,6 @@ class UpdateExchangeRateParams(AccountKeysStructure):
             ),
             AccountMeta(ref_keys.pyth_st_sol_price, is_writable=False, is_signer=False),
             AccountMeta(ref_keys.pyth_sol_price, is_writable=False, is_signer=False),
-            AccountMeta(ref_keys.st_sol_swap_queue, is_writable=False, is_signer=False),
-            AccountMeta(ref_keys.ldo_swap_queue, is_writable=False, is_signer=False),
+            AccountMeta(st_sol_swap_queue, is_writable=False, is_signer=False),
+            AccountMeta(ldo_swap_queue, is_writable=False, is_signer=False),
         ]

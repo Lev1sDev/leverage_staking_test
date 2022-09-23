@@ -1,8 +1,8 @@
 import logging
-import time
 
 import pytest
 from solana.keypair import Keypair
+from solana.publickey import PublicKey
 from solana.rpc.core import RPCException
 
 from src import entities
@@ -14,11 +14,11 @@ from .conftest import call_instruction
 logger = logging.getLogger(__name__)
 
 
-def test_fail_deposit_with_uninitialized_source_wallet(
+def test_fail_deposit_with_invalid_source_wallet(
     init_ls_state_for_feature: Keypair,
     ref_keys: entities.ReferentialKeys,
     main_test_wallet: Keypair,
-    txt_sol_spl_token_wallet: Keypair,
+    txt_sol_spl_token_wallet: PublicKey,
 ):
     """
     Check Deposit instruction with uninitialized Source account
@@ -27,30 +27,36 @@ def test_fail_deposit_with_uninitialized_source_wallet(
         - Target account (txt_sol_spl_token_wallet)
         - Main test wallet (Fee payer)
     When
-        - Generate new Source wallet(Keypair.generate())
+        - Generate new invalid Source wallet
         - Send Deposit Instruction
     Then
         - Raise Incorrect source walletException
     """
-    logger.info("Generate uninitialized source keypair")
-    source_wallet = Keypair.generate()
+    logger.info("Generate invalid source keypair")
+
+    mint = Keypair()
+    Wallet(keypair=mint).create_mint_account(main_test_wallet)
+
+    source_wallet = Keypair()
+    Wallet(keypair=source_wallet).create_spl_token_account(
+        main_test_wallet, mint.public_key
+    )
 
     with pytest.raises(RPCException) as exc:
         call_instruction(
             ref_keys=ref_keys,
-            amount=1,
-            source_wallet=source_wallet,
+            amount=100,
+            source_wallet=source_wallet.public_key,
             target_wallet=txt_sol_spl_token_wallet,
             main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
         )
-    assert is_rpc_error_found(exc, "insufficient lamports 0")
+    assert is_rpc_error_found(exc, "invalid account")
 
 
 def test_fail_deposit_with_source_wallet_insufficient_funds(
     ref_keys: entities.ReferentialKeys,
-    sol_wallet: Keypair,
-    txt_sol_spl_token_wallet: Keypair,
+    txt_sol_spl_token_wallet: PublicKey,
     main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
 ):
@@ -68,16 +74,21 @@ def test_fail_deposit_with_source_wallet_insufficient_funds(
     """
     logger.info("Generate source keypair with insufficient funds")
 
-    source_wallet = Keypair.generate()
-    Wallet(keypair=source_wallet).air_drop_lamports(1)
+    source_transfer_wallet = Keypair()
+    Wallet(keypair=source_transfer_wallet).air_drop_sol(10)
+
+    source_wallet = Keypair()
+    Wallet(keypair=source_wallet).create_native_spl_token_account(
+        main_test_wallet, source_transfer_wallet, 10
+    )
 
     with pytest.raises(RPCException) as exc:
         call_instruction(
             ref_keys=ref_keys,
-            amount=2,
-            source_wallet=source_wallet,
+            amount=100,
+            source_wallet=source_wallet.public_key,
             target_wallet=txt_sol_spl_token_wallet,
             main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
         )
-    assert is_rpc_error_found(exc, "insufficient lamports 0")
+    assert is_rpc_error_found(exc, "insufficient funds")

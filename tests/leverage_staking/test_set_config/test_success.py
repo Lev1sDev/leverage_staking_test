@@ -8,7 +8,7 @@ from solana.rpc.core import RPCException
 
 from src.entities import LeverageStakingConfigExternal
 from src.helpers import Account
-from src.leverage_staking.account_schemas import LS_STATE_ACCOUNT_SCHEMA
+from src.leverage_staking.layout import LS_STATE_LAYOUT
 from src.utils import prepare_rpc_exception
 
 from .conftest import call_instruction
@@ -43,14 +43,17 @@ def test_success_transaction(
 
 
 @pytest.mark.parametrize(
-    "key,value",
+    "key,value,get_lamports",
     [
-        ("min_ltv", 9999999999),
-        ("max_ltv", 99999999999),
-        ("profit_percent", 199999999),
-        ("profit_calc_interval", 999),
-        ("max_pool_value", 99999999999999),
-        ("profit_wallet", PublicKey("PRFQ1B51pEcdiRuBmY2ej3ustmsUbznh8qiFfRUdKp6")),
+        ("ltv_low", 599999999, True),
+        ("ltv_high", 699999999, True),
+        ("ltv_max", 799999999, True),
+        ("profit_percent", 19999999, True),
+        ("deposit_fee", 19999999, True),
+        ("profit_calc_interval", 9, False),
+        ("swap_max_price_impact", 499999999, True),
+        ("gas_refill_max_rate", 499999999, True),
+        ("max_pool_value", 99999999999, False),
     ],
 )
 def test_success_change_strategy_config(
@@ -59,6 +62,7 @@ def test_success_change_strategy_config(
     init_ls_state_for_feature: Keypair,
     key: str,
     value: Union[int, PublicKey],
+    get_lamports: bool,
 ):
     """
     Check (parametrize strategy config params)
@@ -84,7 +88,8 @@ def test_success_change_strategy_config(
     )
 
     account_data = Account(public_key=result["ls_state"].public_key).get_info(
-        LS_STATE_ACCOUNT_SCHEMA
+        LS_STATE_LAYOUT
     )
+    account_value = account_data[key] / (10**9) if get_lamports else account_data[key]
 
-    assert account_data[key] == value
+    assert account_value == value

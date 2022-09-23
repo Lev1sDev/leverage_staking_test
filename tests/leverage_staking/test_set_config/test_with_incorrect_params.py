@@ -20,10 +20,14 @@ logger = logging.getLogger(__name__)
 @pytest.mark.parametrize(
     "key,value",
     [
-        ("max_ltv", 10000000000000000000),
-        ("min_ltv", 10000000000000000000),
+        ("ltv_low", 10000000000000000000),
+        ("ltv_high", 10000000000000000000),
+        ("ltv_max", 10000000000000000000),
         ("profit_percent", 10000000000000000000),
+        ("deposit_fee", 10000000000000000000),
         ("profit_calc_interval", 10000000000000000000),
+        ("swap_max_price_impact", 10000000000000000000),
+        ("gas_refill_max_rate", 10000000000000000000),
         ("max_pool_value", 10000000000000000000),
     ],
 )

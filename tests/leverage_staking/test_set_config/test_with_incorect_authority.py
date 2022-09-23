@@ -2,12 +2,11 @@ import logging
 
 import pytest
 from solana.keypair import Keypair
-from solana.publickey import PublicKey
 from solana.rpc.core import RPCException
 
 from src import entities
 from src.helpers import Account
-from src.leverage_staking.account_schemas import LS_STATE_ACCOUNT_SCHEMA
+from src.leverage_staking.layout import LS_STATE_LAYOUT
 from tests.utils import is_rpc_error_found
 
 from .conftest import call_instruction
@@ -79,16 +78,19 @@ def test_check_strategy_config_data(
         pass
 
     actual_acc_info = Account(public_key=init_ls_state_for_feature.public_key).get_info(
-        LS_STATE_ACCOUNT_SCHEMA
+        LS_STATE_LAYOUT
     )
 
     actual_config = entities.LeverageStakingConfigExternal(
-        min_ltv=actual_acc_info["min_ltv"],
-        max_ltv=actual_acc_info["max_ltv"],
-        profit_percent=actual_acc_info["profit_percent"],
+        ltv_low=actual_acc_info["ltv_low"] // (10**9),
+        ltv_high=actual_acc_info["ltv_high"] // (10**9),
+        ltv_max=actual_acc_info["ltv_max"] // (10**9),
+        profit_percent=actual_acc_info["profit_percent"] // (10**9),
+        deposit_fee=actual_acc_info["deposit_fee"] // (10**9),
         profit_calc_interval=actual_acc_info["profit_calc_interval"],
+        swap_max_price_impact=actual_acc_info["swap_max_price_impact"] // (10**9),
+        gas_refill_max_rate=actual_acc_info["gas_refill_max_rate"] // (10**9),
         max_pool_value=actual_acc_info["max_pool_value"],
-        profit_wallet=PublicKey(actual_acc_info["profit_wallet"]),
     )
 
     assert actual_config == config

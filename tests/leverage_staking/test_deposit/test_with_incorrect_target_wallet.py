@@ -2,14 +2,12 @@ import logging
 
 import pytest
 from solana.keypair import Keypair
+from solana.publickey import PublicKey
 from solana.rpc.core import RPCException
 
 from src import entities
 from src.helpers import Wallet
-from tests.leverage_staking.test_deposit.conftest import (
-    call_instruction,
-    incorrect_txt_sol_mint,
-)
+from tests.leverage_staking.test_deposit.conftest import call_instruction
 from tests.utils import is_rpc_error_found
 
 logger = logging.getLogger(__name__)
@@ -19,7 +17,7 @@ def test_fail_deposit_with_uninitialized_target_wallet(
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
     main_test_wallet: Keypair,
-    simple_wallet: Keypair,
+    sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
 ):
     """
@@ -40,10 +38,10 @@ def test_fail_deposit_with_uninitialized_target_wallet(
     with pytest.raises(RPCException) as exc:
         call_instruction(
             ref_keys=ref_keys,
-            amount=1,
+            amount=100,
             main_test_wallet=main_test_wallet,
-            source_wallet=simple_wallet,
-            target_wallet=target_wallet,
+            source_wallet=sol_spl_token_wallet,
+            target_wallet=target_wallet.public_key,
             ls_state=init_ls_state_for_feature,
         )
     assert is_rpc_error_found(exc, "invalid target_wallet owner key")
@@ -51,9 +49,8 @@ def test_fail_deposit_with_uninitialized_target_wallet(
 
 def test_fail_deposit_with_incorrect_txt_sol_mint(
     ref_keys: entities.ReferentialKeys,
-    strategy_config: entities.LeverageStakingConfigExternal,
     main_test_wallet: Keypair,
-    simple_wallet: Keypair,
+    sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
 ):
     """
@@ -69,18 +66,22 @@ def test_fail_deposit_with_incorrect_txt_sol_mint(
         - Raise Incorrect target walletException
     """
     logger.info("Generate target keypair for incorrect txtSOL mint")
-    mint = incorrect_txt_sol_mint().pubkey
+    mint = Keypair()
+    Wallet(keypair=mint).create_mint_account(main_test_wallet)
 
-    target_wallet = Keypair.generate()
-    Wallet(keypair=target_wallet).spl_create(main_test_wallet, mint)
+    target_wallet = Keypair()
+    Wallet(keypair=target_wallet).create_spl_token_account(
+        main_test_wallet,
+        mint.public_key,
+    )
 
     with pytest.raises(RPCException) as exc:
         call_instruction(
             ref_keys=ref_keys,
-            amount=1,
+            amount=100,
             main_test_wallet=main_test_wallet,
-            source_wallet=simple_wallet,
-            target_wallet=target_wallet,
+            source_wallet=sol_spl_token_wallet,
+            target_wallet=target_wallet.public_key,
             ls_state=init_ls_state_for_feature,
         )
     assert is_rpc_error_found(exc, "Account not associated with this Mint")
@@ -88,9 +89,8 @@ def test_fail_deposit_with_incorrect_txt_sol_mint(
 
 def test_fail_deposit_with_unrelated_txt_sol_mint(
     ref_keys: entities.ReferentialKeys,
-    strategy_config: entities.LeverageStakingConfigExternal,
     main_test_wallet: Keypair,
-    simple_wallet: Keypair,
+    sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
 ):
     """
@@ -113,10 +113,10 @@ def test_fail_deposit_with_unrelated_txt_sol_mint(
     with pytest.raises(RPCException) as exc:
         call_instruction(
             ref_keys=ref_keys,
-            amount=1,
+            amount=100,
             main_test_wallet=main_test_wallet,
-            source_wallet=simple_wallet,
-            target_wallet=target_wallet,
+            source_wallet=sol_spl_token_wallet,
+            target_wallet=target_wallet.public_key,
             ls_state=init_ls_state_for_feature,
         )
     assert is_rpc_error_found(exc, "invalid target_wallet owner key")

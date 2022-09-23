@@ -2,6 +2,7 @@ import time
 
 import pytest
 from solana.keypair import Keypair
+from solana.publickey import PublicKey
 from solana.rpc.core import RPCException
 
 from src.leverage_staking import (
@@ -15,12 +16,12 @@ def call_instruction_with_timeout(
     ref_keys: entities.ReferentialKeys,
     amount: int,
     main_test_wallet: Keypair,
-    source_wallet: Keypair,
-    target_wallet: Keypair,
+    sol_spl_token_wallet: PublicKey,
+    txt_sol_spl_token_wallet: PublicKey,
     ls_state: Keypair,
 ):
     LeverageStakingExecutor().update_exchange_rate(
-        ls_state.public_key, ref_keys
+        ls_state.public_key, ref_keys, main_test_wallet.public_key
     ).execute(
         fee_payer=main_test_wallet.public_key,
         signers=[main_test_wallet],
@@ -29,14 +30,16 @@ def call_instruction_with_timeout(
     result = (
         LeverageStakingExecutor()
         .deposit(
-            amount,
+            ref_keys=ref_keys,
+            amount=amount,
             ls_state=ls_state.public_key,
-            source_wallet=source_wallet.public_key,
-            target_wallet=target_wallet.public_key,
+            source_wallet=sol_spl_token_wallet,
+            target_wallet=txt_sol_spl_token_wallet,
+            user_transfer_authority=main_test_wallet.public_key,
         )
         .execute(
             fee_payer=main_test_wallet.public_key,
-            signers=[source_wallet, main_test_wallet],
+            signers=[main_test_wallet],
         )
     )
     return result
@@ -45,8 +48,8 @@ def call_instruction_with_timeout(
 def test_fail_deposit_update_exchange_rate_lifetime(
     ref_keys: entities.ReferentialKeys,
     main_test_wallet: Keypair,
-    simple_wallet: Keypair,
-    txt_sol_spl_token_wallet: Keypair,
+    sol_spl_token_wallet: PublicKey,
+    txt_sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
 ):
     """
@@ -66,10 +69,10 @@ def test_fail_deposit_update_exchange_rate_lifetime(
     with pytest.raises(RPCException) as exc:
         call_instruction_with_timeout(
             ref_keys=ref_keys,
-            amount=1,
+            amount=100,
             main_test_wallet=main_test_wallet,
-            source_wallet=simple_wallet,
-            target_wallet=txt_sol_spl_token_wallet,
+            sol_spl_token_wallet=sol_spl_token_wallet,
+            txt_sol_spl_token_wallet=txt_sol_spl_token_wallet,
             ls_state=init_ls_state_for_feature,
         )
     assert is_rpc_error_found(exc, "exchange rate is too old and needs to be updated")
