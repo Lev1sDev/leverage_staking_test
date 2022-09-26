@@ -206,6 +206,7 @@ class UpdateExchangeRateParams(AccountKeysStructure):
         native_sol_wallet = address.find_native_sol_wallet(
             self.ls_state, self.program_id
         )
+        st_sol_wallet = address.find_st_sol_wallet(self.ls_state, self.program_id)
         spl_token_sol_wallet = address.find_spl_token_sol_wallet(
             self.ls_state, self.program_id
         )
@@ -221,6 +222,7 @@ class UpdateExchangeRateParams(AccountKeysStructure):
             AccountMeta(self.ls_state, is_writable=True, is_signer=False),
             AccountMeta(native_sol_wallet, is_writable=False, is_signer=False),
             AccountMeta(spl_token_sol_wallet, is_writable=False, is_signer=False),
+            AccountMeta(st_sol_wallet, is_writable=False, is_signer=False),
             AccountMeta(obligation, is_writable=False, is_signer=False),
             AccountMeta(
                 ref_keys.solend_st_sol_reserve, is_writable=False, is_signer=False
