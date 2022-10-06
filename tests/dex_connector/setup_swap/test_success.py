@@ -37,8 +37,8 @@ def test_check_target_wallet_value_after_setup_swap(
     swap_queue_pk = address.get_swap_queue(
         program_id=cfg.dex_program.public_key,
         market=dex_authority.public_key,
-        source_mint=main_dex_config.mint_first,
-        target_mint=main_dex_config.mint_second,
+        source_mint=main_dex_config.primary_mint,
+        target_mint=main_dex_config.secondary_mint,
     )
 
     logger.info("Get queue info")
@@ -47,7 +47,7 @@ def test_check_target_wallet_value_after_setup_swap(
 
     logger.info("Check target wallet value after add swap to queue")
     target_wallet = get_associated_token_address(
-        main_dex_config.mint_owner.public_key, main_dex_config.mint_second
+        main_dex_config.mint_owner.public_key, main_dex_config.secondary_mint
     )
 
     assert swap_queue.data[-1].target_wallet == target_wallet

@@ -1,6 +1,10 @@
 import logging
 
 import pytest
+from borsh_construct import (
+    U8,
+    CStruct,
+)
 from construct import ConstructError
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
@@ -65,8 +69,8 @@ def test_account_state_data(
 
     token_pair = address.get_token_pair_state(
         program_id=cfg.dex_program.public_key,
-        mint_first=main_dex_config.mint_first,
-        mint_second=main_dex_config.mint_second,
+        mint_first=main_dex_config.primary_mint,
+        mint_second=main_dex_config.secondary_mint,
         market=dex_authority.public_key,
     )
 
@@ -84,8 +88,8 @@ def test_account_state_data(
 @pytest.mark.parametrize(
     "name,value",
     [
-        ("single_swap_vol", 1000),
-        ("slots_to_relax", 1500),
+        ("single_swap_vol", 100000000),
+        ("slots_to_relax", 1),
     ],
 )
 def test_check_dex_settings(initialized_token_pair: PublicKey, name: str, value: int):

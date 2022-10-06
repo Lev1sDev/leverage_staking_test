@@ -121,20 +121,19 @@ class DexSettings(DataStructure):
 
 @dataclass
 class DexConfig(DataStructure):
-    mint_first: PublicKey  # first mint for exchange
-    mint_second: PublicKey  # second mint for exchange
-
-    pyth_price_feed: PublicKey
-    pyth_price_inverted: bool
+    primary_mint: PublicKey  # first mint for exchange
+    secondary_mint: PublicKey  # second mint for exchange
+    primary_pyth_feed: PublicKey
+    secondary_pyth_feed: PublicKey
 
     dex_settings: List[DexSettings]  # DEX list configs
     mint_owner: Keypair
 
     def as_dict(self):
         return {
-            "mint_a": bytes(self.mint_first),
-            "mint_b": bytes(self.mint_second),
-            "pyth_price_feed": bytes(self.pyth_price_feed),
-            "pyth_price_inverted": self.pyth_price_inverted,
+            "primary_mint": bytes(self.primary_mint),
+            "secondary_mint": bytes(self.secondary_mint),
+            "primary_pyth_feed": bytes(self.primary_pyth_feed),
+            "secondary_pyth_feed": bytes(self.secondary_pyth_feed),
             "dex_configs": [el.as_dict() for el in self.dex_settings],
         }

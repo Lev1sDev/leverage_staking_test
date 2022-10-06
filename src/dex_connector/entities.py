@@ -16,18 +16,6 @@ from src.entities import (
     CStructEntity,
 )
 
-"""
-SWAP_QUEUE_LAYOUT = CStruct(
-    "version" / U8,
-    "magic" / U8[2],
-    "full" / U8,
-    "start" / U16,
-    "end" / U16,
-    "future_padding" / U8[40],
-    "data" / SWAP_REQUEST_LAYOUT[91]
-)
-"""
-
 
 @dataclass
 class SwapRequest(CStructEntity):

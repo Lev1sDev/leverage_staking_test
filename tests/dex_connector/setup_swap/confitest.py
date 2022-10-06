@@ -18,11 +18,11 @@ def call(
 ):
     logger.info("Get spl source wallet by first mint from dex_config")
     source_wallet = get_associated_token_address(
-        config.mint_owner.public_key, config.mint_first
+        config.mint_owner.public_key, config.primary_mint
     )
     logger.info("Get spl target wallet by second mint from dex_config")
     target_wallet = get_associated_token_address(
-        config.mint_owner.public_key, config.mint_second
+        config.mint_owner.public_key, config.secondary_mint
     )
 
     DexConnectorExecutor().setup_swap(

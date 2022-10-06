@@ -21,7 +21,7 @@ from src.entities import (
 )
 
 
-@pytest.fixture(autouse=True, scope="session")
+@pytest.fixture(scope="session")
 def dex_configs() -> Dict[Tuple[PublicKey, PublicKey], DexConfig]:
     with open(cfg.dex_configs, "r") as f:
         # fix incorrect yml key format
@@ -32,16 +32,16 @@ def dex_configs() -> Dict[Tuple[PublicKey, PublicKey], DexConfig]:
     dex_configs = {}
 
     for token_pair, dex_conf_by_id in conf_data.items():
-        mint_first, mint_second = token_pair.split(",")
+        primary_mint, secondary_mint = token_pair.split(",")
 
-        mint_first = PublicKey(mint_first.strip())
-        mint_second = PublicKey(mint_second.strip())
+        primary_mint = PublicKey(primary_mint.strip())
+        secondary_mint = PublicKey(secondary_mint.strip())
 
-        dex_configs[(mint_first, mint_second)] = DexConfig(
-            mint_first=mint_first,
-            mint_second=mint_second,
-            pyth_price_feed=cfg.dex_pyth_price_feed,
-            pyth_price_inverted=cfg.dex_pyth_price_inverted,
+        dex_configs[(primary_mint, secondary_mint)] = DexConfig(
+            primary_mint=primary_mint,
+            secondary_mint=secondary_mint,
+            primary_pyth_feed=cfg.dex_primary_pyth_feed,
+            secondary_pyth_feed=cfg.dex_secondary_pyth_feed,
             dex_settings=[
                 DexSettings(
                     dex_id=dex_id,
@@ -56,13 +56,11 @@ def dex_configs() -> Dict[Tuple[PublicKey, PublicKey], DexConfig]:
     return dex_configs
 
 
-@pytest.fixture(autouse=True, scope="session")
+@pytest.fixture(scope="session")
 def main_dex_config(
     dex_configs: Dict[Tuple[PublicKey, PublicKey], DexConfig]
 ) -> DexConfig:
-    return dex_configs[
-        (cfg.dex_primary_mint.public_key, cfg.dex_secondary_mint.public_key)
-    ]
+    return dex_configs[(cfg.dex_secondary_mint, cfg.dex_primary_mint)]
 
 
 @pytest.fixture(scope="module")
@@ -86,8 +84,8 @@ def initialized_token_pair(
     return address.get_token_pair_state(
         program_id=DexConnectorExecutor.MAIN_PROGRAM_ID,
         market=dex_authority.public_key,
-        mint_first=main_dex_config.mint_first,
-        mint_second=main_dex_config.mint_second,
+        mint_first=main_dex_config.primary_mint,
+        mint_second=main_dex_config.secondary_mint,
     )
 
 
@@ -115,9 +113,9 @@ def prepare_spl_wallet(fee_payer: Keypair, mint_pk: PublicKey) -> PublicKey:
 def spl_source_wallet(
     main_test_wallet: Keypair, main_dex_config: DexConfig
 ) -> PublicKey:
-    return prepare_spl_wallet(main_test_wallet, main_dex_config.mint_first)
+    return prepare_spl_wallet(main_test_wallet, main_dex_config.primary_mint)
 
 
 @pytest.fixture(scope="module")
 def spl_target_wallet(main_test_wallet: Keypair, main_dex_config: DexConfig):
-    return prepare_spl_wallet(main_test_wallet, main_dex_config.mint_second)
+    return prepare_spl_wallet(main_test_wallet, main_dex_config.secondary_mint)

@@ -1,3 +1,10 @@
+import copy
+from typing import (
+    Any,
+    Dict,
+)
+
+import attr
 from borsh_construct import (
     I128,
     U8,
@@ -9,19 +16,50 @@ from borsh_construct import (
     TupleStruct,
     Vec,
 )
+from borsh_construct.core import TUPLE_DATA
 
-dex_params = CStruct("single_swap_vol" / U64, "slots_to_relax" / U64)
 
-dex_config = CStruct("dex_id" / U8, "params" / dex_params)
+class ExtEnum(Enum):
+    def _encode(self, obj: Any, context, path) -> Dict[str, Any]:
+        cp_obj = copy.deepcopy(obj)
+        index = obj.index
 
-DEX_INSTRUCTIONS_LAYOUT = Enum(
+        related_enums = {}
+
+        for k, val in vars(obj).items():
+            if hasattr(val, "index"):
+                delattr(cp_obj, k)
+                related_enums[k] = val
+
+        as_dict = attr.asdict(obj)
+        as_dict.update(**related_enums)
+
+        if as_dict:
+            try:
+                to_build = as_dict[TUPLE_DATA]
+            except KeyError:
+                to_build = as_dict
+        else:
+            to_build = None
+        return {self._index_key: index, self._value_key: to_build}
+
+
+DEX_PARAMS = CStruct("single_swap_vol" / U64, "slots_to_relax" / U64)
+DEX_CONFIG = CStruct("id" / U8, "params" / DEX_PARAMS)
+PYTH_PRICE_PARAMS = CStruct("feed" / U8[32], "is_inverted" / Bool)
+PYTH_PRICE_SOURCE = ExtEnum(
+    "Direct" / CStruct("a_to_b" / PYTH_PRICE_PARAMS),
+    "Indirect" / CStruct("a_to_x" / PYTH_PRICE_PARAMS, "b_to_x" / PYTH_PRICE_PARAMS),
+    enum_name="PythPriceSource",
+)
+
+DEX_INSTRUCTIONS_LAYOUT = ExtEnum(
     "InitializePair"
     / CStruct(
-        "pyth_price_feed" / U8[32],
-        "pyth_price_inverted" / Bool,
-        "dex_configs" / Vec(dex_config),
+        "pyth_price_source" / PYTH_PRICE_SOURCE,
+        "dex_configs" / Vec(DEX_CONFIG),
     ),
-    "SetSwapConfig" / CStruct("dex_configs" / Vec(dex_config)),
+    "SetSwapConfig" / CStruct("dex_configs" / Vec(DEX_CONFIG)),
     "SetupSwap"
     / CStruct(
         "amount" / U64,
@@ -42,8 +80,8 @@ DEX_STATE_LAYOUT = CStruct(
     "wallet_bumps" / U8[2],
     "bump" / U8,
     "authority" / U8[32],
-    "pyth_price_feed" / U8[32],
-    "future_padding" / U8[301],
+    "pyth_price_feeds" / TupleStruct(U8[32], U8[32]),
+    "future_padding" / U8[269],
     "dexs_len" / U16,
     "dexs"
     / CStruct(

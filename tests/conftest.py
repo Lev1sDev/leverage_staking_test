@@ -61,12 +61,12 @@ def pytest_runtest_makereport(item, call):
 # ------------------ END PYTEST REPORT SETTINGS ------------------
 
 
-@pytest.fixture(autouse=True, scope="session")
+@pytest.fixture(scope="session")
 def main_test_wallet_path() -> str:
     return os.path.join(CREDS_DIR, "main_test_wallet.json")
 
 
-@pytest.fixture(autouse=True, scope="session")
+@pytest.fixture(scope="session")
 def main_test_wallet(main_test_wallet_path: str) -> Keypair:
     kp = Keypair.generate()
 

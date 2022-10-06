@@ -1,5 +1,7 @@
+import enum
 import json
 import os
+from typing import Union, Type
 
 from betterconf import Config, field
 from betterconf.config import EnvironmentProvider
@@ -9,8 +11,16 @@ from solana.publickey import PublicKey
 
 load_dotenv()
 
+
+class ProjectEnvType(enum.Enum):
+    ALL = 'ALL'  # Run all tests
+    MAIN = 'MAIN'  # Run only leveraged staking contract tests
+    DEX = 'DEX'  # Run only DEX connector tests
+
+
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 CREDS_DIR = os.path.join(ROOT_DIR, '.creds')
+ENV_TYPE = ProjectEnvType(os.getenv('PROJECT_ENV_TYPE', 'ALL'))
 
 
 class PublicKeyProvider(EnvironmentProvider):
@@ -51,47 +61,71 @@ class BoolProvider(EnvironmentProvider):
         return val == 'true'
 
 
-class LSConfig(Config):
-    __provider = EnvironmentProvider()
-    __public_key_provider = PublicKeyProvider()
-    __keypair_provider = KeyPairProvider()
-    __file_provider = CredsFileProvider()
-    __bool_provider = BoolProvider()
-    __pub_key_from_file_provider = PublicKeyFromFileProvider()
+class EnumProvider(EnvironmentProvider):
+    def __init__(self, enum_class: Type[enum.Enum]):
+        self.enum_class = enum_class
 
-    use_pre_init_config = field('USE_PRE_INIT_CONFIG', default=False, provider=__bool_provider)
+    def get(self, name: str):
+        val = super().get(name)
+        return self.enum_class(val)
 
-    validator = field('VALIDATOR', provider=__provider)
 
-    host_identity = field('HOST_IDENTITY', provider=__keypair_provider)
-    program_version = field('PROGRAM_VERSION', provider=__provider)
-    ls_program = field('LS_PROGRAM', provider=__keypair_provider)
-    ls_config = field('LS_CONFIG', provider=__file_provider)
+class BaseConfig(Config):
+    validator = field('VALIDATOR', provider=EnvironmentProvider())
+    host_identity = field('HOST_IDENTITY', provider=KeyPairProvider())
+    project_env_type = field('PROJECT_ENV_TYPE', provider=EnumProvider(ProjectEnvType))
 
-    solend_program = field('SOLEND_PROGRAM', provider=__keypair_provider)
-    spl_record = field('SPL_RECORD', provider=__keypair_provider)
+
+class LSConfig(BaseConfig):
+    use_pre_init_config = field('USE_PRE_INIT_CONFIG', default=False, provider=BoolProvider())
+
+    validator = field('VALIDATOR', provider=EnvironmentProvider())
+
+    host_identity = field('HOST_IDENTITY', provider=KeyPairProvider())
+    program_version = field('PROGRAM_VERSION', provider=EnvironmentProvider())
+    ls_program = field('LS_PROGRAM', provider=KeyPairProvider())
+    ls_config = field('LS_CONFIG', provider=CredsFileProvider())
+
+    solend_program = field('SOLEND_PROGRAM', provider=KeyPairProvider())
+    spl_record = field('SPL_RECORD', provider=KeyPairProvider())
 
     main_net_url = field('MAIN_NET_URL', default="http://api.mainnet-beta.solana.com")
 
-    pyth_mock_path = field('PYTH_MOCK_PATH', provider=__file_provider)
-    solend_mock_path = field('SOLEND_MOCK_PATH', provider=__file_provider)
+    pyth_mock_path = field('PYTH_MOCK_PATH', provider=CredsFileProvider())
+    solend_mock_path = field('SOLEND_MOCK_PATH', provider=CredsFileProvider())
 
-    sol_ref_addr = field('SOL_REF_ADDR', provider=__public_key_provider)
-    sol_ref_product = field('SOL_REF_PRODUCT', provider=__public_key_provider)
+    sol_ref_addr = field('SOL_REF_ADDR', provider=PublicKeyProvider())
+    sol_ref_product = field('SOL_REF_PRODUCT', provider=PublicKeyProvider())
 
-    st_sol_ref_addr = field('ST_SOL_REF_ADDR', provider=__public_key_provider)
-    st_sol_ref_product = field('ST_SOL_REF_PRODUCT', provider=__public_key_provider)
+    st_sol_ref_addr = field('ST_SOL_REF_ADDR', provider=PublicKeyProvider())
+    st_sol_ref_product = field('ST_SOL_REF_PRODUCT', provider=PublicKeyProvider())
 
-    lido_id = field('LIDO_ID', provider=__public_key_provider)
-    lido_state = field('LIDO_STATE', provider=__public_key_provider)
-
-    dex_configs = field('DEX_CONFIGS', provider=__file_provider)
-    dex_program = field('DEX_PROGRAM', provider=__keypair_provider)
-    dex_whirlpool_program = field('DEX_WHIRLPOOL_PROGRAM', provider=__keypair_provider)
-    dex_pyth_price_feed = field('DEX_PYTH_PRICE_FEED', provider=__pub_key_from_file_provider)
-    dex_pyth_price_inverted = field('DEX_PYTH_PRICE_INVERTED', provider=__bool_provider, default=False)
-    dex_primary_mint = field('DEX_PRIMARY_MINT', provider=__keypair_provider)
-    dex_secondary_mint = field('DEX_SECONDARY_MINT', provider=__keypair_provider)
+    lido_id = field('LIDO_ID', provider=PublicKeyProvider())
+    lido_state = field('LIDO_STATE', provider=PublicKeyProvider())
 
 
-cfg = LSConfig()
+class DexConfig(BaseConfig):
+    dex_configs = field('DEX_CONFIGS', provider=CredsFileProvider())
+    dex_program = field('DEX_PROGRAM', provider=KeyPairProvider())
+
+    dex_primary_mint = field('DEX_PRIMARY_MINT', provider=PublicKeyFromFileProvider())
+    dex_secondary_mint = PublicKey("So11111111111111111111111111111111111111112")
+
+    dex_primary_pyth_feed = field('DEX_PRIMARY_PYTH_FEED', provider=PublicKeyFromFileProvider())
+    dex_secondary_pyth_feed = field('DEX_SECONDARY_PYTH_FEED', provider=PublicKeyFromFileProvider())
+
+
+class CommonConfig(LSConfig, DexConfig):
+    pass
+
+
+cfg: Union[LSConfig, DexConfig, CommonConfig]
+
+if ENV_TYPE == ProjectEnvType.ALL:
+    cfg = CommonConfig()
+elif ENV_TYPE == ProjectEnvType.MAIN:
+    cfg = LSConfig()
+elif ENV_TYPE == ProjectEnvType.DEX:
+    cfg = DexConfig()
+else:
+    raise ValueError('Incorrect ENV_TYPE: Choose between MAIN, DEX or ALL')

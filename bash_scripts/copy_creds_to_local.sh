@@ -4,21 +4,22 @@ else
   mkdir ./.creds
   mkdir ./.creds/static_keys
   mkdir ./.creds/dex_connector
+  mkdir ./.creds/lido_mock
 
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/identity.json ./.creds/
+  scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/lido_mock/stsol_mint_address ./.creds/lido_mock/
+
 
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/fake-pyth ./.creds/
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/solend-mock ./.creds/
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/spl_record-keypair.json ./.creds/
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/leveraged_staking_cli_config.toml ./.creds/
+      scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/sol_price_addr ./.creds/
+    scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/stsol_price_addr ./.creds/
 
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/static_keys/solend_program_key.json ./.creds/static_keys/
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/static_keys/leveraged_staking_program.json ./.creds/static_keys/
 
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/dex_connector/dex_connector-keypair.json ./.creds/dex_connector/
-  scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/dex_connector/whirlpool-keypair.json ./.creds/dex_connector/
-  scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/dex_connector/price_addr ./.creds/dex_connector/
-  scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/dex_connector/primary_token.json ./.creds/dex_connector/
-  scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/dex_connector/secondary_token.json ./.creds/dex_connector/
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/dex_connector/dex-configs.yml ./.creds/dex_connector/
 fi
