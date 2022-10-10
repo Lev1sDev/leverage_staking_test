@@ -82,6 +82,7 @@ DEX_STATE_LAYOUT = CStruct(
     "authority" / U8[32],
     "pyth_price_feeds" / TupleStruct(U8[32], U8[32]),
     "future_padding" / U8[269],
+    "program_version" / U8,
     "dexs_len" / U16,
     "dexs"
     / CStruct(
