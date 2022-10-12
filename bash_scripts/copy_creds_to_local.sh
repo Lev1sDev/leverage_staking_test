@@ -14,8 +14,8 @@ else
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/solend-mock ./.creds/
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/spl_record-keypair.json ./.creds/
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/leveraged_staking_cli_config.toml ./.creds/
-      scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/sol_price_addr ./.creds/
-    scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/stsol_price_addr ./.creds/
+  scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/sol_price_addr ./.creds/
+  scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/stsol_price_addr ./.creds/
 
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/static_keys/solend_program_key.json ./.creds/static_keys/
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/static_keys/leveraged_staking_program.json ./.creds/static_keys/

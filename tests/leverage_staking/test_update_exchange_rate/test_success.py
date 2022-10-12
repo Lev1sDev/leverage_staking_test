@@ -31,6 +31,7 @@ def test_correct_update_exchange_rate(
     sol_spl_token_wallet: PublicKey,
     txt_sol_spl_token_for_uxr: PublicKey,
     amount: int,
+    initialized_token_pair: PublicKey,
 ):
     """
     Update exchange rate
@@ -87,7 +88,7 @@ def test_correct_update_exchange_rate(
     assert account_data["txt_sol_supply"] / account_data["pool_value"] == 0.5
 
 
-@pytest.mark.parametrize("amount", [100, 200, 1000])
+@pytest.mark.parametrize("amount", [200, 400, 1000])
 def test_correct_update_exchange_rate_after_deposit(
     main_test_wallet: Keypair,
     init_ls_state_for_uxr: Keypair,
@@ -96,6 +97,7 @@ def test_correct_update_exchange_rate_after_deposit(
     sol_spl_token_wallet: PublicKey,
     txt_sol_spl_token_for_uxr: PublicKey,
     amount: int,
+    initialized_token_pair: PublicKey,
 ):
     """
     Deposit operation does not change exchange rate

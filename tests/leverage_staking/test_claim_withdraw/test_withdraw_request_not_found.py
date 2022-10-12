@@ -20,6 +20,7 @@ def test_withdraw_request_not_found(
     sol_spl_token_wallet: PublicKey,
     main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
+    initialized_token_pair: PublicKey,
 ):
     """
     Check failed ClaimWithdraw transaction

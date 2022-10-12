@@ -77,8 +77,6 @@ class BaseConfig(Config):
 
 
 class LSConfig(BaseConfig):
-    use_pre_init_config = field('USE_PRE_INIT_CONFIG', default=False, provider=BoolProvider())
-
     validator = field('VALIDATOR', provider=EnvironmentProvider())
 
     host_identity = field('HOST_IDENTITY', provider=KeyPairProvider())
@@ -90,9 +88,6 @@ class LSConfig(BaseConfig):
     spl_record = field('SPL_RECORD', provider=KeyPairProvider())
 
     main_net_url = field('MAIN_NET_URL', default="http://api.mainnet-beta.solana.com")
-
-    pyth_mock_path = field('PYTH_MOCK_PATH', provider=CredsFileProvider())
-    solend_mock_path = field('SOLEND_MOCK_PATH', provider=CredsFileProvider())
 
     sol_ref_addr = field('SOL_REF_ADDR', provider=PublicKeyProvider())
     sol_ref_product = field('SOL_REF_PRODUCT', provider=PublicKeyProvider())

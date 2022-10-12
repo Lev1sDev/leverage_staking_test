@@ -1,11 +1,4 @@
-from io import StringIO
-from typing import (
-    Dict,
-    Tuple,
-)
-
 import pytest
-import yaml
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
 from solana.rpc.api import Client
@@ -15,52 +8,7 @@ from spl.token.client import Token
 from config import cfg
 from src.dex_connector import address
 from src.dex_connector.executor import DexConnectorExecutor
-from src.entities import (
-    DexConfig,
-    DexSettings,
-)
-
-
-@pytest.fixture(scope="session")
-def dex_configs() -> Dict[Tuple[PublicKey, PublicKey], DexConfig]:
-    with open(cfg.dex_configs, "r") as f:
-        # fix incorrect yml key format
-        raw_data = f.read().strip().replace("[", "").replace("]", "")
-
-        conf_data = yaml.safe_load(StringIO(raw_data))
-
-    dex_configs = {}
-
-    for token_pair, dex_conf_by_id in conf_data.items():
-        primary_mint, secondary_mint = token_pair.split(",")
-
-        primary_mint = PublicKey(primary_mint.strip())
-        secondary_mint = PublicKey(secondary_mint.strip())
-
-        dex_configs[(primary_mint, secondary_mint)] = DexConfig(
-            primary_mint=primary_mint,
-            secondary_mint=secondary_mint,
-            primary_pyth_feed=cfg.dex_primary_pyth_feed,
-            secondary_pyth_feed=cfg.dex_secondary_pyth_feed,
-            dex_settings=[
-                DexSettings(
-                    dex_id=dex_id,
-                    single_swap_vol=dex_config["single_swap_vol"],
-                    slots_to_relax=dex_config["slots_to_relax"],
-                )
-                for dex_id, dex_config in dex_conf_by_id.items()
-            ],
-            mint_owner=cfg.host_identity,
-        )
-
-    return dex_configs
-
-
-@pytest.fixture(scope="session")
-def main_dex_config(
-    dex_configs: Dict[Tuple[PublicKey, PublicKey], DexConfig]
-) -> DexConfig:
-    return dex_configs[(cfg.dex_secondary_mint, cfg.dex_primary_mint)]
+from src.entities import DexConfig
 
 
 @pytest.fixture(scope="module")

@@ -5,10 +5,11 @@ import pytest
 import toml
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
-from spl.token.constants import WRAPPED_SOL_MINT
 
 from config import cfg
 from src import entities
+from src.dex_connector.executor import DexConnectorExecutor
+from src.entities import DexConfig
 from src.helpers import (
     Account,
     Wallet,
@@ -87,17 +88,32 @@ def ref_keys(
 
 @pytest.fixture(scope="session")
 def strategy_config() -> entities.LeverageStakingConfigExternal:
-    return entities.LeverageStakingConfigExternal(
-        ltv_low=600000000,
-        ltv_high=700000000,
-        ltv_max=800000000,
-        profit_percent=20000000,
-        deposit_fee=20000000,
-        profit_calc_interval=10,
-        swap_max_price_impact=500000000,
-        gas_refill_max_rate=500000000,
-        max_pool_value=100000000000,
-    )
+    with open(cfg.ls_config) as f:
+        data = toml.load(f)["strategy_config"]
+        return entities.LeverageStakingConfigExternal(
+            ltv_low=data["ltv_low"],
+            ltv_high=data["ltv_high"],
+            ltv_max=data["ltv_max"],
+            profit_percent=data["profit_percent"],
+            deposit_fee=data["deposit_fee"],
+            profit_calc_interval=data["profit_calc_interval"],
+            swap_max_price_impact=data["swap_max_price_impact"],
+            gas_refill_max_rate=data["gas_refill_max_rate"],
+            max_pool_value=data["max_pool_value"],
+        )
+
+
+@pytest.fixture(scope="session")
+def initialized_token_pair(main_test_wallet: Keypair, main_dex_config: DexConfig):
+    """
+    Initialize main dex token pair
+    As authority and funder used main_test_wallet
+    :return PairState pda address
+    """
+    DexConnectorExecutor().initialize_pair(
+        main_test_wallet=main_test_wallet.public_key,
+        config=main_dex_config,
+    ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
 
 
 @pytest.fixture(scope="session", autouse=True)

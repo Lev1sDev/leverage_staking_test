@@ -19,6 +19,7 @@ def test_fail_deposit_with_uninitialized_target_wallet(
     main_test_wallet: Keypair,
     sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
+    initialized_token_pair: PublicKey,
 ):
     """
     Check Deposit instruction with uninitialized Target account
@@ -52,6 +53,7 @@ def test_fail_deposit_with_incorrect_txt_sol_mint(
     main_test_wallet: Keypair,
     sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
+    initialized_token_pair: PublicKey,
 ):
     """
     Check Deposit instruction with Target wallet for incorrect txtSOL mint
@@ -92,6 +94,7 @@ def test_fail_deposit_with_unrelated_txt_sol_mint(
     main_test_wallet: Keypair,
     sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
+    initialized_token_pair: PublicKey,
 ):
     """
     Check Deposit instruction with Target wallet unrelated txtSOL mint
