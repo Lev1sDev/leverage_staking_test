@@ -108,7 +108,6 @@ def initialized_token_pair(main_test_wallet: Keypair, main_dex_config: DexConfig
     """
     Initialize main dex token pair
     As authority and funder used main_test_wallet
-    :return PairState pda address
     """
     DexConnectorExecutor().initialize_pair(
         main_test_wallet=main_test_wallet.public_key,
