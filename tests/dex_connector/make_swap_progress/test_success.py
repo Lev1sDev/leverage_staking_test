@@ -6,7 +6,10 @@ from solana.publickey import PublicKey
 from config import cfg
 from src.dex_connector import address
 from src.dex_connector.executor import DexConnectorExecutor
-from src.dex_connector.layout import SWAP_QUEUE_LAYOUT, WHIRLPOOL_STATE_LAYOUT
+from src.dex_connector.layout import (
+    SWAP_QUEUE_LAYOUT,
+    WHIRLPOOL_STATE_LAYOUT,
+)
 from src.entities import DexConfig
 from src.helpers import Account
 from tests.dex_connector.setup_swap.confitest import call as setup_swap_call
@@ -15,11 +18,11 @@ logger = logging.getLogger(__name__)
 
 
 def call(
-        config: DexConfig,
-        authority: Keypair,
-        source_mint: PublicKey,
-        target_mint: PublicKey,
-        payer: Keypair
+    config: DexConfig,
+    authority: Keypair,
+    source_mint: PublicKey,
+    target_mint: PublicKey,
+    payer: Keypair,
 ):
     executor = DexConnectorExecutor()
 
@@ -29,7 +32,7 @@ def call(
         dex_config=config,
         authority=authority.public_key,
         whirlpool_program=cfg.dex_whirlpool_program.public_key,
-        whirlpool_account=cfg.dex_whirlpool_account
+        whirlpool_account=cfg.dex_whirlpool_account,
     ).execute(fee_payer=payer.public_key, signers=[payer])
 
 
@@ -37,7 +40,7 @@ def test_success_transaction(
     main_test_wallet: Keypair,
     dex_authority: Keypair,
     main_dex_config: DexConfig,
-    initialized_token_pair: PublicKey
+    initialized_token_pair: PublicKey,
 ):
     """
     MakeSwapProgress with correct params
@@ -56,15 +59,15 @@ def test_success_transaction(
         source_mint=cfg.dex_primary_mint,
         target_mint=cfg.dex_secondary_mint,
         payer=main_test_wallet,
-        config=main_dex_config
+        config=main_dex_config,
     )
 
 
 def test_change_remaining_amount(
-        main_test_wallet: Keypair,
-        dex_authority: Keypair,
-        main_dex_config: DexConfig,
-        initialized_token_pair: PublicKey
+    main_test_wallet: Keypair,
+    dex_authority: Keypair,
+    main_dex_config: DexConfig,
+    initialized_token_pair: PublicKey,
 ):
     """
     Check remaining_amount field after MakeSwapProgress
@@ -86,7 +89,7 @@ def test_change_remaining_amount(
         source_mint=cfg.dex_primary_mint,
         target_mint=cfg.dex_secondary_mint,
         payer=main_test_wallet,
-        config=main_dex_config
+        config=main_dex_config,
     )
 
     swap_queue_pk = address.get_swap_queue(
@@ -96,7 +99,7 @@ def test_change_remaining_amount(
         target_mint=main_dex_config.secondary_mint,
     )
 
-    logger.info(f'Check swap progress for queue: {swap_queue_pk}')
+    logger.info(f"Check swap progress for queue: {swap_queue_pk}")
     queue_data = Account(public_key=swap_queue_pk).get_info(SWAP_QUEUE_LAYOUT)
     # Get second request data in swap queue because first element created via test_success_transaction
     assert queue_data.data[1].remaining_amount != queue_data.data[-1].amount_to_swap

@@ -55,14 +55,14 @@ def dex_configs() -> Dict[Tuple[PublicKey, PublicKey], DexConfig]:
 
 @pytest.fixture(scope="session")
 def main_dex_config(
-        dex_configs: Dict[Tuple[PublicKey, PublicKey], DexConfig]
+    dex_configs: Dict[Tuple[PublicKey, PublicKey], DexConfig]
 ) -> DexConfig:
     return dex_configs[(cfg.dex_secondary_mint, cfg.dex_primary_mint)]
 
 
 @pytest.fixture(scope="module")
 def initialized_token_pair(
-        main_test_wallet: Keypair, main_dex_config: DexConfig, dex_authority: Keypair
+    main_test_wallet: Keypair, main_dex_config: DexConfig, dex_authority: Keypair
 ) -> PublicKey:
     """
     Initialize main dex token pair

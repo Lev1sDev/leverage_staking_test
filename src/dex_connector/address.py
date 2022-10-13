@@ -15,7 +15,7 @@ PDA_ORACLE_SEED = b"oracle"
 
 
 def mints_seeds_ordered(
-        mint_first: PublicKey, mint_second: PublicKey
+    mint_first: PublicKey, mint_second: PublicKey
 ) -> Tuple[PublicKey, PublicKey, bool]:
     return (
         (mint_second, mint_first, True)
@@ -25,10 +25,10 @@ def mints_seeds_ordered(
 
 
 def get_token_pair_state(
-        program_id: PublicKey,
-        market: PublicKey,
-        mint_first: PublicKey,
-        mint_second: PublicKey,
+    program_id: PublicKey,
+    market: PublicKey,
+    mint_first: PublicKey,
+    mint_second: PublicKey,
 ) -> PublicKey:
     mint_1, mint_2, _ = mints_seeds_ordered(mint_first, mint_second)
 
@@ -44,10 +44,10 @@ def get_token_pair_state(
 
 
 def get_swap_queue(
-        program_id: PublicKey,
-        market: PublicKey,
-        source_mint: PublicKey,
-        target_mint: PublicKey,
+    program_id: PublicKey,
+    market: PublicKey,
+    source_mint: PublicKey,
+    target_mint: PublicKey,
 ) -> PublicKey:
     return PublicKey.find_program_address(
         [
@@ -61,10 +61,10 @@ def get_swap_queue(
 
 
 def get_program_wallet(
-        program_id: PublicKey,
-        market: PublicKey,
-        mint: PublicKey,
-        other_mint: PublicKey,
+    program_id: PublicKey,
+    market: PublicKey,
+    mint: PublicKey,
+    other_mint: PublicKey,
 ) -> PublicKey:
     return PublicKey.find_program_address(
         [
@@ -79,10 +79,14 @@ def get_program_wallet(
 
 def get_start_tick_index(tick_index: int, tick_spacing: int, offset: int) -> float:
     denumerator = tick_spacing * TICK_ARRAY_SIZE
-    real_index = tick_index / denumerator + (1 if tick_index % denumerator != 0 & tick_index < 0 else 0)
+    real_index = tick_index / denumerator + (
+        1 if tick_index % denumerator != 0 & tick_index < 0 else 0
+    )
     start_tick_index = (real_index + offset) * tick_spacing * TICK_ARRAY_SIZE
     ticks_in_array = TICK_ARRAY_SIZE * tick_spacing
-    min_tick_index = MIN_TICK_INDEX - ((MIN_TICK_INDEX % ticks_in_array) + ticks_in_array)
+    min_tick_index = MIN_TICK_INDEX - (
+        (MIN_TICK_INDEX % ticks_in_array) + ticks_in_array
+    )
 
     assert start_tick_index >= min_tick_index
     assert start_tick_index >= MAX_TICK_INDEX
@@ -90,23 +94,21 @@ def get_start_tick_index(tick_index: int, tick_spacing: int, offset: int) -> flo
     return start_tick_index
 
 
-def get_tick_array(program_id: PublicKey, whirlpool: PublicKey, start_index: float) -> PublicKey:
+def get_tick_array(
+    program_id: PublicKey, whirlpool: PublicKey, start_index: float
+) -> PublicKey:
     return PublicKey.find_program_address(
-        [
-            PDA_TICK_ARRAY_SEED,
-            bytes(whirlpool),
-            bytes(str(start_index))
-        ],
-        program_id=program_id
+        [PDA_TICK_ARRAY_SEED, bytes(whirlpool), bytes(str(start_index))],
+        program_id=program_id,
     )[0]
 
 
 def get_tick_arrays_for_swap(
-        tick_current_index: int,
-        tick_spacing: int,
-        a_to_b: bool,
-        program_id: PublicKey,
-        whirlpool: PublicKey
+    tick_current_index: int,
+    tick_spacing: int,
+    a_to_b: bool,
+    program_id: PublicKey,
+    whirlpool: PublicKey,
 ):
     out = []
     for i in range(MAX_TICK_ARRAY_CROSSINGS):
@@ -119,7 +121,10 @@ def get_tick_arrays_for_swap(
 
 
 def get_oracle(program_id: PublicKey, whirlpool: PublicKey):
-    return PublicKey.find_program_address([
-        PDA_ORACLE_SEED,
-        bytes(whirlpool),
-    ], program_id=program_id)
+    return PublicKey.find_program_address(
+        [
+            PDA_ORACLE_SEED,
+            bytes(whirlpool),
+        ],
+        program_id=program_id,
+    )

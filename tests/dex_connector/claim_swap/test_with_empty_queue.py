@@ -4,8 +4,9 @@ from solana.publickey import PublicKey
 from solana.rpc.core import RPCException
 
 from src.entities import DexConfig
-from .conftest import call
+
 from ...utils import is_rpc_error_found
+from .conftest import call
 
 
 def test_transaction_error_with_correct_params(

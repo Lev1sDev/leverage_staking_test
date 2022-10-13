@@ -6,17 +6,17 @@ from typing import (
 
 import attr
 from borsh_construct import (
+    I32,
     I128,
     U8,
     U16,
     U64,
+    U128,
     Bool,
     CStruct,
     Enum,
     TupleStruct,
     Vec,
-    U128,
-    I32
 )
 
 TUPLE_DATA = "tuple_data"
@@ -137,12 +137,12 @@ WHIRLPOOL_STATE_LAYOUT = CStruct(
     "token_vault_b" / U8[32],
     "fee_growth_global_b" / U128,
     "reward_last_updated_timestamp" / U64,
-    "reward_infos" / CStruct(
+    "reward_infos"
+    / CStruct(
         "mint" / U8[32],
         "vault" / U8[32],
         "authority" / U8[32],
         "emissions_per_second_x64" / U128,
-        "growth_global_x64" / U128
-    )[3]
-
+        "growth_global_x64" / U128,
+    )[3],
 )

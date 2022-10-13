@@ -153,10 +153,8 @@ class CancelSwapParams(AccountKeysStructure):
         return [
             AccountMeta(self.pair_state, is_writable=False, is_signer=False),
             AccountMeta(self.swap_queue, is_writable=True, is_signer=False),
-
             AccountMeta(self.source_program_wallet, is_writable=True, is_signer=False),
             AccountMeta(self.target_program_wallet, is_writable=True, is_signer=False),
-
             AccountMeta(self.source_wallet, is_writable=True, is_signer=False),
             AccountMeta(self.target_wallet, is_writable=True, is_signer=False),
             AccountMeta(self.owner, is_writable=False, is_signer=True),
@@ -216,19 +214,15 @@ class MakeSwapProgressParams(AccountKeysStructure):
             AccountMeta(self.swap_queue, is_writable=True, is_signer=False),
             AccountMeta(self.source_program_wallet, is_writable=True, is_signer=False),
             AccountMeta(self.target_program_wallet, is_writable=True, is_signer=False),
-
             AccountMeta(self.pyth_price_feed1, is_writable=False, is_signer=False),
             AccountMeta(self.pyth_price_feed2, is_writable=False, is_signer=False),
-
             AccountMeta(self.whirlpool, is_writable=True, is_signer=False),
             AccountMeta(self.whirlpool_wallet_a, is_writable=True, is_signer=False),
             AccountMeta(self.whirlpool_wallet_b, is_writable=True, is_signer=False),
             AccountMeta(self.whirlpool_tick_array_0, is_writable=True, is_signer=False),
             AccountMeta(self.whirlpool_tick_array_1, is_writable=True, is_signer=False),
             AccountMeta(self.whirlpool_tick_array_2, is_writable=True, is_signer=False),
-
             AccountMeta(self.whirlpool_oracle, is_writable=False, is_signer=False),
             AccountMeta(self.whirlpool_program, is_writable=False, is_signer=False),
-
             AccountMeta(self.spl_token, is_writable=False, is_signer=False),
         ]
