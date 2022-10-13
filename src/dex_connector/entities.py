@@ -183,11 +183,27 @@ class ClaimSwapParams(AccountKeysStructure):
 
 
 @dataclass
-class MakeSwapProgressAccounts(AccountKeysStructure):
+class MakeSwapProgressParams(AccountKeysStructure):
     pair_state: PublicKey  # State.
     swap_queue: PublicKey  # Swap Queue.
+
     source_program_wallet: PublicKey  # Source Wallet.
     target_program_wallet: PublicKey  # Target wallet.
+
+    pyth_price_feed1: PublicKey
+    pyth_price_feed2: PublicKey
+
+    whirlpool: PublicKey
+    whirlpool_wallet_a: PublicKey
+    whirlpool_wallet_b: PublicKey
+
+    whirlpool_tick_array_0: PublicKey
+    whirlpool_tick_array_1: PublicKey
+    whirlpool_tick_array_2: PublicKey
+
+    whirlpool_oracle: PublicKey
+    whirlpool_program: PublicKey
+
     spl_token: PublicKey = (
         spl_constants.TOKEN_PROGRAM_ID
     )  # SPL Token program. For transfer tokens.
@@ -198,5 +214,19 @@ class MakeSwapProgressAccounts(AccountKeysStructure):
             AccountMeta(self.swap_queue, is_writable=True, is_signer=False),
             AccountMeta(self.source_program_wallet, is_writable=True, is_signer=False),
             AccountMeta(self.target_program_wallet, is_writable=True, is_signer=False),
+
+            AccountMeta(self.pyth_price_feed1, is_writable=False, is_signer=False),
+            AccountMeta(self.pyth_price_feed2, is_writable=False, is_signer=False),
+
+            AccountMeta(self.whirlpool, is_writable=True, is_signer=False),
+            AccountMeta(self.whirlpool_wallet_a, is_writable=True, is_signer=False),
+            AccountMeta(self.whirlpool_wallet_b, is_writable=True, is_signer=False),
+            AccountMeta(self.whirlpool_tick_array_0, is_writable=True, is_signer=False),
+            AccountMeta(self.whirlpool_tick_array_1, is_writable=True, is_signer=False),
+            AccountMeta(self.whirlpool_tick_array_2, is_writable=True, is_signer=False),
+
+            AccountMeta(self.whirlpool_oracle, is_writable=False, is_signer=False),
+            AccountMeta(self.whirlpool_program, is_writable=False, is_signer=False),
+
             AccountMeta(self.spl_token, is_writable=False, is_signer=False),
         ]

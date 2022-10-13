@@ -82,7 +82,7 @@ class LSConfig(BaseConfig):
     ls_config = field('LS_CONFIG', provider=CredsFileProvider())
 
 
-class DexConfig(BaseConfig):
+class MainDexConfig(BaseConfig):
     dex_configs = field('DEX_CONFIGS', provider=CredsFileProvider())
     dex_program = field('DEX_PROGRAM', provider=KeyPairProvider())
 
@@ -92,18 +92,12 @@ class DexConfig(BaseConfig):
     dex_primary_pyth_feed = field('DEX_PRIMARY_PYTH_FEED', provider=PublicKeyFromFileProvider())
     dex_secondary_pyth_feed = field('DEX_SECONDARY_PYTH_FEED', provider=PublicKeyFromFileProvider())
 
+    dex_whirlpool_account = field('DEX_WHIRLPOOL_ACCOUNT', provider=PublicKeyFromFileProvider())
+    dex_whirlpool_program = field('DEX_WHIRLPOOL_PROGRAM', provider=KeyPairProvider())
 
-class CommonConfig(LSConfig, DexConfig):
+
+class CommonConfig(LSConfig, MainDexConfig):
     pass
 
 
-cfg: Union[LSConfig, DexConfig, CommonConfig]
-
-if ENV_TYPE == ProjectEnvType.ALL:
-    cfg = CommonConfig()
-elif ENV_TYPE == ProjectEnvType.MAIN:
-    cfg = LSConfig()
-elif ENV_TYPE == ProjectEnvType.DEX:
-    cfg = DexConfig()
-else:
-    raise ValueError('Incorrect ENV_TYPE: Choose between MAIN, DEX or ALL')
+cfg = CommonConfig()

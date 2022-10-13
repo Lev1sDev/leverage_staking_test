@@ -22,4 +22,6 @@ else
 
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/dex_connector/dex_connector-keypair.json ./.creds/dex_connector/
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/dex_connector/dex-configs.yml ./.creds/dex_connector/
+  scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/dex_connector/whirlpool-keypair.json ./.creds/dex_connector/
+  scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/dex_connector/whirlpool_pool_pubkey ./.creds/dex_connector/
 fi

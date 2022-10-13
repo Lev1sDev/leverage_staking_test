@@ -15,8 +15,11 @@ from borsh_construct import (
     Enum,
     TupleStruct,
     Vec,
+    U128,
+    I32
 )
-from borsh_construct.core import TUPLE_DATA
+
+TUPLE_DATA = "tuple_data"
 
 
 class ExtEnum(Enum):
@@ -81,7 +84,7 @@ DEX_STATE_LAYOUT = CStruct(
     "bump" / U8,
     "authority" / U8[32],
     "pyth_price_feeds" / TupleStruct(U8[32], U8[32]),
-    "future_padding" / U8[269],
+    "future_padding" / U8[259],
     "program_version" / U8,
     "dexs_len" / U16,
     "dexs"
@@ -113,4 +116,33 @@ SWAP_QUEUE_LAYOUT = CStruct(
     "end" / U16,
     "future_padding" / U8[40],
     "data" / SWAP_REQUEST_LAYOUT[91],
+)
+
+WHIRLPOOL_STATE_LAYOUT = CStruct(
+    "whirlpools_config" / U8[32],
+    "whirlpool_bump" / U8[1],
+    "tick_spacing" / U16,
+    "tick_spacing_seed" / U8[2],
+    "fee_rate" / U16,
+    "protocol_fee_rate" / U16,
+    "liquidity" / U128,
+    "sqrt_price" / U128,
+    "tick_current_index" / I32,
+    "protocol_fee_owed_a" / U64,
+    "protocol_fee_owed_b" / U64,
+    "token_mint_a" / U8[32],
+    "token_vault_a" / U8[32],
+    "fee_growth_global_a" / U128,
+    "token_mint_b" / U8[32],
+    "token_vault_b" / U8[32],
+    "fee_growth_global_b" / U128,
+    "reward_last_updated_timestamp" / U64,
+    "reward_infos" / CStruct(
+        "mint" / U8[32],
+        "vault" / U8[32],
+        "authority" / U8[32],
+        "emissions_per_second_x64" / U128,
+        "growth_global_x64" / U128
+    )[3]
+
 )
