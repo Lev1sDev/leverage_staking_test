@@ -7,7 +7,6 @@ from spl.token.instructions import get_associated_token_address
 
 from config import cfg
 from src.dex_connector import address
-from src.dex_connector.executor import DexConnectorExecutor
 from src.dex_connector.layout import SWAP_QUEUE_LAYOUT
 from src.helpers import Account
 

@@ -26,8 +26,7 @@ def call(
     setup_swap_call(config=config, authority=authority, payer=payer)
 
     executor.make_swap_progress(
-        source_mint=source_mint,
-        target_mint=target_mint,
+        dex_config=config,
         authority=authority.public_key,
         whirlpool_program=cfg.dex_whirlpool_program.public_key,
         whirlpool_account=cfg.dex_whirlpool_account

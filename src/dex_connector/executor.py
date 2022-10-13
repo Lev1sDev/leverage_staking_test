@@ -11,7 +11,7 @@ from src.dex_connector import (
 from src.dex_connector.entities import (
     InitializePairParams,
     SetSwapConfigParams,
-    SetupSwapParams, MakeSwapProgressParams, CancelSwapParams,
+    SetupSwapParams, MakeSwapProgressParams, CancelSwapParams, ClaimSwapParams,
 )
 from src.dex_connector.layout import PYTH_PRICE_SOURCE, DEX_STATE_LAYOUT, WHIRLPOOL_STATE_LAYOUT, SWAP_QUEUE_LAYOUT
 from src.entities import DexConfig
@@ -198,17 +198,45 @@ class DexConnectorExecutor(BaseExecutor):
 
         return self
 
-    def claim_swap(self):
-        pass
+    def claim_swap(self, dex_config: DexConfig, authority: PublicKey):
+        self._append_instruction(
+            "ClaimSwap",
+            acc_keys=ClaimSwapParams(
+                pair_state=address.get_token_pair_state(
+                    self.MAIN_PROGRAM_ID,
+                    authority,
+                    dex_config.primary_mint,
+                    dex_config.secondary_mint,
+                ),
+                swap_queue=address.get_swap_queue(
+                    self.MAIN_PROGRAM_ID,
+                    authority,
+                    dex_config.primary_mint,
+                    dex_config.secondary_mint,
+                ),
+                program_wallet=address.get_program_wallet(
+                    self.MAIN_PROGRAM_ID, authority, dex_config.secondary_mint, dex_config.primary_mint
+                ),
+                target_wallet=get_associated_token_address(
+                    dex_config.mint_owner.public_key, dex_config.secondary_mint
+                )
+            ),
+            data={}
+        )
+
+        return self
 
     def make_swap_progress(
             self,
-            source_mint: PublicKey,
-            target_mint: PublicKey,
+            dex_config: DexConfig,
             authority: PublicKey,
             whirlpool_account: PublicKey,
             whirlpool_program: PublicKey
     ):
+
+        source_mint = dex_config.primary_mint
+        target_mint = dex_config.secondary_mint
+
         pair_state_pk = address.get_token_pair_state(
             self.MAIN_PROGRAM_ID,
             authority,
