@@ -1,6 +1,7 @@
 import time
 
 from solana.publickey import PublicKey
+from spl.token.instructions import get_associated_token_address
 
 from config import cfg
 from src.dex_connector import (
@@ -10,7 +11,7 @@ from src.dex_connector import (
 from src.dex_connector.entities import (
     InitializePairParams,
     SetSwapConfigParams,
-    SetupSwapParams, MakeSwapProgressParams,
+    SetupSwapParams, MakeSwapProgressParams, CancelSwapParams,
 )
 from src.dex_connector.layout import PYTH_PRICE_SOURCE, DEX_STATE_LAYOUT, WHIRLPOOL_STATE_LAYOUT, SWAP_QUEUE_LAYOUT
 from src.entities import DexConfig
@@ -162,8 +163,40 @@ class DexConnectorExecutor(BaseExecutor):
 
         return self
 
-    def cancel_swap(self):
-        pass
+    def cancel_swap(self, dex_config: DexConfig, authority: PublicKey):
+        self._append_instruction(
+            "CancelSwap",
+            acc_keys=CancelSwapParams(
+                pair_state=address.get_token_pair_state(
+                    self.MAIN_PROGRAM_ID,
+                    authority,
+                    dex_config.primary_mint,
+                    dex_config.secondary_mint,
+                ),
+                source_program_wallet=address.get_program_wallet(
+                    self.MAIN_PROGRAM_ID, authority, dex_config.primary_mint, dex_config.secondary_mint
+                ),
+                target_program_wallet=address.get_program_wallet(
+                    self.MAIN_PROGRAM_ID, authority, dex_config.secondary_mint, dex_config.primary_mint
+                ),
+                swap_queue=address.get_swap_queue(
+                    self.MAIN_PROGRAM_ID,
+                    authority,
+                    dex_config.primary_mint,
+                    dex_config.secondary_mint,
+                ),
+                source_wallet=get_associated_token_address(
+                    dex_config.mint_owner.public_key, dex_config.primary_mint
+                ),
+                target_wallet=get_associated_token_address(
+                    dex_config.mint_owner.public_key, dex_config.secondary_mint
+                ),
+                owner=dex_config.mint_owner.public_key
+            ),
+            data={}
+        )
+
+        return self
 
     def claim_swap(self):
         pass
