@@ -29,6 +29,7 @@ def test_fail_deposit_transaction(
     sol_spl_token_wallet: PublicKey,
     txt_sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
+    ls_initialized_token_pair: PublicKey,
 ):
     """
     Deposit with incorrect amount
@@ -65,6 +66,7 @@ def test_fail_deposit_balance_source_wallet(
     sol_spl_token_wallet: PublicKey,
     txt_sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
+    ls_initialized_token_pair: PublicKey,
 ):
     """
     Check source wallet after incorrect Deposit
@@ -114,6 +116,7 @@ def test_fail_deposit_balance_target_wallet(
     sol_spl_token_wallet: PublicKey,
     txt_sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
+    ls_initialized_token_pair: PublicKey,
 ):
     """
     Check target wallet after incorrect Deposit

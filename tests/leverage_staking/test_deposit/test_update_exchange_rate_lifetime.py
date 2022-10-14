@@ -51,6 +51,7 @@ def test_fail_deposit_update_exchange_rate_lifetime(
     sol_spl_token_wallet: PublicKey,
     txt_sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
+    ls_initialized_token_pair: PublicKey,
 ):
     """
     Test update exchange rate lifetime

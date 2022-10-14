@@ -5,6 +5,7 @@ from borsh_construct import (
     U64,
     CStruct,
     Enum,
+    Vec,
 )
 from spl.token._layouts import (  # noqa
     ACCOUNT_LAYOUT as SPL_TOKEN_ACCOUNT_LAYOUT,
@@ -36,6 +37,10 @@ strategy_config = CStruct(
     "max_pool_value" / U64,
 )
 
+claim_reward = CStruct(
+    "claim_status_index" / U64, "amount" / U64, "proof" / Vec(U8[32])
+)
+
 CONTRACT_LAYOUT = Enum(
     "Init" / CStruct("keys" / ref_keys_params, "strategy_config" / strategy_config),
     "SetConfig" / CStruct("strategy_config" / strategy_config),
@@ -43,10 +48,13 @@ CONTRACT_LAYOUT = Enum(
     "Rebalance" / CStruct("trace_id" / U32),
     "DepositToLido",
     "SwapAndPay",
+    "CancelSwap",
     "SetupWithdraw" / CStruct("amount" / U64),
     "ClaimWithdraw",
     "UpdateExchangeRate",
     "ComputeBudget",
+    "ResetProfitCalculator",
+    "ClaimReward" / claim_reward,
     enum_name="LeveragedStakingInstruction",
 )
 
