@@ -104,7 +104,7 @@ def strategy_config() -> entities.LeverageStakingConfigExternal:
 
 
 @pytest.fixture(scope="session")
-def initialized_token_pair(main_test_wallet: Keypair, main_dex_config: DexConfig):
+def ls_initialized_token_pair(main_test_wallet: Keypair, main_dex_config: DexConfig):
     """
     Initialize main dex token pair
     As authority and funder used main_test_wallet
