@@ -20,6 +20,7 @@ from src.leverage_staking.entities import (
     SetConfigParams,
     SetupWithdrawParams,
     UpdateExchangeRateParams,
+    RebalanceParams,
 )
 from src.leverage_staking.layout import CONTRACT_LAYOUT
 
@@ -211,7 +212,7 @@ class LeverageStakingExecutor(BaseExecutor):
         admin_authority: PublicKey,
     ):
         """
-        Claim SOL transfer(s) for all existing withdrawal requests.
+        Updates SOL <-> txtSOL exchange rate.
         @param ls_state:
         @param ref_keys:
         @param admin_authority:
@@ -227,6 +228,56 @@ class LeverageStakingExecutor(BaseExecutor):
                 admin_authority=admin_authority,
             ),
             data={},
+        )
+
+        return self
+
+    def rebalance(
+        self,
+        ls_state: PublicKey,
+        ref_keys: ReferentialKeys,
+        admin_authority: PublicKey,
+        solend_sol_supply: PublicKey,
+        solend_st_sol_supply: PublicKey,
+        solend_cst_sol_supply: PublicKey,
+        solend_fee_receiver: PublicKey,
+        switchboard_sol_price: PublicKey,
+        switchboard_st_sol_price: PublicKey,
+        bump_seed: int,
+        trace_id: int,
+    ):
+        """
+        Maintains configured LTV and also do other important internal processes.
+        @param ls_state:
+        @param ref_keys:
+        @param admin_authority:
+        @param solend_sol_supply:
+        @param solend_st_sol_supply:
+        @param solend_cst_sol_supply:
+        @param solend_fee_receiver:
+        @param switchboard_sol_price:
+        @param switchboard_st_sol_price:
+        @param bump_seed:
+        @param trace_id:
+        :return:
+        """
+
+        self._append_instruction(
+            instruction_name="Rebalance",
+            acc_keys=RebalanceParams(
+                ls_state=ls_state,
+                ref_keys=ref_keys,
+                program_id=self.MAIN_PROGRAM_ID,
+                admin_authority=admin_authority,
+                solend_sol_supply=solend_sol_supply,
+                solend_st_sol_supply=solend_st_sol_supply,
+                solend_cst_sol_supply=solend_cst_sol_supply,
+                solend_fee_receiver=solend_fee_receiver,
+                switchboard_sol_price=switchboard_sol_price,
+                switchboard_st_sol_price=switchboard_st_sol_price,
+                bump_seed=bump_seed,
+            ),
+            data=dict(trace_id=trace_id),
         )
 
         return self

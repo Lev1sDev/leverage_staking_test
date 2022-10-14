@@ -6,6 +6,7 @@ from borsh_construct import (
     CStruct,
     Enum,
     Vec,
+    Bool
 )
 from spl.token._layouts import (  # noqa
     ACCOUNT_LAYOUT as SPL_TOKEN_ACCOUNT_LAYOUT,
@@ -143,4 +144,72 @@ LS_STATE_LAYOUT = CStruct(
     "swap_max_price_impact" / I128,
     "max_pool_value" / U64,
     "future_padding" / U8[3440],
+)
+
+
+LENDING_MARKET_LAYOUT = CStruct(
+    "version" / U8,
+    "bump_seed" / U8,
+    "owner" / PUB_KEY_TYPE,
+    "quote_currency" / U8[32],
+    "token_program_id" / PUB_KEY_TYPE,
+    "oracle_program_id" / PUB_KEY_TYPE,
+    "switchboard_oracle_program_id" / PUB_KEY_TYPE,
+)
+
+
+last_update = CStruct(
+    "slot" / U64,
+    "stale" / Bool,
+)
+
+reserve_liquidity = CStruct(
+    "mint_pubkey" / PUB_KEY_TYPE,
+    "mint_decimals" / U8,
+    "supply_pubkey" / PUB_KEY_TYPE,
+    "pyth_oracle_pubkey" / PUB_KEY_TYPE,
+    "switchboard_oracle_pubkey" / PUB_KEY_TYPE,
+    "available_amount" / U64,
+    "borrowed_amount_wads" / U8[12],
+    "cumulative_borrow_rate_wads" / U8[12],
+    "accumulated_protocol_fees_wads" / U8[12],
+    "market_price" / U8[12],
+)
+
+reserve_collateral = CStruct(
+    "mint_pubkey" / PUB_KEY_TYPE,
+    "mint_total_supply" / U64,
+    "supply_pubkey" / PUB_KEY_TYPE
+)
+
+reserve_fees = CStruct(
+    "borrow_fee_wad" / U64,
+    "flash_loan_fee_wad" / U64,
+    "host_fee_percentage" / U8,
+)
+
+reserve_config = CStruct(
+    "optimal_utilization_rate" / U8,
+    "loan_to_value_ratio" / U8,
+    "liquidation_bonus" / U8,
+    "liquidation_threshold" / U8,
+    "min_borrow_rate" / U8,
+    "optimal_borrow_rate" / U8,
+    "max_borrow_rate" / U8,
+    "fees" / reserve_fees,
+    "deposit_limit" / U64,
+    "borrow_limit" / U64,
+    "fee_receiver" / PUB_KEY_TYPE,
+    "protocol_liquidation_fee" / U8,
+    "protocol_take_rate" / U8,
+)
+
+RESERVE_LAYOUT = CStruct(
+    "version" / U8,
+    "last_update" / last_update,
+    "lending_market" / PUB_KEY_TYPE,
+    "liquidity" / reserve_liquidity,
+    "collateral" / reserve_collateral,
+    "config" / reserve_config,
+
 )
