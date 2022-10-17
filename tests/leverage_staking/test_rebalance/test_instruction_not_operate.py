@@ -6,7 +6,10 @@ from solana.rpc.core import RPCException
 from src import entities
 from src.helpers import Account
 from src.leverage_staking import LeverageStakingExecutor
-from src.leverage_staking.layout import RESERVE_LAYOUT, LENDING_MARKET_LAYOUT
+from src.leverage_staking.layout import (
+    LENDING_MARKET_LAYOUT,
+    RESERVE_LAYOUT,
+)
 from tests.utils import is_rpc_error_found
 
 
@@ -23,7 +26,7 @@ def test_instruction_not_operate(
     When
         - Send instruction Rebalance
     Then
-        - Transaction failed: 
+        - Transaction failed:
         instruction can not operate in current rebalance state Initial
     """
     sol_reserve = Account(public_key=ref_keys.solend_sol_reserve).get_info(

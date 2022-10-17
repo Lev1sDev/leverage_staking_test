@@ -3,10 +3,10 @@ from borsh_construct import (
     U8,
     U32,
     U64,
+    Bool,
     CStruct,
     Enum,
     Vec,
-    Bool
 )
 from spl.token._layouts import (  # noqa
     ACCOUNT_LAYOUT as SPL_TOKEN_ACCOUNT_LAYOUT,
@@ -179,7 +179,7 @@ reserve_liquidity = CStruct(
 reserve_collateral = CStruct(
     "mint_pubkey" / PUB_KEY_TYPE,
     "mint_total_supply" / U64,
-    "supply_pubkey" / PUB_KEY_TYPE
+    "supply_pubkey" / PUB_KEY_TYPE,
 )
 
 reserve_fees = CStruct(
@@ -211,5 +211,4 @@ RESERVE_LAYOUT = CStruct(
     "liquidity" / reserve_liquidity,
     "collateral" / reserve_collateral,
     "config" / reserve_config,
-
 )
