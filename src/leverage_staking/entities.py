@@ -272,42 +272,76 @@ class RebalanceParams(AccountKeysStructure):
             AccountMeta(st_sol_wallet, is_writable=True, is_signer=False),
             AccountMeta(cst_sol_wallet, is_writable=True, is_signer=False),
             AccountMeta(obligation, is_writable=True, is_signer=False),
-            AccountMeta(
-                ref_keys.solend_sol_reserve, is_writable=True, is_signer=False
-            ),
-            AccountMeta(
-                self.solend_sol_supply, is_writable=True, is_signer=False
-            ),
+            AccountMeta(ref_keys.solend_sol_reserve, is_writable=True, is_signer=False),
+            AccountMeta(self.solend_sol_supply, is_writable=True, is_signer=False),
             AccountMeta(
                 ref_keys.solend_st_sol_reserve, is_writable=True, is_signer=False
             ),
-            AccountMeta(
-                self.solend_st_sol_supply, is_writable=True, is_signer=False
-            ),
-            AccountMeta(
-                self.solend_cst_sol_supply, is_writable=True, is_signer=False
-            ),
-            AccountMeta(
-                ref_keys.cst_sol_mint, is_writable=True, is_signer=False
-            ),
-            AccountMeta(
-                self.solend_fee_receiver, is_writable=True, is_signer=False
-            ),
-
+            AccountMeta(self.solend_st_sol_supply, is_writable=True, is_signer=False),
+            AccountMeta(self.solend_cst_sol_supply, is_writable=True, is_signer=False),
+            AccountMeta(ref_keys.cst_sol_mint, is_writable=True, is_signer=False),
+            AccountMeta(self.solend_fee_receiver, is_writable=True, is_signer=False),
             AccountMeta(operational_authority, is_writable=False, is_signer=False),
             AccountMeta(
                 ref_keys.solend_lending_market, is_writable=False, is_signer=False
             ),
-            AccountMeta(
-                lending_market_authority, is_writable=False, is_signer=False
-            ),
+            AccountMeta(lending_market_authority, is_writable=False, is_signer=False),
             AccountMeta(ref_keys.pyth_sol_price, is_writable=False, is_signer=False),
             AccountMeta(self.switchboard_sol_price, is_writable=False, is_signer=False),
             AccountMeta(ref_keys.pyth_st_sol_price, is_writable=False, is_signer=False),
-            AccountMeta(self.switchboard_st_sol_price, is_writable=False, is_signer=False),
+            AccountMeta(
+                self.switchboard_st_sol_price, is_writable=False, is_signer=False
+            ),
             AccountMeta(ref_keys.solend_id, is_writable=False, is_signer=False),
             AccountMeta(
                 spl_constants.TOKEN_PROGRAM_ID, is_writable=False, is_signer=False
             ),
             AccountMeta(sysvar.SYSVAR_CLOCK_PUBKEY, is_writable=False, is_signer=False),
+        ]
+
+
+@dataclass
+class DepositToLido(AccountKeysStructure):
+    ls_state: PublicKey
+    ref_keys: ReferentialKeys
+    program_id: PublicKey
+
+    def as_account_keys(self) -> List[AccountMeta]:
+        ref_keys = self.ref_keys
+        st_sol_wallet = address.find_st_sol_wallet(self.ls_state, self.program_id)
+        st_sol_mint_authority = address.find_st_sol_mint_authority(
+            ref_keys.lido_state, ref_keys.lido_id
+        )
+        lido_reserve = address.find_lido_reserve(ref_keys.lido_state, ref_keys.lido_id)
+        native_sol_wallet = address.find_native_sol_wallet(
+            self.ls_state, self.program_id
+        )
+        spl_token_sol_wallet = address.find_spl_token_sol_wallet(
+            self.ls_state, self.program_id
+        )
+        unwrap_aol_wallet = address.find_unwrap_sol_wallet(
+            self.ls_state, self.program_id
+        )
+        operational_authority = address.find_operational_authority(
+            self.ls_state, self.program_id
+        )
+        return [
+            AccountMeta(self.ls_state, is_writable=True, is_signer=False),
+            AccountMeta(native_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(spl_token_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(unwrap_aol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(st_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(ref_keys.lido_state, is_writable=True, is_signer=False),
+            AccountMeta(lido_reserve, is_writable=True, is_signer=False),
+            AccountMeta(ref_keys.st_sol_mint, is_writable=True, is_signer=False),
+            AccountMeta(
+                spl_constants.WRAPPED_SOL_MINT, is_writable=False, is_signer=False
+            ),
+            AccountMeta(operational_authority, is_writable=False, is_signer=False),
+            AccountMeta(st_sol_mint_authority, is_writable=False, is_signer=False),
+            AccountMeta(ref_keys.lido_id, is_writable=False, is_signer=False),
+            AccountMeta(
+                spl_constants.TOKEN_PROGRAM_ID, is_writable=False, is_signer=False
+            ),
+            AccountMeta(SYS_PROGRAM_ID, is_writable=False, is_signer=False),
         ]
