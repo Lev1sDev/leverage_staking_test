@@ -14,7 +14,7 @@ from src.executor import BaseExecutor
 from src.leverage_staking import entities
 from src.leverage_staking.entities import (
     ClaimWithdrawParams,
-    ComputeBudget,
+    ComputeBudgetParams,
     DepositParams,
     InitContractParams,
     RebalanceParams,
@@ -295,7 +295,7 @@ class LeverageStakingExecutor(BaseExecutor):
 
         self._append_instruction(
             instruction_name="ComputeBudget",
-            acc_keys=ComputeBudget(ls_state=ls_state),
+            acc_keys=ComputeBudgetParams(ls_state=ls_state),
             data={},
         )
 

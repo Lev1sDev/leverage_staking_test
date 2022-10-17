@@ -301,7 +301,7 @@ class RebalanceParams(AccountKeysStructure):
 
 
 @dataclass
-class ComputeBudget(AccountKeysStructure):
+class ComputeBudgetParams(AccountKeysStructure):
     ls_state: PublicKey
 
     def as_account_keys(self) -> List[AccountMeta]:
