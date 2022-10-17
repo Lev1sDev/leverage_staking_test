@@ -5,7 +5,10 @@ from solana.rpc.core import RPCException
 from src import entities
 from src.helpers import Account
 from src.leverage_staking import LeverageStakingExecutor
-from src.leverage_staking.layout import RESERVE_LAYOUT, LENDING_MARKET_LAYOUT
+from src.leverage_staking.layout import (
+    LENDING_MARKET_LAYOUT,
+    RESERVE_LAYOUT,
+)
 
 
 def test_success_rebalance_transaction(
@@ -51,8 +54,7 @@ def test_success_rebalance_transaction(
 
     try:
         (
-            LeverageStakingExecutor()
-            .rebalance(
+            LeverageStakingExecutor().rebalance(
                 ls_state=init_ls_state_for_feature.public_key,
                 ref_keys=ref_keys,
                 admin_authority=main_test_wallet.public_key,
