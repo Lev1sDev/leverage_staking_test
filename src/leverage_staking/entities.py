@@ -301,7 +301,7 @@ class RebalanceParams(AccountKeysStructure):
 
 
 @dataclass
-class DepositToLido(AccountKeysStructure):
+class DepositToLidoParams(AccountKeysStructure):
     ls_state: PublicKey
     ref_keys: ReferentialKeys
     program_id: PublicKey

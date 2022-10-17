@@ -15,7 +15,7 @@ from src.leverage_staking import entities
 from src.leverage_staking.entities import (
     ClaimWithdrawParams,
     DepositParams,
-    DepositToLido,
+    DepositToLidoParams,
     InitContractParams,
     RebalanceParams,
     ReferentialKeysParams,
@@ -296,7 +296,7 @@ class LeverageStakingExecutor(BaseExecutor):
         """
         self._append_instruction(
             instruction_name="DepositToLido",
-            acc_keys=DepositToLido(
+            acc_keys=DepositToLidoParams(
                 ls_state=ls_state, ref_keys=ref_keys, program_id=self.MAIN_PROGRAM_ID
             ),
             data={},
