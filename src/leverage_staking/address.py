@@ -1,7 +1,7 @@
 from solana.publickey import PublicKey
 from spl.token import constants as spl_constants
 
-from src.dex_connector.address import get_swap_queue
+from src.dex_connector.address import get_swap_queue, get_program_wallet
 
 TXT_SOL_MINT_SEED = b"0XTM"
 NATIVE_SOL_WALLET_SEED = b"1NAW"
@@ -91,3 +91,12 @@ def find_lending_authority(
 ):
     seed = [bytes(lending_market), bytes([bump_seed])]
     return PublicKey.create_program_address(seed, lending_program_id)
+
+
+def find_dex_connector_wallet(
+    dex_con_setup_owner: PublicKey,
+    dex_connector_id: PublicKey,
+    mint: PublicKey,
+    other_mint: PublicKey,
+) -> PublicKey:
+    return get_program_wallet(dex_connector_id, dex_con_setup_owner, mint, other_mint)
