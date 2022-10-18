@@ -77,26 +77,9 @@ class BaseConfig(Config):
 
 
 class LSConfig(BaseConfig):
-    validator = field('VALIDATOR', provider=EnvironmentProvider())
-
-    host_identity = field('HOST_IDENTITY', provider=KeyPairProvider())
-    program_version = field('PROGRAM_VERSION', provider=EnvironmentProvider())
+    ls_program_version = field('LS_PROGRAM_VERSION', provider=EnvironmentProvider())
     ls_program = field('LS_PROGRAM', provider=KeyPairProvider())
     ls_config = field('LS_CONFIG', provider=CredsFileProvider())
-
-    solend_program = field('SOLEND_PROGRAM', provider=KeyPairProvider())
-    spl_record = field('SPL_RECORD', provider=KeyPairProvider())
-
-    main_net_url = field('MAIN_NET_URL', default="http://api.mainnet-beta.solana.com")
-
-    sol_ref_addr = field('SOL_REF_ADDR', provider=PublicKeyProvider())
-    sol_ref_product = field('SOL_REF_PRODUCT', provider=PublicKeyProvider())
-
-    st_sol_ref_addr = field('ST_SOL_REF_ADDR', provider=PublicKeyProvider())
-    st_sol_ref_product = field('ST_SOL_REF_PRODUCT', provider=PublicKeyProvider())
-
-    lido_id = field('LIDO_ID', provider=PublicKeyProvider())
-    lido_state = field('LIDO_STATE', provider=PublicKeyProvider())
 
 
 class DexConfig(BaseConfig):
