@@ -1,7 +1,7 @@
 import enum
 import json
 import os
-from typing import Union, Type
+from typing import Type
 
 from betterconf import Config, field
 from betterconf.config import EnvironmentProvider
