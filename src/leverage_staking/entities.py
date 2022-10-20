@@ -354,3 +354,13 @@ class SwapAndPayParams(AccountKeysStructure):
             ),
             AccountMeta(SYS_PROGRAM_ID, is_writable=False, is_signer=False),
         ]
+
+
+@dataclass
+class ComputeBudgetParams(AccountKeysStructure):
+    ls_state: PublicKey
+
+    def as_account_keys(self) -> List[AccountMeta]:
+        return [
+            AccountMeta(self.ls_state, is_writable=True, is_signer=False),
+        ]

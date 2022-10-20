@@ -14,6 +14,7 @@ from src.executor import BaseExecutor
 from src.leverage_staking import entities
 from src.leverage_staking.entities import (
     ClaimWithdrawParams,
+    ComputeBudgetParams,
     DepositParams,
     InitContractParams,
     RebalanceParams,
@@ -308,6 +309,23 @@ class LeverageStakingExecutor(BaseExecutor):
                 initialized_token_pair=initialized_token_pair,
                 dex_con_setup_owner=dex_con_setup_owner,
             ),
+            data={},
+        )
+
+        return self
+
+    def compute_budget(
+        self,
+        ls_state: PublicKey,
+    ):
+        """
+        Send it in one transaction with Rebalance to increase compute budget.
+        @param ls_state:
+        :return:
+        """
+        self._append_instruction(
+            instruction_name="ComputeBudget",
+            acc_keys=ComputeBudgetParams(ls_state=ls_state),
             data={},
         )
 
