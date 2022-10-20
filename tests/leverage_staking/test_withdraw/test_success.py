@@ -10,7 +10,7 @@ from src.leverage_staking.layout import SPL_TOKEN_ACCOUNT_LAYOUT
 from tests.leverage_staking.test_deposit.conftest import (
     call_instruction as call_deposit,
 )
-from tests.leverage_staking.test_integration.conftest import call_withdraw
+from tests.leverage_staking.test_withdraw.conftest import call_withdraw
 
 logger = logging.getLogger(__name__)
 

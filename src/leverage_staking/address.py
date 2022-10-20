@@ -87,7 +87,7 @@ def find_ldo_sol_to_sol_swap_queue(
 
 
 def find_lending_authority(
-        lending_market: PublicKey, bump_seed: int, lending_program_id: PublicKey
+    lending_market: PublicKey, bump_seed: int, lending_program_id: PublicKey
 ):
     seed = [bytes(lending_market), bytes([bump_seed])]
     return PublicKey.create_program_address(seed, lending_program_id)

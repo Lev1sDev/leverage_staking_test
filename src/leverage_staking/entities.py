@@ -273,39 +273,26 @@ class RebalanceParams(AccountKeysStructure):
             AccountMeta(st_sol_wallet, is_writable=True, is_signer=False),
             AccountMeta(cst_sol_wallet, is_writable=True, is_signer=False),
             AccountMeta(obligation, is_writable=True, is_signer=False),
-            AccountMeta(
-                ref_keys.solend_sol_reserve, is_writable=True, is_signer=False
-            ),
-            AccountMeta(
-                self.solend_sol_supply, is_writable=True, is_signer=False
-            ),
+            AccountMeta(ref_keys.solend_sol_reserve, is_writable=True, is_signer=False),
+            AccountMeta(self.solend_sol_supply, is_writable=True, is_signer=False),
             AccountMeta(
                 ref_keys.solend_st_sol_reserve, is_writable=True, is_signer=False
             ),
-            AccountMeta(
-                self.solend_st_sol_supply, is_writable=True, is_signer=False
-            ),
-            AccountMeta(
-                self.solend_cst_sol_supply, is_writable=True, is_signer=False
-            ),
-            AccountMeta(
-                ref_keys.cst_sol_mint, is_writable=True, is_signer=False
-            ),
-            AccountMeta(
-                self.solend_fee_receiver, is_writable=True, is_signer=False
-            ),
-
+            AccountMeta(self.solend_st_sol_supply, is_writable=True, is_signer=False),
+            AccountMeta(self.solend_cst_sol_supply, is_writable=True, is_signer=False),
+            AccountMeta(ref_keys.cst_sol_mint, is_writable=True, is_signer=False),
+            AccountMeta(self.solend_fee_receiver, is_writable=True, is_signer=False),
             AccountMeta(operational_authority, is_writable=False, is_signer=False),
             AccountMeta(
                 ref_keys.solend_lending_market, is_writable=False, is_signer=False
             ),
-            AccountMeta(
-                lending_market_authority, is_writable=False, is_signer=False
-            ),
+            AccountMeta(lending_market_authority, is_writable=False, is_signer=False),
             AccountMeta(ref_keys.pyth_sol_price, is_writable=False, is_signer=False),
             AccountMeta(self.switchboard_sol_price, is_writable=False, is_signer=False),
             AccountMeta(ref_keys.pyth_st_sol_price, is_writable=False, is_signer=False),
-            AccountMeta(self.switchboard_st_sol_price, is_writable=False, is_signer=False),
+            AccountMeta(
+                self.switchboard_st_sol_price, is_writable=False, is_signer=False
+            ),
             AccountMeta(ref_keys.solend_id, is_writable=False, is_signer=False),
             AccountMeta(
                 spl_constants.TOKEN_PROGRAM_ID, is_writable=False, is_signer=False
@@ -362,4 +349,14 @@ class CancelSwapParams(AccountKeysStructure):
             AccountMeta(
                 spl_constants.TOKEN_PROGRAM_ID, is_writable=False, is_signer=False
             ),
+        ]
+
+
+@dataclass
+class ComputeBudgetParams(AccountKeysStructure):
+    ls_state: PublicKey
+
+    def as_account_keys(self) -> List[AccountMeta]:
+        return [
+            AccountMeta(self.ls_state, is_writable=True, is_signer=False),
         ]
