@@ -264,7 +264,7 @@ class DexConnectorExecutor(BaseExecutor):
         pyth_price_feeds = pair_state_data.pyth_price_feeds
 
         whirlpool_data = Account(public_key=whirlpool_account).get_info(
-            WHIRLPOOL_STATE_LAYOUT
+            WHIRLPOOL_STATE_LAYOUT, is_anchor=True
         )
 
         token_mint_a = PublicKey(whirlpool_data.token_mint_a)
@@ -285,29 +285,15 @@ class DexConnectorExecutor(BaseExecutor):
             whirlpool_account,
         )
 
-        # TODO impl later
-        """
-        for (i, tick_array) in whirlpool_tick_arrays.iter().enumerate() {
-            self.rpc.get_account(tick_array).map_err(|err| {
-                let offset = if whirlpool_a_to_b {
-                    -(i as i32)
-                } else {
-                    i as i32
-                };
-                let idx = whirlpool_wrapper::math::get_start_tick_index(
-                    whirlpool_data.tick_current_index,
-                    whirlpool_data.tick_spacing,
-                    offset,
-                );
-                anyhow!(
-                    "get tick array with index {} ({}) failure: {}",
-                    idx,
-                    tick_array,
-                    err
-                )
-            })?;
-        }
-        """
+        # for i, tick_acc_pk in enumerate(whirlpool_tick_arrays):
+        #     Account(public_key=tick_acc_pk).get_info(WHIRLPOOL_STATE_LAYOUT, is_anchor=True)
+        #     offset = -i if whirlpool_a_to_b else i
+        #     idx = address.get_start_tick_index(
+        #         whirlpool_data.tick_current_index,
+        #         whirlpool_data.tick_spacing,
+        #         offset,
+        #     )
+        #     assert tick_acc_pk == idx
 
         self._append_instruction(
             "MakeSwapProgress",
@@ -336,11 +322,11 @@ class DexConnectorExecutor(BaseExecutor):
                     mint=target_mint,
                     other_mint=source_mint,
                 ),
-                pyth_price_feed1=pyth_price_feeds[0],
-                pyth_price_feed2=pyth_price_feeds[1],
+                pyth_price_feed1=PublicKey(pyth_price_feeds[0]),
+                pyth_price_feed2=PublicKey(pyth_price_feeds[1]),
                 whirlpool=whirlpool_account,
-                whirlpool_wallet_a=PublicKey(whirlpool_data.token_vauilt_a),
-                whirlpool_wallet_b=PublicKey(whirlpool_data.token_vauilt_b),
+                whirlpool_wallet_a=PublicKey(whirlpool_data.token_vault_a),
+                whirlpool_wallet_b=PublicKey(whirlpool_data.token_vault_b),
                 whirlpool_tick_array_0=whirlpool_tick_arrays[0],
                 whirlpool_tick_array_1=whirlpool_tick_arrays[1],
                 whirlpool_tick_array_2=whirlpool_tick_arrays[2],

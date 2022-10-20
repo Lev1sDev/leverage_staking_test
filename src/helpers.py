@@ -206,7 +206,7 @@ class Account(SolanaClientMixin):
 
         return self.client.send_transaction(tnx, payer, self.keypair)
 
-    def get_info(self, schema):
+    def get_info(self, schema, is_anchor: bool = False):
         """
         Get account info from solana and parse by current schema
         """
@@ -215,14 +215,21 @@ class Account(SolanaClientMixin):
         client = Client(cfg.validator)
         resp = client.get_account_info(self.public_key)
 
-        data = self.__parse_account_data(resp, schema)
+        data = self.__parse_account_data(resp, schema, is_anchor)
 
         logger.info(f"Parsed account data:\n {json.dumps(data, indent=4, default=str)}")
 
         return data
 
-    def __parse_account_data(self, resp: RPCResponse, schema: CStruct):
-        b58decoded = decode_byte_string(resp["result"]["value"]["data"][0])
+    def __parse_account_data(self, resp: RPCResponse, schema: CStruct, is_anchor: bool):
+        try:
+            b58decoded = decode_byte_string(resp["result"]["value"]["data"][0])
+            if is_anchor:
+                # remove anchor account descriptor
+                b58decoded = bytearray(b58decoded)[8:]
+        except TypeError:
+            raise ValueError(f"Account not found")
+
         return schema.parse(b58decoded)
 
 

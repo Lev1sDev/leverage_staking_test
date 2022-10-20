@@ -210,7 +210,7 @@ class MakeSwapProgressParams(AccountKeysStructure):
 
     def as_account_keys(self) -> List[AccountMeta]:
         return [
-            AccountMeta(self.pair_state, is_writable=False, is_signer=False),
+            AccountMeta(self.pair_state, is_writable=True, is_signer=False),
             AccountMeta(self.swap_queue, is_writable=True, is_signer=False),
             AccountMeta(self.source_program_wallet, is_writable=True, is_signer=False),
             AccountMeta(self.target_program_wallet, is_writable=True, is_signer=False),

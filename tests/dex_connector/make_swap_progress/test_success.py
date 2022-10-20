@@ -6,10 +6,7 @@ from solana.publickey import PublicKey
 from config import cfg
 from src.dex_connector import address
 from src.dex_connector.executor import DexConnectorExecutor
-from src.dex_connector.layout import (
-    SWAP_QUEUE_LAYOUT,
-    WHIRLPOOL_STATE_LAYOUT,
-)
+from src.dex_connector.layout import SWAP_QUEUE_LAYOUT
 from src.entities import DexConfig
 from src.helpers import Account
 from tests.dex_connector.setup_swap.confitest import call as setup_swap_call
@@ -20,8 +17,6 @@ logger = logging.getLogger(__name__)
 def call(
     config: DexConfig,
     authority: Keypair,
-    source_mint: PublicKey,
-    target_mint: PublicKey,
     payer: Keypair,
 ):
     executor = DexConnectorExecutor()
@@ -53,11 +48,8 @@ def test_success_transaction(
     Then
         - Transaction succeed and returned correct signature
     """
-
     call(
         authority=dex_authority,
-        source_mint=cfg.dex_primary_mint,
-        target_mint=cfg.dex_secondary_mint,
         payer=main_test_wallet,
         config=main_dex_config,
     )
@@ -86,8 +78,6 @@ def test_change_remaining_amount(
 
     call(
         authority=dex_authority,
-        source_mint=cfg.dex_primary_mint,
-        target_mint=cfg.dex_secondary_mint,
         payer=main_test_wallet,
         config=main_dex_config,
     )

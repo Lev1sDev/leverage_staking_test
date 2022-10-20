@@ -80,7 +80,7 @@ def get_program_wallet(
 def get_start_tick_index(tick_index: int, tick_spacing: int, offset: int) -> float:
     denumerator = tick_spacing * TICK_ARRAY_SIZE
     real_index = tick_index / denumerator + (
-        1 if tick_index % denumerator != 0 & tick_index < 0 else 0
+        -1 if tick_index % denumerator != 0 & tick_index < 0 else 0
     )
     start_tick_index = (real_index + offset) * tick_spacing * TICK_ARRAY_SIZE
     ticks_in_array = TICK_ARRAY_SIZE * tick_spacing
@@ -89,7 +89,7 @@ def get_start_tick_index(tick_index: int, tick_spacing: int, offset: int) -> flo
     )
 
     assert start_tick_index >= min_tick_index
-    assert start_tick_index >= MAX_TICK_INDEX
+    assert start_tick_index <= MAX_TICK_INDEX
 
     return start_tick_index
 
@@ -98,7 +98,7 @@ def get_tick_array(
     program_id: PublicKey, whirlpool: PublicKey, start_index: float
 ) -> PublicKey:
     return PublicKey.find_program_address(
-        [PDA_TICK_ARRAY_SEED, bytes(whirlpool), bytes(str(start_index))],
+        [PDA_TICK_ARRAY_SEED, bytes(whirlpool), str(start_index).encode()],
         program_id=program_id,
     )[0]
 
@@ -111,20 +111,20 @@ def get_tick_arrays_for_swap(
     whirlpool: PublicKey,
 ):
     out = []
-    for i in range(MAX_TICK_ARRAY_CROSSINGS):
+    for i in range(MAX_TICK_ARRAY_CROSSINGS + 1):
         offset = -i if a_to_b else i
         start_index = get_start_tick_index(tick_current_index, tick_spacing, offset)
         pub_key = get_tick_array(program_id, whirlpool, start_index)
-        out[i] = pub_key
+        out.append(pub_key)
 
     return out
 
 
-def get_oracle(program_id: PublicKey, whirlpool: PublicKey):
+def get_oracle(program_id: PublicKey, whirlpool: PublicKey) -> PublicKey:
     return PublicKey.find_program_address(
         [
             PDA_ORACLE_SEED,
             bytes(whirlpool),
         ],
         program_id=program_id,
-    )
+    )[0]
