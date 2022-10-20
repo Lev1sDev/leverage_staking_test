@@ -12,7 +12,11 @@ from src.leverage_staking import address
 from src.leverage_staking.layout import (
     SPL_TOKEN_ACCOUNT_LAYOUT, LS_STATE_LAYOUT, OBLIGATION_LAYOUT, RESERVE_LAYOUT
 )
-from tests.integrations.conftest import call_deposit_instruction
+from tests.integrations.conftest import (
+    call_deposit_instruction,
+    call_rebalance_and_compute_budget_instruction,
+    call_deposit_to_lido_instruction
+)
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +63,6 @@ def test_success_deposit_transaction(
         init_ls_state_for_feature.public_key, cfg.ls_program.public_key
     )
 
-    amount = 1000000000
     Solend(cfg.solend_program.public_key).refresh_reserve(
         fee_payer=main_test_wallet,
         reserve=ref_keys.solend_st_sol_reserve,
@@ -76,6 +79,7 @@ def test_success_deposit_transaction(
         fee_payer=main_test_wallet,
         obligation=obligation,
     )
+    amount = 1000000000
     call_deposit_instruction(
         ref_keys=ref_keys,
         amount=amount,
@@ -83,6 +87,16 @@ def test_success_deposit_transaction(
         target_wallet=txt_sol_spl_token_wallet,
         main_test_wallet=main_test_wallet,
         ls_state=init_ls_state_for_feature,
+    )
+    call_deposit_to_lido_instruction(
+        ref_keys=ref_keys,
+        ls_state=init_ls_state_for_feature,
+        main_test_wallet=main_test_wallet
+    )
+    call_rebalance_and_compute_budget_instruction(
+        ref_keys=ref_keys,
+        ls_state=init_ls_state_for_feature,
+        main_test_wallet=main_test_wallet
     )
 
     ls_state = Account(init_ls_state_for_feature.public_key).get_info(LS_STATE_LAYOUT)
