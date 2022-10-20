@@ -22,6 +22,7 @@ from src.leverage_staking.entities import (
     ReferentialKeysParams,
     SetConfigParams,
     SetupWithdrawParams,
+    SwapAndPayParams,
     UpdateExchangeRateParams,
 )
 from src.leverage_staking.layout import CONTRACT_LAYOUT
@@ -284,6 +285,36 @@ class LeverageStakingExecutor(BaseExecutor):
 
         return self
 
+    def swap_and_pay(
+        self,
+        ls_state: PublicKey,
+        ref_keys: ReferentialKeys,
+        initialized_token_pair: PublicKey,
+        dex_con_setup_owner: PublicKey,
+    ):
+        """
+        Swaps stSOLs through DEX connector. Pays to Texture and the Bot.
+        @param ls_state:
+        @param ref_keys:
+        @param initialized_token_pair:
+        @param dex_con_setup_owner:
+        :return:
+        """
+
+        self._append_instruction(
+            instruction_name="SwapAndPay",
+            acc_keys=SwapAndPayParams(
+                ls_state=ls_state,
+                ref_keys=ref_keys,
+                program_id=self.MAIN_PROGRAM_ID,
+                initialized_token_pair=initialized_token_pair,
+                dex_con_setup_owner=dex_con_setup_owner,
+            ),
+            data={},
+        )
+
+        return self
+
     def deposit_to_lido(
         self,
         ls_state: PublicKey,
@@ -314,7 +345,6 @@ class LeverageStakingExecutor(BaseExecutor):
         @param ls_state:
         :return:
         """
-
         self._append_instruction(
             instruction_name="ComputeBudget",
             acc_keys=ComputeBudgetParams(ls_state=ls_state),
