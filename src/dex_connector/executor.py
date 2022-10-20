@@ -1,5 +1,8 @@
-from solana.keypair import Keypair
+import logging
+import time
+
 from solana.publickey import PublicKey
+from spl.token.instructions import get_associated_token_address
 
 from config import cfg
 from src.dex_connector import (
@@ -7,13 +10,24 @@ from src.dex_connector import (
     layout,
 )
 from src.dex_connector.entities import (
+    CancelSwapParams,
+    ClaimSwapParams,
     InitializePairParams,
+    MakeSwapProgressParams,
     SetSwapConfigParams,
     SetupSwapParams,
 )
-from src.dex_connector.layout import PYTH_PRICE_SOURCE
+from src.dex_connector.layout import (
+    DEX_STATE_LAYOUT,
+    PYTH_PRICE_SOURCE,
+    SWAP_QUEUE_LAYOUT,
+    WHIRLPOOL_STATE_LAYOUT,
+)
 from src.entities import DexConfig
 from src.executor import BaseExecutor
+from src.helpers import Account
+
+logger = logging.getLogger(__name__)
 
 
 class DexConnectorExecutor(BaseExecutor):
@@ -156,11 +170,172 @@ class DexConnectorExecutor(BaseExecutor):
 
         return self
 
-    def cancel_swap(self):
-        pass
+    def cancel_swap(self, dex_config: DexConfig, authority: PublicKey):
+        self._append_instruction(
+            "CancelSwap",
+            acc_keys=CancelSwapParams(
+                pair_state=address.get_token_pair_state(
+                    self.MAIN_PROGRAM_ID,
+                    authority,
+                    dex_config.primary_mint,
+                    dex_config.secondary_mint,
+                ),
+                source_program_wallet=address.get_program_wallet(
+                    self.MAIN_PROGRAM_ID,
+                    authority,
+                    dex_config.primary_mint,
+                    dex_config.secondary_mint,
+                ),
+                target_program_wallet=address.get_program_wallet(
+                    self.MAIN_PROGRAM_ID,
+                    authority,
+                    dex_config.secondary_mint,
+                    dex_config.primary_mint,
+                ),
+                swap_queue=address.get_swap_queue(
+                    self.MAIN_PROGRAM_ID,
+                    authority,
+                    dex_config.primary_mint,
+                    dex_config.secondary_mint,
+                ),
+                source_wallet=get_associated_token_address(
+                    dex_config.mint_owner.public_key, dex_config.primary_mint
+                ),
+                target_wallet=get_associated_token_address(
+                    dex_config.mint_owner.public_key, dex_config.secondary_mint
+                ),
+                owner=dex_config.mint_owner.public_key,
+            ),
+            data={},
+        )
 
-    def claim_swap(self):
-        pass
+        return self
 
-    def make_swap_progress(self):
-        pass
+    def claim_swap(self, dex_config: DexConfig, authority: PublicKey):
+        self._append_instruction(
+            "ClaimSwap",
+            acc_keys=ClaimSwapParams(
+                pair_state=address.get_token_pair_state(
+                    self.MAIN_PROGRAM_ID,
+                    authority,
+                    dex_config.primary_mint,
+                    dex_config.secondary_mint,
+                ),
+                swap_queue=address.get_swap_queue(
+                    self.MAIN_PROGRAM_ID,
+                    authority,
+                    dex_config.primary_mint,
+                    dex_config.secondary_mint,
+                ),
+                program_wallet=address.get_program_wallet(
+                    self.MAIN_PROGRAM_ID,
+                    authority,
+                    dex_config.secondary_mint,
+                    dex_config.primary_mint,
+                ),
+                target_wallet=get_associated_token_address(
+                    dex_config.mint_owner.public_key, dex_config.secondary_mint
+                ),
+            ),
+            data={},
+        )
+
+        return self
+
+    def make_swap_progress(
+        self,
+        dex_config: DexConfig,
+        authority: PublicKey,
+        whirlpool_account: PublicKey,
+        whirlpool_program: PublicKey,
+    ):
+
+        source_mint = dex_config.primary_mint
+        target_mint = dex_config.secondary_mint
+
+        pair_state_pk = address.get_token_pair_state(
+            self.MAIN_PROGRAM_ID,
+            authority,
+            source_mint,
+            target_mint,
+        )
+
+        pair_state_data = Account(public_key=pair_state_pk).get_info(DEX_STATE_LAYOUT)
+        pyth_price_feeds = pair_state_data.pyth_price_feeds
+
+        whirlpool_data = Account(public_key=whirlpool_account).get_info(
+            WHIRLPOOL_STATE_LAYOUT, is_anchor=True
+        )
+
+        token_mint_a = PublicKey(whirlpool_data.token_mint_a)
+        token_mint_b = PublicKey(whirlpool_data.token_mint_b)
+
+        if source_mint == token_mint_a:
+            whirlpool_a_to_b = True
+        elif source_mint == token_mint_b and target_mint == token_mint_a:
+            whirlpool_a_to_b = False
+        else:
+            raise Exception("Invalid whirlpool")
+
+        whirlpool_tick_arrays = address.get_tick_arrays_for_swap(
+            whirlpool_data.tick_current_index,
+            whirlpool_data.tick_spacing,
+            whirlpool_a_to_b,
+            whirlpool_program,
+            whirlpool_account,
+        )
+
+        # for i, tick_acc_pk in enumerate(whirlpool_tick_arrays):
+        #     Account(public_key=tick_acc_pk).get_info(WHIRLPOOL_STATE_LAYOUT, is_anchor=True)
+        #     offset = -i if whirlpool_a_to_b else i
+        #     idx = address.get_start_tick_index(
+        #         whirlpool_data.tick_current_index,
+        #         whirlpool_data.tick_spacing,
+        #         offset,
+        #     )
+        #     assert tick_acc_pk == idx
+
+        self._append_instruction(
+            "MakeSwapProgress",
+            acc_keys=MakeSwapProgressParams(
+                pair_state=address.get_token_pair_state(
+                    self.MAIN_PROGRAM_ID,
+                    authority,
+                    source_mint,
+                    target_mint,
+                ),
+                swap_queue=address.get_swap_queue(
+                    self.MAIN_PROGRAM_ID,
+                    authority,
+                    source_mint,
+                    target_mint,
+                ),
+                source_program_wallet=address.get_program_wallet(
+                    program_id=self.MAIN_PROGRAM_ID,
+                    market=authority,
+                    mint=source_mint,
+                    other_mint=target_mint,
+                ),
+                target_program_wallet=address.get_program_wallet(
+                    program_id=self.MAIN_PROGRAM_ID,
+                    market=authority,
+                    mint=target_mint,
+                    other_mint=source_mint,
+                ),
+                pyth_price_feed1=PublicKey(pyth_price_feeds[0]),
+                pyth_price_feed2=PublicKey(pyth_price_feeds[1]),
+                whirlpool=whirlpool_account,
+                whirlpool_wallet_a=PublicKey(whirlpool_data.token_vault_a),
+                whirlpool_wallet_b=PublicKey(whirlpool_data.token_vault_b),
+                whirlpool_tick_array_0=whirlpool_tick_arrays[0],
+                whirlpool_tick_array_1=whirlpool_tick_arrays[1],
+                whirlpool_tick_array_2=whirlpool_tick_arrays[2],
+                whirlpool_oracle=address.get_oracle(
+                    whirlpool_program, whirlpool_account
+                ),
+                whirlpool_program=whirlpool_program,
+            ),
+            data={},
+        )
+
+        return self

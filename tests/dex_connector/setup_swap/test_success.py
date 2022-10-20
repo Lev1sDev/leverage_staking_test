@@ -23,6 +23,15 @@ def test_success_transaction(
     main_dex_config: DexConfig,
     initialized_token_pair: PublicKey,
 ):
+    """
+    SetupSwap with correct params
+    Given
+        - Initialized token pair state
+    When
+        - Send SetupSwap instruction with correct params
+    Then
+        - Transaction succeed and returned correct signature
+    """
     call(config=main_dex_config, payer=main_test_wallet, authority=dex_authority)
 
 
@@ -32,6 +41,16 @@ def test_check_target_wallet_value_after_setup_swap(
     dex_authority: Keypair,
     main_test_wallet: Keypair,
 ):
+    """
+    Check Swap request after correct swap
+    Given
+        - Initialized token pair state
+    When
+        - Send SetupSwap instruction with correct params
+        - Get Request Swap account info
+    Then
+        - Swap request account has correct swap amount
+    """
     call(config=main_dex_config, payer=main_test_wallet, authority=dex_authority)
 
     swap_queue_pk = address.get_swap_queue(
