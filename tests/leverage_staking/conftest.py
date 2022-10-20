@@ -124,7 +124,7 @@ def check_ls_state_version(
     """
     Check Leveraged Staking program version
     """
-    logger.info(f"Check Leveraged Staking program version is {cfg.program_version}")
+    logger.info(f"Check Leveraged Staking program version is {cfg.ls_program_version}")
 
     ls_keypair = create_ls_state_account(main_test_wallet)
 
@@ -137,5 +137,5 @@ def check_ls_state_version(
 
     account_info = Account(ls_keypair.public_key).get_info(LS_STATE_LAYOUT)
     program_version = bytearray(account_info["program_version"][:-3]).decode()
-    if cfg.program_version != program_version:
+    if cfg.ls_program_version != program_version:
         raise Exception("Incorrect Leveraged Staking program version")
