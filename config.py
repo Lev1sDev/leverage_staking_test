@@ -84,6 +84,7 @@ class LSConfig(BaseConfig):
     ls_program_version = field('LS_PROGRAM_VERSION', provider=EnvironmentProvider())
     ls_program = field('LS_PROGRAM', provider=KeyPairProvider())
     ls_config = field('LS_CONFIG', provider=CredsFileProvider())
+    solend_program = field('SOLEND_PROGRAM', provider=KeyPairProvider())
 
 
 class MainDexConfig(BaseConfig):

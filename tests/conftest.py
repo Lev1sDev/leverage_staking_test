@@ -8,6 +8,7 @@ from typing import (
 )
 
 import pytest
+import toml
 import yaml
 from py.xml import html
 from solana.keypair import Keypair
@@ -18,15 +19,18 @@ from config import (
     cfg,
 )
 from src.dex_connector import address
+from src import entities
 from src.dex_connector.executor import DexConnectorExecutor
 from src.entities import (
     DexConfig,
     DexSettings,
 )
 from src.helpers import (
-    LSbot,
-    Wallet,
+    LSbot
 )
+from src.helpers import Wallet
+from src.leverage_staking import address, LeverageStakingExecutor
+from src.leverage_staking.utils import create_ls_state_account
 
 logger = logging.getLogger(__name__)
 
@@ -96,6 +100,97 @@ def main_test_wallet(main_test_wallet_path: str) -> Keypair:
         json.dump(kp.to_solders().to_bytes_array(), f)
 
     return kp
+
+
+@pytest.fixture(scope="module")
+def init_ls_state_for_feature(
+    ref_keys: entities.ReferentialKeys,
+    strategy_config: entities.LeverageStakingConfigExternal,
+    main_test_wallet: Keypair,
+) -> Keypair:
+    logger.info("Create initialized leveraged staking state")
+
+    ls_keypair = create_ls_state_account(main_test_wallet)
+
+    LeverageStakingExecutor().init(
+        ref_keys=ref_keys,
+        strategy_config=strategy_config,
+        ls_state=ls_keypair.public_key,
+        funder_account=main_test_wallet.public_key,
+    ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
+
+    logger.info(f"Create ls state success: PublicKey: {ls_keypair.public_key}")
+
+    return ls_keypair
+
+
+@pytest.fixture()
+def sol_spl_token_wallet(main_test_wallet: Keypair) -> PublicKey:
+    new_keypair = Keypair()
+    source_transfer_wallet = Keypair()
+    Wallet(keypair=source_transfer_wallet).air_drop_sol(1000)
+    Wallet(keypair=new_keypair).create_native_spl_token_account(
+        main_test_wallet, source_transfer_wallet, (1000000000 * 10)
+    )
+    return new_keypair.public_key
+
+
+@pytest.fixture()
+def txt_sol_spl_token_wallet(
+    init_ls_state_for_feature: Keypair, main_test_wallet: Keypair
+) -> PublicKey:
+    new_keypair = Keypair()
+    mint = address.find_txt_sol_mint(
+        init_ls_state_for_feature.public_key, cfg.ls_program.public_key
+    )
+    Wallet(keypair=new_keypair).create_spl_token_account(main_test_wallet, mint)
+    return new_keypair.public_key
+
+
+@pytest.fixture(scope="session")
+def ls_initialized_token_pair(main_test_wallet: Keypair, main_dex_config: DexConfig):
+    """
+    Initialize main dex token pair
+    As authority and funder used main_test_wallet
+    """
+    DexConnectorExecutor().initialize_pair(
+        main_test_wallet=main_test_wallet.public_key,
+        config=main_dex_config,
+    ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
+
+
+@pytest.fixture(scope="session")
+def ref_keys(
+    main_test_wallet: Keypair, main_test_wallet_path: str
+) -> entities.ReferentialKeys:
+    logger.info("Use initialized leveraged staking config")
+
+    with open(cfg.ls_config) as f:
+        data = toml.load(f)["ref_keys"]
+        keys = entities.ReferentialKeys(**{k: PublicKey(v) for k, v in data.items()})
+
+    logger.info(
+        f"Referential Keys config:\n{json.dumps(keys.as_dict(), sort_keys=True, indent=4)}"
+    )
+
+    return keys
+
+
+@pytest.fixture(scope="session")
+def strategy_config() -> entities.LeverageStakingConfigExternal:
+    with open(cfg.ls_config) as f:
+        data = toml.load(f)["strategy_config"]
+        return entities.LeverageStakingConfigExternal(
+            ltv_low=data["ltv_low"],
+            ltv_high=data["ltv_high"],
+            ltv_max=data["ltv_max"],
+            profit_percent=data["profit_percent"],
+            deposit_fee=data["deposit_fee"],
+            profit_calc_interval=data["profit_calc_interval"],
+            swap_max_price_impact=data["swap_max_price_impact"],
+            gas_refill_max_rate=data["gas_refill_max_rate"],
+            max_pool_value=data["max_pool_value"],
+        )
 
 
 @pytest.fixture(scope="session")

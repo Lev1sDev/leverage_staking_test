@@ -3,10 +3,10 @@ from borsh_construct import (
     U8,
     U32,
     U64,
-    Bool,
     CStruct,
     Enum,
     Vec,
+    Bool,
 )
 from spl.token._layouts import (  # noqa
     ACCOUNT_LAYOUT as SPL_TOKEN_ACCOUNT_LAYOUT,
@@ -57,6 +57,29 @@ CONTRACT_LAYOUT = Enum(
     "ResetProfitCalculator",
     "ClaimReward" / claim_reward,
     enum_name="LeveragedStakingInstruction",
+)
+
+SOLEND_LAYOUT = Enum(
+    "InitLendingMarket" / CStruct("owner" / PUB_KEY_TYPE, "quote_currency" / PUB_KEY_TYPE),
+    "SetLendingMarketOwner",
+    "InitReserve",
+    "RefreshReserve",
+    "DepositReserveLiquidity" / CStruct("liquidity_amount" / U64),
+    "RedeemReserveCollateral",
+    "InitObligation",
+    "RefreshObligation",
+    "DepositObligationCollateral",
+    "WithdrawObligationCollateral",
+    "BorrowObligationLiquidity" / CStruct("liquidity_amount" / U64),
+    "RepayObligationLiquidity" / CStruct("liquidity_amount" / U64),
+    "LiquidateObligation" / CStruct("liquidity_amount" / U64),
+    "FlashLoan",
+    "DepositReserveLiquidityAndObligationCollateral" / CStruct("liquidity_amount" / U64),
+    "WithdrawObligationCollateralAndRedeemReserveLiquidity",
+    "UpdateReserveConfig",
+    "FlashBorrowReserveLiquidity",
+    "FlashRepayReserveLiquidity",
+    enum_name="LendingInstruction",
 )
 
 keys = CStruct(  # size
@@ -179,7 +202,7 @@ reserve_liquidity = CStruct(
 reserve_collateral = CStruct(
     "mint_pubkey" / PUB_KEY_TYPE,
     "mint_total_supply" / U64,
-    "supply_pubkey" / PUB_KEY_TYPE,
+    "supply_pubkey" / PUB_KEY_TYPE
 )
 
 reserve_fees = CStruct(
@@ -211,4 +234,31 @@ RESERVE_LAYOUT = CStruct(
     "liquidity" / reserve_liquidity,
     "collateral" / reserve_collateral,
     "config" / reserve_config,
+
+)
+
+obligation_collateral = CStruct(
+    "deposit_reserve" / PUB_KEY_TYPE,
+    "deposited_amount" / U64,
+    "market_value" / U64,
+)
+
+obligation_liquidity = CStruct(
+    "borrow_reserve" / PUB_KEY_TYPE,
+    "cumulative_borrow_rate_wads" / U64,
+    "borrowed_amount_wads" / U64,
+    "market_value" / U64,
+)
+
+OBLIGATION_LAYOUT = CStruct(
+    "version" / U8,
+    "last_update" / last_update,
+    "lending_market" / PUB_KEY_TYPE,
+    "owner" / PUB_KEY_TYPE,
+    "deposits" / Vec(obligation_collateral),
+    "borrows" / Vec(obligation_liquidity),
+    "deposited_value" / U64,
+    "borrowed_value" / U64,
+    "allowed_borrow_value" / U64,
+    "unhealthy_borrow_value" / U64,
 )

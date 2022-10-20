@@ -1,14 +1,11 @@
 import json
 import logging
-import os
 import re
 import subprocess
-import time
 
 import spl.token.instructions as spl_token
-import toml
 from borsh_construct import CStruct
-from solana import system_program
+from solana import system_program, sysvar
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
 from solana.rpc.api import Client
@@ -17,27 +14,24 @@ from solana.rpc.types import (
     RPCResponse,
     TxOpts,
 )
-from solana.transaction import Transaction
+from solana.transaction import Transaction, AccountMeta, TransactionInstruction
 from solana.utils.helpers import decode_byte_string
 from spl.token import constants as spl_constants
 from spl.token._layouts import MINT_LAYOUT
 from spl.token.client import Token
 from spl.token.constants import WRAPPED_SOL_MINT
 
-from config import (
-    CREDS_DIR,
-    cfg,
-)
+from config import cfg
 
 from . import utils
+from .leverage_staking.layout import SOLEND_LAYOUT
 
 logger = logging.getLogger(__name__)
 
 
 class SolanaClientMixin:
     def __init__(self):
-        self.validator = cfg.validator
-        self.client = Client(self.validator)
+        self.client = Client(cfg.validator)
 
 
 class Wallet(SolanaClientMixin):
@@ -213,7 +207,7 @@ class Account(SolanaClientMixin):
 
         return self.client.send_transaction(tnx, payer, self.keypair)
 
-    def get_info(self, schema, is_anchor: bool = False):
+    def get_info(self, schema):
         """
         Get account info from solana and parse by current schema
         """
@@ -222,23 +216,14 @@ class Account(SolanaClientMixin):
         client = Client(cfg.validator)
         resp = client.get_account_info(self.public_key)
 
-        data = self.__parse_account_data(resp, schema, is_anchor)
+        data = self.__parse_account_data(resp, schema)
 
-        logger.debug(
-            f"Parsed account data:\n {json.dumps(data, indent=4, default=str)}"
-        )
+        logger.info(f"Parsed account data:\n {json.dumps(data, indent=4, default=str)}")
 
         return data
 
-    def __parse_account_data(self, resp: RPCResponse, schema: CStruct, is_anchor: bool):
-        try:
-            b58decoded = decode_byte_string(resp["result"]["value"]["data"][0])
-            if is_anchor:
-                # remove anchor account descriptor
-                b58decoded = bytearray(b58decoded)[8:]
-        except TypeError:
-            raise ValueError(f"Account not found")
-
+    def __parse_account_data(self, resp: RPCResponse, schema: CStruct):
+        b58decoded = decode_byte_string(resp["result"]["value"]["data"][0])
         return schema.parse(b58decoded)
 
 
@@ -392,6 +377,11 @@ class Solend(SolanaClientMixin):
     def __init__(self, program_id: PublicKey):
         super().__init__()
         self.program_id = program_id
+        self.__client = Client(cfg.validator)
+
+    def __get_recent_blockhash(self):
+        response = self.__client.get_recent_blockhash()
+        return response["result"]["value"]["blockhash"]
 
     @utils.retry_fn(max_retries=2)
     def setup_lending_market(
@@ -511,78 +501,76 @@ class Solend(SolanaClientMixin):
 
             return PublicKey(parsed_pk)
 
-
-class LSbot(SolanaClientMixin):
-    def __init__(
+    def refresh_reserve(
         self,
-        ls_bot_mock_path: str,
-        ls_program_id: Keypair,
-        gas_wallet_path: str,
-        whirpool_id: Keypair,
-        whirpool_pool: PublicKey,
-        main_test_wallet_path: str,
+        fee_payer: Keypair,
+        reserve: PublicKey,
+        reserve_liquidity_oracle: PublicKey,
+        reserve_liquidity_switchboard_oracle: PublicKey
     ):
-        super().__init__()
-        self.ls_bot_mock_path = ls_bot_mock_path
-        self.ls_program_id = ls_program_id.public_key
-        self.gas_keypair = gas_wallet_path
-        self.whirpool_id = whirpool_id.public_key
-        self.whirpool_pool = whirpool_pool
-        self.main_test_wallet_path = main_test_wallet_path
-        self.log_config = os.path.join(CREDS_DIR, "logging_settings.toml")
-        self.output = os.path.join(CREDS_DIR, "lsbot_output.txt")
-        self.__process = None
-
-    def kill(self):
-        logger.info(f"Killing lsbot")
-        self.__process.kill()
-        self.__process.wait()
-        self.__process = None
-
-    def run(self, ls_state: PublicKey):
-        logger.info(f"Start lsbot")
-
-        with open(self.log_config) as f:
-            log_file_path = toml.load(f)["log_file"]
-            if os.path.exists(log_file_path):
-                os.remove(log_file_path)
-
-        process = subprocess.Popen(
-            [
-                self.ls_bot_mock_path,
-                f"--program-id",
-                f"{self.ls_program_id}",
-                "-u",
-                f"{self.validator}",
-                f"-k",
-                f"{self.gas_keypair}",
-                f"--log-config",
-                f"{self.log_config}",
-                f"--state",
-                f"{ls_state}",
-                f"--whirlpool-id",
-                f"{self.whirpool_id}",
-                f"--whirlpool-pool",
-                f"{self.whirpool_pool}",
-                f"--uer-period",
-                f"10",
-                f"--test-wallets-authority",
-                f"{self.main_test_wallet_path}",
-            ],
-            stdout=subprocess.DEVNULL,
+        instruction = getattr(SOLEND_LAYOUT.enum, "RefreshReserve")
+        data = {}
+        data = SOLEND_LAYOUT.build(instruction(**data))
+        acc_keys = [
+            AccountMeta(reserve, is_writable=True, is_signer=False),
+            AccountMeta(reserve_liquidity_oracle, is_writable=False, is_signer=False),
+            AccountMeta(reserve_liquidity_switchboard_oracle, is_writable=False, is_signer=False),
+            AccountMeta(sysvar.SYSVAR_CLOCK_PUBKEY, is_writable=False, is_signer=False),
+        ]
+        instruction = TransactionInstruction(
+                keys=acc_keys,
+                program_id=self.program_id,
+                data=data,
         )
-        time.sleep(5)
-        poll = process.poll()
-        if poll is not None:
-            raise Exception(f"Starting lsbot failed, exit code: {poll}")
-        self.__process = process
-        logger.info(f"Success starting lsbot, process id: {self.__process.pid}")
+        transaction = Transaction(
+            fee_payer=fee_payer.public_key,
+            recent_blockhash=self.__get_recent_blockhash(),
+            instructions=[instruction, ],
+        )
 
-    def restart(self, ls_state: PublicKey):
-        logger.info(f"Restarting lsbot")
-        self.kill()
-        self.run(ls_state)
+        resp = self.__client.send_transaction(
+            transaction,
+            fee_payer,
+            opts=TxOpts(skip_confirmation=False, preflight_commitment=Finalized),
+        )
+        return resp
 
-    @property
-    def is_sleep(self):
-        return self.__process is None
+    def refresh_obligation(
+        self,
+        fee_payer: Keypair,
+        obligation: PublicKey,
+        deposit_reserve: PublicKey = None,
+        borrow_reserve: PublicKey = None,
+    ):
+        instruction = getattr(SOLEND_LAYOUT.enum, "RefreshObligation")
+        data = {}
+        data = SOLEND_LAYOUT.build(instruction(**data))
+        acc_keys = [
+            AccountMeta(obligation, is_writable=True, is_signer=False),
+            AccountMeta(sysvar.SYSVAR_CLOCK_PUBKEY, is_writable=False, is_signer=False),
+        ]
+        if deposit_reserve:
+            acc_keys.append(
+                AccountMeta(deposit_reserve, is_writable=False, is_signer=False),
+            )
+        if borrow_reserve:
+            acc_keys.append(
+                AccountMeta(borrow_reserve, is_writable=False, is_signer=False),
+            )
+        instruction = TransactionInstruction(
+            keys=acc_keys,
+            program_id=self.program_id,
+            data=data,
+        )
+        transaction = Transaction(
+            fee_payer=fee_payer.public_key,
+            recent_blockhash=self.__get_recent_blockhash(),
+            instructions=[instruction, ],
+        )
+
+        resp = self.__client.send_transaction(
+            transaction,
+            fee_payer,
+            opts=TxOpts(skip_confirmation=False, preflight_commitment=Finalized),
+        )
+        return resp
