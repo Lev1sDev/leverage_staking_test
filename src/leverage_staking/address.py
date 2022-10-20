@@ -14,6 +14,8 @@ CST_SOL_WALLET_SEED = b"4CSW"
 TXT_SOL_WALLET_SEED = b"5TXW"
 UNWRAP_SOL_WALLET_SEED = b"6UNW"
 OBLIGATION_SEED = b"7OBL"
+MINT_AUTHORITY = b"mint_authority"
+RESERVE_ACCOUNT = b"reserve_account"
 
 
 def find_txt_sol_mint(ls_state: PublicKey, program_id: PublicKey) -> PublicKey:
@@ -103,6 +105,20 @@ def find_dex_connector_wallet(
     other_mint: PublicKey,
 ) -> PublicKey:
     return get_program_wallet(dex_connector_id, dex_con_setup_owner, mint, other_mint)
+
+
+def find_st_sol_mint_authority(
+    lido_state: PublicKey, lido_program: PublicKey
+) -> PublicKey:
+    return PublicKey.find_program_address(
+        [bytes(lido_state), MINT_AUTHORITY], lido_program
+    )[0]
+
+
+def find_lido_reserve(lido_state: PublicKey, lido_program: PublicKey) -> PublicKey:
+    return PublicKey.find_program_address(
+        [bytes(lido_state), RESERVE_ACCOUNT], lido_program
+    )[0]
 
 
 def find_unwrap_sol_wallet(ls_state: PublicKey, program_id: PublicKey) -> PublicKey:

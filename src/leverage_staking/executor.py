@@ -16,6 +16,7 @@ from src.leverage_staking.entities import (
     ClaimWithdrawParams,
     ComputeBudgetParams,
     DepositParams,
+    DepositToLidoParams,
     InitContractParams,
     RebalanceParams,
     ReferentialKeysParams,
@@ -308,6 +309,27 @@ class LeverageStakingExecutor(BaseExecutor):
                 program_id=self.MAIN_PROGRAM_ID,
                 initialized_token_pair=initialized_token_pair,
                 dex_con_setup_owner=dex_con_setup_owner,
+            ),
+            data={},
+        )
+
+        return self
+
+    def deposit_to_lido(
+        self,
+        ls_state: PublicKey,
+        ref_keys: ReferentialKeys,
+    ):
+        """
+        Deposits SOL from contract managed wallet to Lido.
+        @param ls_state:
+        @param ref_keys:
+        :return:
+        """
+        self._append_instruction(
+            instruction_name="DepositToLido",
+            acc_keys=DepositToLidoParams(
+                ls_state=ls_state, ref_keys=ref_keys, program_id=self.MAIN_PROGRAM_ID
             ),
             data={},
         )
