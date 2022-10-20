@@ -13,6 +13,7 @@ from src.entities import (
 from src.executor import BaseExecutor
 from src.leverage_staking import entities
 from src.leverage_staking.entities import (
+    CancelSwapParams,
     ClaimWithdrawParams,
     ComputeBudgetParams,
     DepositParams,
@@ -348,6 +349,39 @@ class LeverageStakingExecutor(BaseExecutor):
         self._append_instruction(
             instruction_name="ComputeBudget",
             acc_keys=ComputeBudgetParams(ls_state=ls_state),
+            data={},
+        )
+
+        return self
+
+    def cancel_swap(
+        self,
+        ls_state: PublicKey,
+        ref_keys: ReferentialKeys,
+        initialized_token_pair: PublicKey,
+        dex_con_setup_owner: PublicKey,
+        authority: PublicKey,
+    ):
+        """
+        Cancels current stSOL->SOL swap operation.
+        @param ls_state:
+        @param ref_keys:
+        @param initialized_token_pair:
+        @param dex_con_setup_owner:
+        @param authority
+        :return:
+        """
+
+        self._append_instruction(
+            instruction_name="CancelSwap",
+            acc_keys=CancelSwapParams(
+                ls_state=ls_state,
+                ref_keys=ref_keys,
+                program_id=self.MAIN_PROGRAM_ID,
+                initialized_token_pair=initialized_token_pair,
+                dex_con_setup_owner=dex_con_setup_owner,
+                authority=authority,
+            ),
             data={},
         )
 

@@ -404,6 +404,57 @@ class SwapAndPayParams(AccountKeysStructure):
 
 
 @dataclass
+class CancelSwapParams(AccountKeysStructure):
+    ls_state: PublicKey
+    ref_keys: ReferentialKeys
+    program_id: PublicKey
+    initialized_token_pair: PublicKey
+    dex_con_setup_owner: PublicKey
+    authority: PublicKey
+
+    def as_account_keys(self) -> List[AccountMeta]:
+        ref_keys = self.ref_keys
+        st_sol_swap_queue = address.find_st_sol_to_sol_swap_queue(
+            self.dex_con_setup_owner, ref_keys.dex_connector_id, ref_keys.st_sol_mint
+        )
+        st_sol_dex_con_wallet = address.find_dex_connector_wallet(
+            self.dex_con_setup_owner,
+            ref_keys.dex_connector_id,
+            cfg.dex_primary_mint,
+            cfg.dex_secondary_mint,
+        )
+        sol_dex_con_wallet = address.find_dex_connector_wallet(
+            self.dex_con_setup_owner,
+            ref_keys.dex_connector_id,
+            cfg.dex_secondary_mint,
+            cfg.dex_primary_mint,
+        )
+        operational_authority = address.find_operational_authority(
+            self.ls_state, self.program_id
+        )
+        st_sol_wallet = address.find_st_sol_wallet(self.ls_state, self.program_id)
+        spl_token_sol_wallet = address.find_spl_token_sol_wallet(
+            self.ls_state, self.program_id
+        )
+        return [
+            AccountMeta(self.ls_state, is_writable=True, is_signer=False),
+            AccountMeta(spl_token_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(ref_keys.profit_wallet, is_writable=True, is_signer=False),
+            AccountMeta(self.initialized_token_pair, is_writable=True, is_signer=False),
+            AccountMeta(st_sol_swap_queue, is_writable=True, is_signer=False),
+            AccountMeta(st_sol_dex_con_wallet, is_writable=True, is_signer=False),
+            AccountMeta(sol_dex_con_wallet, is_writable=True, is_signer=False),
+            AccountMeta(st_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(self.authority, is_writable=False, is_signer=True),
+            AccountMeta(operational_authority, is_writable=False, is_signer=False),
+            AccountMeta(ref_keys.dex_connector_id, is_writable=False, is_signer=False),
+            AccountMeta(
+                spl_constants.TOKEN_PROGRAM_ID, is_writable=False, is_signer=False
+            ),
+        ]
+
+
+@dataclass
 class ComputeBudgetParams(AccountKeysStructure):
     ls_state: PublicKey
 
