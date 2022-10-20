@@ -13,16 +13,18 @@ from src.entities import (
 from src.executor import BaseExecutor
 from src.leverage_staking import entities
 from src.leverage_staking.entities import (
+    CancelSwapParams,
     ClaimWithdrawParams,
     ComputeBudgetParams,
     DepositParams,
+    DepositToLidoParams,
     InitContractParams,
+    RebalanceParams,
     ReferentialKeysParams,
     SetConfigParams,
     SetupWithdrawParams,
+    SwapAndPayParams,
     UpdateExchangeRateParams,
-    RebalanceParams,
-    CancelSwapParams,
 )
 from src.leverage_staking.layout import CONTRACT_LAYOUT
 
@@ -284,16 +286,66 @@ class LeverageStakingExecutor(BaseExecutor):
 
         return self
 
+    def swap_and_pay(
+        self,
+        ls_state: PublicKey,
+        ref_keys: ReferentialKeys,
+        initialized_token_pair: PublicKey,
+        dex_con_setup_owner: PublicKey,
+    ):
+        """
+        Swaps stSOLs through DEX connector. Pays to Texture and the Bot.
+        @param ls_state:
+        @param ref_keys:
+        @param initialized_token_pair:
+        @param dex_con_setup_owner:
+        :return:
+        """
+
+        self._append_instruction(
+            instruction_name="SwapAndPay",
+            acc_keys=SwapAndPayParams(
+                ls_state=ls_state,
+                ref_keys=ref_keys,
+                program_id=self.MAIN_PROGRAM_ID,
+                initialized_token_pair=initialized_token_pair,
+                dex_con_setup_owner=dex_con_setup_owner,
+            ),
+            data={},
+        )
+
+        return self
+
+    def deposit_to_lido(
+        self,
+        ls_state: PublicKey,
+        ref_keys: ReferentialKeys,
+    ):
+        """
+        Deposits SOL from contract managed wallet to Lido.
+        @param ls_state:
+        @param ref_keys:
+        :return:
+        """
+        self._append_instruction(
+            instruction_name="DepositToLido",
+            acc_keys=DepositToLidoParams(
+                ls_state=ls_state, ref_keys=ref_keys, program_id=self.MAIN_PROGRAM_ID
+            ),
+            data={},
+        )
+
+        return self
+
     def compute_budget(
-            self,
-            ls_state: PublicKey,
+        self,
+        ls_state: PublicKey,
     ):
         """
         Send it in one transaction with Rebalance to increase compute budget.
         @param ls_state:
         :return:
         """
-
         self._append_instruction(
             instruction_name="ComputeBudget",
             acc_keys=ComputeBudgetParams(ls_state=ls_state),
@@ -303,12 +355,12 @@ class LeverageStakingExecutor(BaseExecutor):
         return self
 
     def cancel_swap(
-            self,
-            ls_state: PublicKey,
-            ref_keys: ReferentialKeys,
-            initialized_token_pair: PublicKey,
-            dex_con_setup_owner: PublicKey,
-            authority: PublicKey,
+        self,
+        ls_state: PublicKey,
+        ref_keys: ReferentialKeys,
+        initialized_token_pair: PublicKey,
+        dex_con_setup_owner: PublicKey,
+        authority: PublicKey,
     ):
         """
         Cancels current stSOL->SOL swap operation.
@@ -328,10 +380,9 @@ class LeverageStakingExecutor(BaseExecutor):
                 program_id=self.MAIN_PROGRAM_ID,
                 initialized_token_pair=initialized_token_pair,
                 dex_con_setup_owner=dex_con_setup_owner,
-                authority=authority
+                authority=authority,
             ),
             data={},
         )
 
         return self
-

@@ -34,7 +34,7 @@ def test_no_swap_requests(
                 ref_keys=ref_keys,
                 initialized_token_pair=ls_initialized_token_pair,
                 dex_con_setup_owner=main_test_wallet.public_key,
-                authority=main_test_wallet.public_key
+                authority=main_test_wallet.public_key,
             )
             .execute(
                 fee_payer=main_test_wallet.public_key,

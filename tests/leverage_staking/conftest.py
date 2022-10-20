@@ -8,13 +8,13 @@ from solana.publickey import PublicKey
 
 from config import cfg
 from src import entities
+from src.dex_connector import address as dex_address
 from src.dex_connector.executor import DexConnectorExecutor
 from src.entities import DexConfig
 from src.helpers import (
     Account,
     Wallet,
 )
-from src.dex_connector import address as dex_address
 from src.leverage_staking import (
     LeverageStakingExecutor,
     address,
