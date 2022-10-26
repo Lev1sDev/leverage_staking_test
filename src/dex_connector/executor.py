@@ -132,7 +132,7 @@ class DexConnectorExecutor(BaseExecutor):
 
     def setup_swap(
         self,
-        amount: int,
+        amount: float,
         price_impact: float,
         config: DexConfig,
         source_wallet: PublicKey,

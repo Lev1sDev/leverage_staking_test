@@ -1,3 +1,4 @@
+import math
 from typing import Tuple
 
 from solana.publickey import PublicKey
@@ -79,9 +80,7 @@ def get_program_wallet(
 
 def get_start_tick_index(tick_index: int, tick_spacing: int, offset: int) -> float:
     denumerator = tick_spacing * TICK_ARRAY_SIZE
-    real_index = tick_index / denumerator + (
-        -1 if tick_index % denumerator != 0 & tick_index < 0 else 0
-    )
+    real_index = math.floor(tick_index / denumerator)
     start_tick_index = (real_index + offset) * tick_spacing * TICK_ARRAY_SIZE
     ticks_in_array = TICK_ARRAY_SIZE * tick_spacing
     min_tick_index = MIN_TICK_INDEX - (

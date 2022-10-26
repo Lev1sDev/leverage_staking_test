@@ -13,7 +13,7 @@ def call(
     config: DexConfig,
     authority: Keypair,
     payer: Keypair,
-    amount: int = 10,
+    amount: float = 10,
     price_impact: int = 1,
 ):
     logger.info("Get spl source wallet by first mint from dex_config")

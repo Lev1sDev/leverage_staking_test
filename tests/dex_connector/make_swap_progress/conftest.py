@@ -7,50 +7,47 @@ from spl.token.instructions import get_associated_token_address
 
 from config import cfg
 from src.dex_connector import address
+from src.dex_connector.executor import DexConnectorExecutor
 from src.dex_connector.layout import SWAP_QUEUE_LAYOUT
+from src.entities import DexConfig
 from src.helpers import Account
 
 logger = logging.getLogger(__name__)
 
 
 def make_full_swap(
-    self,
-    source_mint: PublicKey,
-    target_mint: PublicKey,
+    dex_config: DexConfig,
     authority: PublicKey,
-    whirlpool_account: PublicKey,
-    whirlpool_program: PublicKey,
     payer: Keypair,
     step_timeout: int = 5,  # in seconds
 ):
     logger.info("Get spl source wallet by first mint from dex_config")
     source_wallet = get_associated_token_address(
-        cfg.mint_owner.public_key, cfg.primary_mint
+        dex_config.mint_owner.public_key, dex_config.primary_mint
     )
     logger.info("Get spl target wallet by second mint from dex_config")
     target_wallet = get_associated_token_address(
-        cfg.mint_owner.public_key, cfg.secondary_mint
+        dex_config.mint_owner.public_key, dex_config.secondary_mint
     )
 
     logger.info(f"Start full swap for wallets: {source_wallet} and {target_wallet}")
 
     swap_queue_pk = address.get_swap_queue(
-        program_id=self.MAIN_PROGRAM_ID,
-        source_mint=source_mint,
-        target_mint=target_mint,
+        program_id=cfg.dex_program.public_key,
+        source_mint=dex_config.primary_mint,
+        target_mint=dex_config.secondary_mint,
         market=authority,
     )
 
     while True:
-
+        executor = DexConnectorExecutor()
         logger.info(f"Run make swap progress for queue: {swap_queue_pk}")
 
-        self.make_swap_progress(
-            source_mint=source_mint,
-            target_mint=target_mint,
+        executor.make_swap_progress(
+            dex_config=dex_config,
             authority=authority,
-            whirlpool_account=whirlpool_account,
-            whirlpool_program=whirlpool_program,
+            whirlpool_account=cfg.dex_whirlpool_account,
+            whirlpool_program=cfg.dex_whirlpool_program.public_key,
         ).execute(fee_payer=payer.public_key, signers=[payer])
 
         logger.info(f"Check swap progress for queue: {swap_queue_pk}")

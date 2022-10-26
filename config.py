@@ -90,8 +90,8 @@ class MainDexConfig(BaseConfig):
     dex_configs = field('DEX_CONFIGS', provider=CredsFileProvider())
     dex_program = field('DEX_PROGRAM', provider=KeyPairProvider())
 
-    dex_primary_mint = field('DEX_PRIMARY_MINT', provider=PublicKeyFromFileProvider())
-    dex_secondary_mint = PublicKey("So11111111111111111111111111111111111111112")
+    dex_primary_mint = field('DEX_PRIMARY_MINT', provider=PublicKeyProvider())
+    dex_secondary_mint = field('DEX_SECONDARY_MINT', provider=PublicKeyProvider())
 
     dex_primary_pyth_feed = field('DEX_PRIMARY_PYTH_FEED', provider=PublicKeyFromFileProvider())
     dex_secondary_pyth_feed = field('DEX_SECONDARY_PYTH_FEED', provider=PublicKeyFromFileProvider())

@@ -9,8 +9,10 @@ def call(
     config: DexConfig,
     authority: Keypair,
     payer: Keypair,
+    with_setup_swap: bool = True
 ):
-    setup_swap_call(config=config, authority=authority, payer=payer)
+    if with_setup_swap:
+        setup_swap_call(config=config, authority=authority, payer=payer)
 
     DexConnectorExecutor().claim_swap(
         dex_config=config,

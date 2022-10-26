@@ -1,5 +1,6 @@
 import abc
 import copy
+import json
 from dataclasses import dataclass
 from typing import List
 
@@ -118,6 +119,9 @@ class DexSettings(DataStructure):
     def get_dex_index(self) -> int:
         return {"Unknown": 0, "Orca": 1}[self.dex_id]
 
+    def as_log_info(self):
+        return json.dumps(vars(self), sort_keys=True, indent=4)
+
 
 @dataclass
 class DexConfig(DataStructure):
@@ -137,3 +141,16 @@ class DexConfig(DataStructure):
             "secondary_pyth_feed": bytes(self.secondary_pyth_feed),
             "dex_configs": [el.as_dict() for el in self.dex_settings],
         }
+
+    def as_log_info(self):
+        return json.dumps(
+            {
+                "primary_mint": str(self.primary_mint),
+                "secondary_mint": str(self.secondary_mint),
+                "primary_pyth_feed": str(self.primary_pyth_feed),
+                "secondary_pyth_feed": str(self.secondary_pyth_feed),
+                "dex_configs": [el.__str__() for el in self.dex_settings],
+            },
+            sort_keys=True,
+            indent=4,
+        )
