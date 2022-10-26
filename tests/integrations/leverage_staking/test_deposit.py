@@ -10,24 +10,26 @@ from src import entities
 from src.helpers import Account, Solend
 from src.leverage_staking import address
 from src.leverage_staking.layout import (
-    SPL_TOKEN_ACCOUNT_LAYOUT, LS_STATE_LAYOUT, OBLIGATION_LAYOUT, RESERVE_LAYOUT
+    SPL_TOKEN_ACCOUNT_LAYOUT, LS_STATE_LAYOUT, OBLIGATION_LAYOUT, RESERVE_LAYOUT,
+    REBALANCE_STATE_LAYOUT
 )
-from tests.integrations.conftest import (
+from tests.integrations.leverage_staking.conftest import (
     call_deposit_instruction,
     call_rebalance_and_compute_budget_instruction,
     call_deposit_to_lido_instruction
 )
+from tests.utils import check_rebalance_state_status
 
 logger = logging.getLogger(__name__)
 
 
 def test_success_deposit_transaction(
-    ref_keys: entities.ReferentialKeys,
-    main_test_wallet: Keypair,
-    txt_sol_spl_token_wallet: PublicKey,
-    sol_spl_token_wallet: PublicKey,
-    init_ls_state_for_feature: Keypair,
-    ls_initialized_token_pair: PublicKey,
+        ref_keys: entities.ReferentialKeys,
+        main_test_wallet: Keypair,
+        txt_sol_spl_token_wallet: PublicKey,
+        sol_spl_token_wallet: PublicKey,
+        init_ls_state_for_feature: Keypair,
+        ls_initialized_token_pair: PublicKey,
 ):
     """
     Check success deposit transaction
@@ -88,15 +90,58 @@ def test_success_deposit_transaction(
         main_test_wallet=main_test_wallet,
         ls_state=init_ls_state_for_feature,
     )
+
+    assert check_rebalance_state_status(init_ls_state_for_feature.public_key, "Initial")
+
     call_deposit_to_lido_instruction(
         ref_keys=ref_keys,
         ls_state=init_ls_state_for_feature,
         main_test_wallet=main_test_wallet
     )
+
+    assert check_rebalance_state_status(
+        init_ls_state_for_feature.public_key, "NeedSolendDeposit"
+    )
+
     call_rebalance_and_compute_budget_instruction(
+        trace_id=0,
         ref_keys=ref_keys,
         ls_state=init_ls_state_for_feature,
         main_test_wallet=main_test_wallet
+    )
+
+    assert check_rebalance_state_status(
+        init_ls_state_for_feature.public_key, "Active"
+    )
+
+    logger.info("1st Leverage increase cycle")
+    call_rebalance_and_compute_budget_instruction(
+        trace_id=1,
+        ref_keys=ref_keys,
+        ls_state=init_ls_state_for_feature,
+        main_test_wallet=main_test_wallet
+    )
+    assert check_rebalance_state_status(
+        init_ls_state_for_feature.public_key, "NeedLidoDeposit"
+    )
+
+    call_deposit_to_lido_instruction(
+        ref_keys=ref_keys,
+        ls_state=init_ls_state_for_feature,
+        main_test_wallet=main_test_wallet
+    )
+    assert check_rebalance_state_status(
+        init_ls_state_for_feature.public_key, "NeedSolendDeposit"
+    )
+
+    call_rebalance_and_compute_budget_instruction(
+        trace_id=2,
+        ref_keys=ref_keys,
+        ls_state=init_ls_state_for_feature,
+        main_test_wallet=main_test_wallet
+    )
+    assert check_rebalance_state_status(
+        init_ls_state_for_feature.public_key, "Active"
     )
 
     ls_state = Account(init_ls_state_for_feature.public_key).get_info(LS_STATE_LAYOUT)
@@ -104,7 +149,8 @@ def test_success_deposit_transaction(
     ltv_high = ls_state["ltv_high"] / (10 ** 9)
     ltv_low = ls_state["ltv_low"] / (10 ** 9)
 
-    obligation_info = Account(obligation).get_info(OBLIGATION_LAYOUT)
+    obligation_info = Account(obligation).get_info(
+        OBLIGATION_LAYOUT)
     borrow = obligation_info["borrowed_value"]
     loan = obligation_info["deposited_value"]
 
@@ -133,6 +179,3 @@ def test_success_deposit_transaction(
 
     logger.info("Check LTV health")
     assert ltv_high > (borrow / loan) > ltv_low
-
-
-

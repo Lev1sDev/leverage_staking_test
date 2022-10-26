@@ -7,12 +7,16 @@ from borsh_construct import (
     Enum,
     Vec,
     Bool,
+    U128
 )
+
 from spl.token._layouts import (  # noqa
     ACCOUNT_LAYOUT as SPL_TOKEN_ACCOUNT_LAYOUT,
 )
 
 PUB_KEY_TYPE = U8[32]
+DECIMAL = U128
+
 
 ref_keys_params = CStruct(
     "pyth_st_sol_price" / PUB_KEY_TYPE,
@@ -80,6 +84,24 @@ SOLEND_LAYOUT = Enum(
     "FlashBorrowReserveLiquidity",
     "FlashRepayReserveLiquidity",
     enum_name="LendingInstruction",
+)
+
+REBALANCE_STATE_LAYOUT = Enum(
+    "Initial",
+    "Active",
+    "NeedLidoDeposit",
+    "NeedSolendDeposit",
+    "NeedSolendWithdrawForGas",
+    "NeedRepay",
+    "NeedSwap",
+    "NeedSwapForWithdraw",
+    "NeedSwapForProfitTaking",
+    "NeedSwapForGas",
+    "AwaitSwap",
+    "AwaitSwapForWithdraw",
+    "AwaitSwapForGas",
+    "AwaitSwapForProfitTaking",
+    enum_name="RebalanceState"
 )
 
 keys = CStruct(  # size
@@ -237,28 +259,20 @@ RESERVE_LAYOUT = CStruct(
 
 )
 
-obligation_collateral = CStruct(
-    "deposit_reserve" / PUB_KEY_TYPE,
-    "deposited_amount" / U64,
-    "market_value" / U64,
-)
-
-obligation_liquidity = CStruct(
-    "borrow_reserve" / PUB_KEY_TYPE,
-    "cumulative_borrow_rate_wads" / U64,
-    "borrowed_amount_wads" / U64,
-    "market_value" / U64,
-)
-
 OBLIGATION_LAYOUT = CStruct(
     "version" / U8,
     "last_update" / last_update,
     "lending_market" / PUB_KEY_TYPE,
     "owner" / PUB_KEY_TYPE,
-    "deposits" / obligation_collateral,
-    "borrows" / obligation_liquidity,
-    "deposited_value" / U64,
-    "borrowed_value" / U64,
-    "allowed_borrow_value" / U64,
-    "unhealthy_borrow_value" / U64,
+    "deposited_value" / DECIMAL,
+    "borrowed_value" / DECIMAL,
+    "allowed_borrow_value" / DECIMAL,
+    "unhealthy_borrow_value" / DECIMAL,
+    "padding" / U8[64],
+    "deposits_len" / U8,
+    "borrowed_len" / U8,
+    # OBLIGATION_COLLATERAL_LEN + (
+    # OBLIGATION_LIQUIDITY_LEN * (MAX_OBLIGATION_RESERVES - 1)
+    # )
+    "data_flat" / U8[88 + (112 * (10 - 1))],
 )

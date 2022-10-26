@@ -68,12 +68,13 @@ def call_deposit_to_lido_instruction(
 
 
 def call_rebalance_and_compute_budget_instruction(
+    trace_id: int,
     ref_keys: entities.ReferentialKeys,
     main_test_wallet: Keypair,
     ls_state: Keypair,
 ):
     """
-    Call instruction Rebalance
+    Call instruction Rebalance and ComputeBudget
     """
     sol_reserve = Account(public_key=ref_keys.solend_sol_reserve).get_info(
         RESERVE_LAYOUT
@@ -103,6 +104,9 @@ def call_rebalance_and_compute_budget_instruction(
 
     result = (
         LeverageStakingExecutor()
+            .compute_budget(
+            ls_state=ls_state.public_key
+        )
             .rebalance(
             ls_state=ls_state.public_key,
             ref_keys=ref_keys,
@@ -114,10 +118,7 @@ def call_rebalance_and_compute_budget_instruction(
             switchboard_sol_price=switchboard_sol_price,
             switchboard_st_sol_price=switchboard_st_sol_price,
             bump_seed=bump_seed,
-            trace_id=1,
-        )
-            .compute_budget(
-            ls_state=ls_state.public_key
+            trace_id=trace_id,
         )
             .execute(
             fee_payer=main_test_wallet.public_key,
