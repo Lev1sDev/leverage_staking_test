@@ -74,6 +74,10 @@ class BaseConfig(Config):
     validator = field('VALIDATOR', provider=EnvironmentProvider())
     host_identity = field('HOST_IDENTITY', provider=KeyPairProvider())
     project_env_type = field('PROJECT_ENV_TYPE', provider=EnumProvider(ProjectEnvType))
+    lsbot_mock_path = field('LSBOT_MOCK_PATH', provider=CredsFileProvider())
+    gas_wallet_path = field('GAS_WALLET', provider=CredsFileProvider())
+    dex_whirlpool_account = field('DEX_WHIRLPOOL_ACCOUNT', provider=PublicKeyFromFileProvider())
+    dex_whirlpool_program = field('DEX_WHIRLPOOL_PROGRAM', provider=KeyPairProvider())
 
 
 class LSConfig(BaseConfig):
@@ -91,9 +95,6 @@ class MainDexConfig(BaseConfig):
 
     dex_primary_pyth_feed = field('DEX_PRIMARY_PYTH_FEED', provider=PublicKeyFromFileProvider())
     dex_secondary_pyth_feed = field('DEX_SECONDARY_PYTH_FEED', provider=PublicKeyFromFileProvider())
-
-    dex_whirlpool_account = field('DEX_WHIRLPOOL_ACCOUNT', provider=PublicKeyFromFileProvider())
-    dex_whirlpool_program = field('DEX_WHIRLPOOL_PROGRAM', provider=KeyPairProvider())
 
 
 class CommonConfig(LSConfig, MainDexConfig):

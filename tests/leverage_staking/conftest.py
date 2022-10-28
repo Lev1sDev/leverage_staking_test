@@ -13,7 +13,7 @@ from src.dex_connector.executor import DexConnectorExecutor
 from src.entities import DexConfig
 from src.helpers import (
     Account,
-    Wallet,
+    Wallet, LSbot,
 )
 from src.leverage_staking import (
     LeverageStakingExecutor,
@@ -30,6 +30,7 @@ def init_ls_state_for_feature(
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
     main_test_wallet: Keypair,
+    init_lsbot: LSbot,
 ) -> Keypair:
     logger.info("Create initialized leveraged staking state")
 
@@ -43,6 +44,11 @@ def init_ls_state_for_feature(
     ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
 
     logger.info(f"Create ls state success: PublicKey: {ls_keypair.public_key}")
+
+    if init_lsbot.is_sleep:
+        init_lsbot.run(ls_keypair.public_key)
+    else:
+        init_lsbot.restart(ls_keypair.public_key)
 
     return ls_keypair
 

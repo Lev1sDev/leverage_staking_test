@@ -11,7 +11,11 @@ else
 
 
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/fake-pyth ./.creds/
+  if [[ ! -f "./.creds/lsbot" ]]; then
+    scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/lsbot ./.creds/
+  fi
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/solend-mock ./.creds/
+  scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/logging_settings.toml ./.creds/
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/spl_record-keypair.json ./.creds/
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/leveraged_staking_cli_config.toml ./.creds/
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/sol_price_addr ./.creds/
@@ -19,6 +23,7 @@ else
 
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/static_keys/solend_program_key.json ./.creds/static_keys/
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/static_keys/leveraged_staking_program.json ./.creds/static_keys/
+  scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/static_keys/gas_wallet.json ./.creds/static_keys/
 
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/dex_connector/dex_connector-keypair.json ./.creds/dex_connector/
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/dex_connector/dex-configs.yml ./.creds/dex_connector/
