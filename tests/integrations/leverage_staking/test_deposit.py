@@ -1,9 +1,7 @@
 import logging
-import time
 
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
-from solana.rpc.core import RPCException
 
 from config import cfg
 from src import entities
@@ -11,7 +9,6 @@ from src.helpers import Account, Solend
 from src.leverage_staking import address
 from src.leverage_staking.layout import (
     SPL_TOKEN_ACCOUNT_LAYOUT, LS_STATE_LAYOUT, OBLIGATION_LAYOUT, RESERVE_LAYOUT,
-    REBALANCE_STATE_LAYOUT
 )
 from tests.integrations.leverage_staking.conftest import (
     call_deposit_instruction,
@@ -54,12 +51,18 @@ def test_success_deposit_transaction(
     )["amount"]
 
     st_sol_reserve = Account(ref_keys.solend_st_sol_reserve).get_info(RESERVE_LAYOUT)
-    st_sol_liquidity_oracle = PublicKey(st_sol_reserve["liquidity"]["pyth_oracle_pubkey"])
-    st_sol_liquidity_switchboard_oracle = PublicKey(st_sol_reserve["liquidity"]["switchboard_oracle_pubkey"])
+    st_sol_liquidity_oracle = PublicKey(
+        st_sol_reserve["liquidity"]["pyth_oracle_pubkey"]
+    )
+    st_sol_liquidity_switchboard_oracle = PublicKey(
+        st_sol_reserve["liquidity"]["switchboard_oracle_pubkey"]
+    )
 
     sol_reserve = Account(ref_keys.solend_sol_reserve).get_info(RESERVE_LAYOUT)
     sol_liquidity_oracle = PublicKey(sol_reserve["liquidity"]["pyth_oracle_pubkey"])
-    sol_liquidity_switchboard_oracle = PublicKey(sol_reserve["liquidity"]["switchboard_oracle_pubkey"])
+    sol_liquidity_switchboard_oracle = PublicKey(
+        sol_reserve["liquidity"]["switchboard_oracle_pubkey"]
+    )
 
     obligation = address.find_obligation(
         init_ls_state_for_feature.public_key, cfg.ls_program.public_key
