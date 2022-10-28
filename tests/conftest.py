@@ -21,7 +21,7 @@ from src.entities import (
     DexConfig,
     DexSettings,
 )
-from src.helpers import Wallet
+from src.helpers import Wallet, LSbot
 
 logger = logging.getLogger(__name__)
 
@@ -133,3 +133,18 @@ def main_dex_config(
     dex_configs: Dict[Tuple[PublicKey, PublicKey], DexConfig]
 ) -> DexConfig:
     return dex_configs[(cfg.dex_secondary_mint, cfg.dex_primary_mint)]
+
+
+@pytest.fixture(scope="session")
+def init_lsbot(main_test_wallet_path: str) -> LSbot:
+    lsbot = LSbot(
+        lsbot_mock_path=cfg.lsbot_mock_path,
+        ls_program_id=cfg.ls_program,
+        gas_wallet_path=cfg.gas_wallet_path,
+        whirpool_id=cfg.dex_whirlpool_program,
+        whirpool_pool=cfg.dex_whirlpool_account,
+        main_test_wallet_path=main_test_wallet_path
+    )
+    yield lsbot
+    if not lsbot.is_sleep:
+        lsbot.kill()
