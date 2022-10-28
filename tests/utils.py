@@ -5,7 +5,10 @@ from _pytest._code import ExceptionInfo
 from solana.publickey import PublicKey
 
 from src.helpers import Account
-from src.leverage_staking.layout import LS_STATE_LAYOUT, REBALANCE_STATE_LAYOUT
+from src.leverage_staking.layout import (
+    LS_STATE_LAYOUT,
+    REBALANCE_STATE_LAYOUT,
+)
 
 logger = logging.getLogger(__name__)
 

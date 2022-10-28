@@ -3,13 +3,12 @@ from borsh_construct import (
     U8,
     U32,
     U64,
+    U128,
+    Bool,
     CStruct,
     Enum,
     Vec,
-    Bool,
-    U128
 )
-
 from spl.token._layouts import (  # noqa
     ACCOUNT_LAYOUT as SPL_TOKEN_ACCOUNT_LAYOUT,
 )
@@ -64,7 +63,8 @@ CONTRACT_LAYOUT = Enum(
 )
 
 SOLEND_LAYOUT = Enum(
-    "InitLendingMarket" / CStruct("owner" / PUB_KEY_TYPE, "quote_currency" / PUB_KEY_TYPE),
+    "InitLendingMarket"
+    / CStruct("owner" / PUB_KEY_TYPE, "quote_currency" / PUB_KEY_TYPE),
     "SetLendingMarketOwner",
     "InitReserve",
     "RefreshReserve",
@@ -78,7 +78,8 @@ SOLEND_LAYOUT = Enum(
     "RepayObligationLiquidity" / CStruct("liquidity_amount" / U64),
     "LiquidateObligation" / CStruct("liquidity_amount" / U64),
     "FlashLoan",
-    "DepositReserveLiquidityAndObligationCollateral" / CStruct("liquidity_amount" / U64),
+    "DepositReserveLiquidityAndObligationCollateral"
+    / CStruct("liquidity_amount" / U64),
     "WithdrawObligationCollateralAndRedeemReserveLiquidity",
     "UpdateReserveConfig",
     "FlashBorrowReserveLiquidity",
@@ -101,7 +102,7 @@ REBALANCE_STATE_LAYOUT = Enum(
     "AwaitSwapForWithdraw",
     "AwaitSwapForGas",
     "AwaitSwapForProfitTaking",
-    enum_name="RebalanceState"
+    enum_name="RebalanceState",
 )
 
 keys = CStruct(  # size

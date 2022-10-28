@@ -26,10 +26,14 @@ from src.entities import (
     DexSettings,
 )
 from src.helpers import (
-    LSbot
+    LSbot,
+    Wallet
 )
-from src.helpers import Wallet
 from src.leverage_staking import address, LeverageStakingExecutor
+from src.helpers import (
+    LSbot,
+    Wallet,
+)
 from src.leverage_staking.utils import create_ls_state_account
 
 logger = logging.getLogger(__name__)

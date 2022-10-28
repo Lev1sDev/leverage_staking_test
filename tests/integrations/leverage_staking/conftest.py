@@ -3,12 +3,19 @@ from solana.keypair import Keypair
 from solana.publickey import PublicKey
 
 from config import cfg
-from src.helpers import Wallet, Account
+from src.helpers import (
+    Account,
+    Wallet,
+)
 from src.leverage_staking import (
     LeverageStakingExecutor,
-    entities, address,
+    address,
+    entities,
 )
-from src.leverage_staking.layout import RESERVE_LAYOUT, LENDING_MARKET_LAYOUT
+from src.leverage_staking.layout import (
+    LENDING_MARKET_LAYOUT,
+    RESERVE_LAYOUT,
+)
 
 
 def call_deposit_instruction(
@@ -55,11 +62,11 @@ def call_deposit_to_lido_instruction(
     """
     result = (
         LeverageStakingExecutor()
-            .deposit_to_lido(
+        .deposit_to_lido(
             ls_state=ls_state.public_key,
             ref_keys=ref_keys,
         )
-            .execute(
+        .execute(
             fee_payer=main_test_wallet.public_key,
             signers=[main_test_wallet],
         )
@@ -104,10 +111,8 @@ def call_rebalance_and_compute_budget_instruction(
 
     result = (
         LeverageStakingExecutor()
-            .compute_budget(
-            ls_state=ls_state.public_key
-        )
-            .rebalance(
+        .compute_budget(ls_state=ls_state.public_key)
+        .rebalance(
             ls_state=ls_state.public_key,
             ref_keys=ref_keys,
             admin_authority=main_test_wallet.public_key,
@@ -120,7 +125,7 @@ def call_rebalance_and_compute_budget_instruction(
             bump_seed=bump_seed,
             trace_id=trace_id,
         )
-            .execute(
+        .execute(
             fee_payer=main_test_wallet.public_key,
             signers=[main_test_wallet],
         )
