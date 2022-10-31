@@ -12,7 +12,7 @@ def test_instruction_not_operate(
     ref_keys: entities.ReferentialKeys,
     main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
-    ls_initialized_token_pair: PublicKey,
+    initialized_token_pair: PublicKey,
 ):
     """
     Check failed SwapAndPay transaction
@@ -34,7 +34,7 @@ def test_instruction_not_operate(
             .swap_and_pay(
                 ls_state=init_ls_state_for_feature.public_key,
                 ref_keys=ref_keys,
-                initialized_token_pair=ls_initialized_token_pair,
+                initialized_token_pair=initialized_token_pair,
                 dex_con_setup_owner=main_test_wallet.public_key,
             )
             .execute(

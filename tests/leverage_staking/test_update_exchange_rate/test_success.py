@@ -31,7 +31,7 @@ def test_correct_update_exchange_rate(
     sol_spl_token_wallet: PublicKey,
     txt_sol_spl_token_for_uxr: PublicKey,
     amount: int,
-    ls_initialized_token_pair: PublicKey,
+    initialized_token_pair: PublicKey,
 ):
     """
     Update exchange rate
@@ -97,7 +97,7 @@ def test_correct_update_exchange_rate_after_deposit(
     sol_spl_token_wallet: PublicKey,
     txt_sol_spl_token_for_uxr: PublicKey,
     amount: int,
-    ls_initialized_token_pair: PublicKey,
+    initialized_token_pair: PublicKey,
 ):
     """
     Deposit operation does not change exchange rate

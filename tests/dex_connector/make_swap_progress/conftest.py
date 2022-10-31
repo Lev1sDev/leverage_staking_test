@@ -20,6 +20,7 @@ def make_full_swap(
     authority: PublicKey,
     payer: Keypair,
     step_timeout: int = 5,  # in seconds
+    return_step_result: bool = False,
 ):
     logger.info("Get spl source wallet by first mint from dex_config")
     source_wallet = get_associated_token_address(
@@ -38,7 +39,6 @@ def make_full_swap(
         target_mint=dex_config.secondary_mint,
         market=authority,
     )
-
     while True:
         executor = DexConnectorExecutor()
         logger.info(f"Run make swap progress for queue: {swap_queue_pk}")
@@ -49,21 +49,15 @@ def make_full_swap(
             whirlpool_account=cfg.dex_whirlpool_account,
             whirlpool_program=cfg.dex_whirlpool_program.public_key,
         ).execute(fee_payer=payer.public_key, signers=[payer])
-
         logger.info(f"Check swap progress for queue: {swap_queue_pk}")
 
         queue_data = Account(public_key=swap_queue_pk).get_info(SWAP_QUEUE_LAYOUT)
         remaining_amount = queue_data.data[0].remaining_amount
-        swapped_amount = queue_data.data[0].swapped_amount
 
-        logger.info(
-            f"remaining_amount -  {remaining_amount}; swapped_amount - {swapped_amount}"
-        )
+        if return_step_result:
+            yield queue_data
 
-        if remaining_amount != 0:
-            logger.info(f"Wait {step_timeout} seconds for next swap...")
-            time.sleep(step_timeout)
-        else:
+        if remaining_amount == 0:
             break
 
     logger.info("Full swap complete")

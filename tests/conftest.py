@@ -17,11 +17,16 @@ from config import (
     CREDS_DIR,
     cfg,
 )
+from src.dex_connector import address
+from src.dex_connector.executor import DexConnectorExecutor
 from src.entities import (
     DexConfig,
     DexSettings,
 )
-from src.helpers import Wallet, LSbot
+from src.helpers import (
+    LSbot,
+    Wallet,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -132,7 +137,38 @@ def dex_configs() -> Dict[Tuple[PublicKey, PublicKey], DexConfig]:
 def main_dex_config(
     dex_configs: Dict[Tuple[PublicKey, PublicKey], DexConfig]
 ) -> DexConfig:
-    return dex_configs[(cfg.dex_secondary_mint, cfg.dex_primary_mint)]
+    return dex_configs[next(iter(dex_configs))]
+
+
+@pytest.fixture(scope="module")
+def dex_authority() -> Keypair:
+    return Keypair.generate()
+
+
+@pytest.fixture(scope="module")
+def initialized_token_pair(
+    main_test_wallet: Keypair, main_dex_config: DexConfig, dex_authority: Keypair
+) -> PublicKey:
+    """
+    Initialize main dex token pair
+    As authority and funder used main_test_wallet
+    :return PairState pda address
+    """
+    DexConnectorExecutor().initialize_pair(
+        main_test_wallet=main_test_wallet.public_key,
+        config=main_dex_config,
+        authority=dex_authority.public_key,
+        market=dex_authority.public_key,
+    ).execute(
+        fee_payer=main_test_wallet.public_key, signers=[main_test_wallet, dex_authority]
+    )
+
+    return address.get_token_pair_state(
+        program_id=DexConnectorExecutor.MAIN_PROGRAM_ID,
+        market=dex_authority.public_key,
+        mint_first=main_dex_config.primary_mint,
+        mint_second=main_dex_config.secondary_mint,
+    )
 
 
 @pytest.fixture(scope="session")
@@ -143,7 +179,7 @@ def init_lsbot(main_test_wallet_path: str) -> LSbot:
         gas_wallet_path=cfg.gas_wallet_path,
         whirpool_id=cfg.dex_whirlpool_program,
         whirpool_pool=cfg.dex_whirlpool_account,
-        main_test_wallet_path=main_test_wallet_path
+        main_test_wallet_path=main_test_wallet_path,
     )
     yield lsbot
     if not lsbot.is_sleep:

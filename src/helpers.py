@@ -24,7 +24,10 @@ from spl.token._layouts import MINT_LAYOUT
 from spl.token.client import Token
 from spl.token.constants import WRAPPED_SOL_MINT
 
-from config import cfg, CREDS_DIR
+from config import (
+    CREDS_DIR,
+    cfg,
+)
 
 from . import utils
 
@@ -509,13 +512,13 @@ class Solend(SolanaClientMixin):
 
 class LSbot(SolanaClientMixin):
     def __init__(
-            self,
-            lsbot_mock_path: str,
-            ls_program_id: Keypair,
-            gas_wallet_path: str,
-            whirpool_id: Keypair,
-            whirpool_pool: PublicKey,
-            main_test_wallet_path: str
+        self,
+        lsbot_mock_path: str,
+        ls_program_id: Keypair,
+        gas_wallet_path: str,
+        whirpool_id: Keypair,
+        whirpool_pool: PublicKey,
+        main_test_wallet_path: str,
     ):
         super().__init__()
         self.lsbot_mock_path = lsbot_mock_path

@@ -13,7 +13,8 @@ from src.dex_connector.executor import DexConnectorExecutor
 from src.entities import DexConfig
 from src.helpers import (
     Account,
-    Wallet, LSbot,
+    LSbot,
+    Wallet,
 )
 from src.leverage_staking import (
     LeverageStakingExecutor,
@@ -108,26 +109,6 @@ def strategy_config() -> entities.LeverageStakingConfigExternal:
             gas_refill_max_rate=data["gas_refill_max_rate"],
             max_pool_value=data["max_pool_value"],
         )
-
-
-@pytest.fixture(scope="session")
-def ls_initialized_token_pair(main_test_wallet: Keypair, main_dex_config: DexConfig):
-    """
-    Initialize main dex token pair
-    As authority and funder used main_test_wallet
-    :return PairState pda address
-    """
-    DexConnectorExecutor().initialize_pair(
-        main_test_wallet=main_test_wallet.public_key,
-        config=main_dex_config,
-    ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
-
-    return dex_address.get_token_pair_state(
-        program_id=DexConnectorExecutor.MAIN_PROGRAM_ID,
-        market=main_test_wallet.public_key,
-        mint_first=main_dex_config.primary_mint,
-        mint_second=main_dex_config.secondary_mint,
-    )
 
 
 @pytest.fixture(scope="session", autouse=True)
