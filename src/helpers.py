@@ -254,13 +254,13 @@ class PythAccount(SolanaClientMixin):
 
     def __init__(
         self,
-        price_seed: str,
-        product_seed: str,
-        ref_price: PublicKey,
-        ref_product: PublicKey,
         oracle_kp: Keypair,
         main_test_wallet: Keypair,
         main_test_wallet_path: str,
+        price_seed: str = None,
+        product_seed: str = None,
+        ref_price: PublicKey = None,
+        ref_product: PublicKey = None,
     ):
         super().__init__()
         self.price_seed = price_seed
@@ -392,6 +392,32 @@ class PythAccount(SolanaClientMixin):
         )
 
         subprocess.call(cmd, shell=True)
+
+    def show_price(self, price_addr: PublicKey):
+        with subprocess.Popen(
+            [
+                cfg.pyth_mock_path,
+                f"-u",
+                f"{cfg.validator}",
+                f"-a",
+                f"{self.main_test_wallet_path}",
+                f"-o",
+                f"{self.oracle_kp.public_key}",
+                f"show-price",
+                f"--price-key",
+                f"{price_addr}",
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        ) as process:
+            stdout, stderr = process.communicate()
+
+            if stderr:
+                raise Exception(f"Show price failed \n {stderr}")
+
+            sol_price = re.search(r"price: .*?(\d+)", stdout.decode().strip()).group(1)
+
+            return int(sol_price) * (10**-8)
 
 
 class Solend(SolanaClientMixin):
