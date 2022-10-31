@@ -5,12 +5,15 @@ import pytest
 import toml
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
-from spl.token.constants import WRAPPED_SOL_MINT
 
 from config import cfg
 from src import entities
+from src.dex_connector import address as dex_address
+from src.dex_connector.executor import DexConnectorExecutor
+from src.entities import DexConfig
 from src.helpers import (
     Account,
+    LSbot,
     Wallet,
 )
 from src.leverage_staking import (
@@ -28,6 +31,7 @@ def init_ls_state_for_feature(
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
     main_test_wallet: Keypair,
+    init_lsbot: LSbot,
 ) -> Keypair:
     logger.info("Create initialized leveraged staking state")
 
@@ -41,6 +45,11 @@ def init_ls_state_for_feature(
     ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
 
     logger.info(f"Create ls state success: PublicKey: {ls_keypair.public_key}")
+
+    if init_lsbot.is_sleep:
+        init_lsbot.run(ls_keypair.public_key)
+    else:
+        init_lsbot.restart(ls_keypair.public_key)
 
     return ls_keypair
 
@@ -87,17 +96,19 @@ def ref_keys(
 
 @pytest.fixture(scope="session")
 def strategy_config() -> entities.LeverageStakingConfigExternal:
-    return entities.LeverageStakingConfigExternal(
-        ltv_low=600000000,
-        ltv_high=700000000,
-        ltv_max=800000000,
-        profit_percent=20000000,
-        deposit_fee=20000000,
-        profit_calc_interval=10,
-        swap_max_price_impact=500000000,
-        gas_refill_max_rate=500000000,
-        max_pool_value=100000000000,
-    )
+    with open(cfg.ls_config) as f:
+        data = toml.load(f)["strategy_config"]
+        return entities.LeverageStakingConfigExternal(
+            ltv_low=data["ltv_low"],
+            ltv_high=data["ltv_high"],
+            ltv_max=data["ltv_max"],
+            profit_percent=data["profit_percent"],
+            deposit_fee=data["deposit_fee"],
+            profit_calc_interval=data["profit_calc_interval"],
+            swap_max_price_impact=data["swap_max_price_impact"],
+            gas_refill_max_rate=data["gas_refill_max_rate"],
+            max_pool_value=data["max_pool_value"],
+        )
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -109,7 +120,7 @@ def check_ls_state_version(
     """
     Check Leveraged Staking program version
     """
-    logger.info(f"Check Leveraged Staking program version is {cfg.program_version}")
+    logger.info(f"Check Leveraged Staking program version is {cfg.ls_program_version}")
 
     ls_keypair = create_ls_state_account(main_test_wallet)
 
@@ -122,5 +133,5 @@ def check_ls_state_version(
 
     account_info = Account(ls_keypair.public_key).get_info(LS_STATE_LAYOUT)
     program_version = bytearray(account_info["program_version"][:-3]).decode()
-    if cfg.program_version != program_version:
+    if cfg.ls_program_version != program_version:
         raise Exception("Incorrect Leveraged Staking program version")

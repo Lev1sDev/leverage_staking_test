@@ -7,6 +7,7 @@ from solana.system_program import SYS_PROGRAM_ID
 from solana.transaction import AccountMeta
 from spl.token import constants as spl_constants
 
+from config import cfg
 from src.entities import (
     AccountKeysStructure,
     DataStructure,
@@ -206,6 +207,7 @@ class UpdateExchangeRateParams(AccountKeysStructure):
         native_sol_wallet = address.find_native_sol_wallet(
             self.ls_state, self.program_id
         )
+        st_sol_wallet = address.find_st_sol_wallet(self.ls_state, self.program_id)
         spl_token_sol_wallet = address.find_spl_token_sol_wallet(
             self.ls_state, self.program_id
         )
@@ -221,6 +223,7 @@ class UpdateExchangeRateParams(AccountKeysStructure):
             AccountMeta(self.ls_state, is_writable=True, is_signer=False),
             AccountMeta(native_sol_wallet, is_writable=False, is_signer=False),
             AccountMeta(spl_token_sol_wallet, is_writable=False, is_signer=False),
+            AccountMeta(st_sol_wallet, is_writable=False, is_signer=False),
             AccountMeta(obligation, is_writable=False, is_signer=False),
             AccountMeta(
                 ref_keys.solend_st_sol_reserve, is_writable=False, is_signer=False
@@ -232,4 +235,230 @@ class UpdateExchangeRateParams(AccountKeysStructure):
             AccountMeta(ref_keys.pyth_sol_price, is_writable=False, is_signer=False),
             AccountMeta(st_sol_swap_queue, is_writable=False, is_signer=False),
             AccountMeta(ldo_swap_queue, is_writable=False, is_signer=False),
+        ]
+
+
+@dataclass
+class RebalanceParams(AccountKeysStructure):
+    ls_state: PublicKey
+    ref_keys: ReferentialKeys
+    program_id: PublicKey
+    admin_authority: PublicKey
+    solend_sol_supply: PublicKey
+    solend_st_sol_supply: PublicKey
+    solend_cst_sol_supply: PublicKey
+    solend_fee_receiver: PublicKey
+    switchboard_sol_price: PublicKey
+    switchboard_st_sol_price: PublicKey
+    bump_seed: int
+
+    def as_account_keys(self) -> List[AccountMeta]:
+        ref_keys = self.ref_keys
+        operational_authority = address.find_operational_authority(
+            self.ls_state, self.program_id
+        )
+        st_sol_wallet = address.find_st_sol_wallet(self.ls_state, self.program_id)
+        cst_sol_wallet = address.find_cst_sol_wallet(self.ls_state, self.program_id)
+        spl_token_sol_wallet = address.find_spl_token_sol_wallet(
+            self.ls_state, self.program_id
+        )
+        obligation = address.find_obligation(self.ls_state, self.program_id)
+        lending_market_authority = address.find_lending_authority(
+            ref_keys.solend_lending_market, self.bump_seed, ref_keys.solend_id
+        )
+
+        return [
+            AccountMeta(self.ls_state, is_writable=True, is_signer=False),
+            AccountMeta(spl_token_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(st_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(cst_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(obligation, is_writable=True, is_signer=False),
+            AccountMeta(ref_keys.solend_sol_reserve, is_writable=True, is_signer=False),
+            AccountMeta(self.solend_sol_supply, is_writable=True, is_signer=False),
+            AccountMeta(
+                ref_keys.solend_st_sol_reserve, is_writable=True, is_signer=False
+            ),
+            AccountMeta(self.solend_st_sol_supply, is_writable=True, is_signer=False),
+            AccountMeta(self.solend_cst_sol_supply, is_writable=True, is_signer=False),
+            AccountMeta(ref_keys.cst_sol_mint, is_writable=True, is_signer=False),
+            AccountMeta(self.solend_fee_receiver, is_writable=True, is_signer=False),
+            AccountMeta(operational_authority, is_writable=False, is_signer=False),
+            AccountMeta(
+                ref_keys.solend_lending_market, is_writable=False, is_signer=False
+            ),
+            AccountMeta(lending_market_authority, is_writable=False, is_signer=False),
+            AccountMeta(ref_keys.pyth_sol_price, is_writable=False, is_signer=False),
+            AccountMeta(self.switchboard_sol_price, is_writable=False, is_signer=False),
+            AccountMeta(ref_keys.pyth_st_sol_price, is_writable=False, is_signer=False),
+            AccountMeta(
+                self.switchboard_st_sol_price, is_writable=False, is_signer=False
+            ),
+            AccountMeta(ref_keys.solend_id, is_writable=False, is_signer=False),
+            AccountMeta(
+                spl_constants.TOKEN_PROGRAM_ID, is_writable=False, is_signer=False
+            ),
+            AccountMeta(sysvar.SYSVAR_CLOCK_PUBKEY, is_writable=False, is_signer=False),
+        ]
+
+
+@dataclass
+class DepositToLidoParams(AccountKeysStructure):
+    ls_state: PublicKey
+    ref_keys: ReferentialKeys
+    program_id: PublicKey
+
+    def as_account_keys(self) -> List[AccountMeta]:
+        ref_keys = self.ref_keys
+        st_sol_wallet = address.find_st_sol_wallet(self.ls_state, self.program_id)
+        st_sol_mint_authority = address.find_st_sol_mint_authority(
+            ref_keys.lido_state, ref_keys.lido_id
+        )
+        lido_reserve = address.find_lido_reserve(ref_keys.lido_state, ref_keys.lido_id)
+        native_sol_wallet = address.find_native_sol_wallet(
+            self.ls_state, self.program_id
+        )
+        spl_token_sol_wallet = address.find_spl_token_sol_wallet(
+            self.ls_state, self.program_id
+        )
+        unwrap_aol_wallet = address.find_unwrap_sol_wallet(
+            self.ls_state, self.program_id
+        )
+        operational_authority = address.find_operational_authority(
+            self.ls_state, self.program_id
+        )
+        return [
+            AccountMeta(self.ls_state, is_writable=True, is_signer=False),
+            AccountMeta(native_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(spl_token_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(unwrap_aol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(st_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(ref_keys.lido_state, is_writable=True, is_signer=False),
+            AccountMeta(lido_reserve, is_writable=True, is_signer=False),
+            AccountMeta(ref_keys.st_sol_mint, is_writable=True, is_signer=False),
+            AccountMeta(
+                spl_constants.WRAPPED_SOL_MINT, is_writable=False, is_signer=False
+            ),
+            AccountMeta(operational_authority, is_writable=False, is_signer=False),
+            AccountMeta(st_sol_mint_authority, is_writable=False, is_signer=False),
+            AccountMeta(ref_keys.lido_id, is_writable=False, is_signer=False),
+            AccountMeta(
+                spl_constants.TOKEN_PROGRAM_ID, is_writable=False, is_signer=False
+            ),
+            AccountMeta(SYS_PROGRAM_ID, is_writable=False, is_signer=False),
+        ]
+
+
+@dataclass
+class SwapAndPayParams(AccountKeysStructure):
+    ls_state: PublicKey
+    ref_keys: ReferentialKeys
+    program_id: PublicKey
+    initialized_token_pair: PublicKey
+    dex_con_setup_owner: PublicKey
+
+    def as_account_keys(self) -> List[AccountMeta]:
+        ref_keys = self.ref_keys
+        st_sol_swap_queue = address.find_st_sol_to_sol_swap_queue(
+            self.dex_con_setup_owner, ref_keys.dex_connector_id, ref_keys.st_sol_mint
+        )
+        dex_con_wallet = address.find_dex_connector_wallet(
+            self.dex_con_setup_owner,
+            ref_keys.dex_connector_id,
+            cfg.dex_primary_mint,
+            cfg.dex_secondary_mint,
+        )
+        operational_authority = address.find_operational_authority(
+            self.ls_state, self.program_id
+        )
+        st_sol_wallet = address.find_st_sol_wallet(self.ls_state, self.program_id)
+        spl_token_sol_wallet = address.find_spl_token_sol_wallet(
+            self.ls_state, self.program_id
+        )
+        unwrap_sol_wallet = address.find_unwrap_sol_wallet(
+            self.ls_state, self.program_id
+        )
+        native_sol_wallet = address.find_native_sol_wallet(
+            self.ls_state, self.program_id
+        )
+        return [
+            AccountMeta(self.ls_state, is_writable=True, is_signer=False),
+            AccountMeta(spl_token_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(native_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(ref_keys.profit_wallet, is_writable=True, is_signer=False),
+            AccountMeta(ref_keys.gas_wallet, is_writable=True, is_signer=False),
+            AccountMeta(unwrap_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(self.initialized_token_pair, is_writable=True, is_signer=False),
+            AccountMeta(st_sol_swap_queue, is_writable=True, is_signer=False),
+            AccountMeta(dex_con_wallet, is_writable=True, is_signer=False),
+            AccountMeta(st_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(
+                spl_constants.WRAPPED_SOL_MINT, is_writable=False, is_signer=False
+            ),
+            AccountMeta(operational_authority, is_writable=False, is_signer=False),
+            AccountMeta(ref_keys.dex_connector_id, is_writable=False, is_signer=False),
+            AccountMeta(
+                spl_constants.TOKEN_PROGRAM_ID, is_writable=False, is_signer=False
+            ),
+            AccountMeta(SYS_PROGRAM_ID, is_writable=False, is_signer=False),
+        ]
+
+
+@dataclass
+class CancelSwapParams(AccountKeysStructure):
+    ls_state: PublicKey
+    ref_keys: ReferentialKeys
+    program_id: PublicKey
+    initialized_token_pair: PublicKey
+    dex_con_setup_owner: PublicKey
+    authority: PublicKey
+
+    def as_account_keys(self) -> List[AccountMeta]:
+        ref_keys = self.ref_keys
+        st_sol_swap_queue = address.find_st_sol_to_sol_swap_queue(
+            self.dex_con_setup_owner, ref_keys.dex_connector_id, ref_keys.st_sol_mint
+        )
+        st_sol_dex_con_wallet = address.find_dex_connector_wallet(
+            self.dex_con_setup_owner,
+            ref_keys.dex_connector_id,
+            cfg.dex_primary_mint,
+            cfg.dex_secondary_mint,
+        )
+        sol_dex_con_wallet = address.find_dex_connector_wallet(
+            self.dex_con_setup_owner,
+            ref_keys.dex_connector_id,
+            cfg.dex_secondary_mint,
+            cfg.dex_primary_mint,
+        )
+        operational_authority = address.find_operational_authority(
+            self.ls_state, self.program_id
+        )
+        st_sol_wallet = address.find_st_sol_wallet(self.ls_state, self.program_id)
+        spl_token_sol_wallet = address.find_spl_token_sol_wallet(
+            self.ls_state, self.program_id
+        )
+        return [
+            AccountMeta(self.ls_state, is_writable=True, is_signer=False),
+            AccountMeta(spl_token_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(ref_keys.profit_wallet, is_writable=True, is_signer=False),
+            AccountMeta(self.initialized_token_pair, is_writable=True, is_signer=False),
+            AccountMeta(st_sol_swap_queue, is_writable=True, is_signer=False),
+            AccountMeta(st_sol_dex_con_wallet, is_writable=True, is_signer=False),
+            AccountMeta(sol_dex_con_wallet, is_writable=True, is_signer=False),
+            AccountMeta(st_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(self.authority, is_writable=False, is_signer=True),
+            AccountMeta(operational_authority, is_writable=False, is_signer=False),
+            AccountMeta(ref_keys.dex_connector_id, is_writable=False, is_signer=False),
+            AccountMeta(
+                spl_constants.TOKEN_PROGRAM_ID, is_writable=False, is_signer=False
+            ),
+        ]
+
+
+@dataclass
+class ComputeBudgetParams(AccountKeysStructure):
+    ls_state: PublicKey
+
+    def as_account_keys(self) -> List[AccountMeta]:
+        return [
+            AccountMeta(self.ls_state, is_writable=True, is_signer=False),
         ]

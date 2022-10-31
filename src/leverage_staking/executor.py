@@ -13,12 +13,17 @@ from src.entities import (
 from src.executor import BaseExecutor
 from src.leverage_staking import entities
 from src.leverage_staking.entities import (
+    CancelSwapParams,
     ClaimWithdrawParams,
+    ComputeBudgetParams,
     DepositParams,
+    DepositToLidoParams,
     InitContractParams,
+    RebalanceParams,
     ReferentialKeysParams,
     SetConfigParams,
     SetupWithdrawParams,
+    SwapAndPayParams,
     UpdateExchangeRateParams,
 )
 from src.leverage_staking.layout import CONTRACT_LAYOUT
@@ -211,7 +216,7 @@ class LeverageStakingExecutor(BaseExecutor):
         admin_authority: PublicKey,
     ):
         """
-        Claim SOL transfer(s) for all existing withdrawal requests.
+        Updates SOL <-> txtSOL exchange rate.
         @param ls_state:
         @param ref_keys:
         @param admin_authority:
@@ -225,6 +230,157 @@ class LeverageStakingExecutor(BaseExecutor):
                 ref_keys=ref_keys,
                 program_id=self.MAIN_PROGRAM_ID,
                 admin_authority=admin_authority,
+            ),
+            data={},
+        )
+
+        return self
+
+    def rebalance(
+        self,
+        ls_state: PublicKey,
+        ref_keys: ReferentialKeys,
+        admin_authority: PublicKey,
+        solend_sol_supply: PublicKey,
+        solend_st_sol_supply: PublicKey,
+        solend_cst_sol_supply: PublicKey,
+        solend_fee_receiver: PublicKey,
+        switchboard_sol_price: PublicKey,
+        switchboard_st_sol_price: PublicKey,
+        bump_seed: int,
+        trace_id: int,
+    ):
+        """
+        Maintains configured LTV and also do other important internal processes.
+        @param ls_state:
+        @param ref_keys:
+        @param admin_authority:
+        @param solend_sol_supply:
+        @param solend_st_sol_supply:
+        @param solend_cst_sol_supply:
+        @param solend_fee_receiver:
+        @param switchboard_sol_price:
+        @param switchboard_st_sol_price:
+        @param bump_seed:
+        @param trace_id:
+        :return:
+        """
+
+        self._append_instruction(
+            instruction_name="Rebalance",
+            acc_keys=RebalanceParams(
+                ls_state=ls_state,
+                ref_keys=ref_keys,
+                program_id=self.MAIN_PROGRAM_ID,
+                admin_authority=admin_authority,
+                solend_sol_supply=solend_sol_supply,
+                solend_st_sol_supply=solend_st_sol_supply,
+                solend_cst_sol_supply=solend_cst_sol_supply,
+                solend_fee_receiver=solend_fee_receiver,
+                switchboard_sol_price=switchboard_sol_price,
+                switchboard_st_sol_price=switchboard_st_sol_price,
+                bump_seed=bump_seed,
+            ),
+            data=dict(trace_id=trace_id),
+        )
+
+        return self
+
+    def swap_and_pay(
+        self,
+        ls_state: PublicKey,
+        ref_keys: ReferentialKeys,
+        initialized_token_pair: PublicKey,
+        dex_con_setup_owner: PublicKey,
+    ):
+        """
+        Swaps stSOLs through DEX connector. Pays to Texture and the Bot.
+        @param ls_state:
+        @param ref_keys:
+        @param initialized_token_pair:
+        @param dex_con_setup_owner:
+        :return:
+        """
+
+        self._append_instruction(
+            instruction_name="SwapAndPay",
+            acc_keys=SwapAndPayParams(
+                ls_state=ls_state,
+                ref_keys=ref_keys,
+                program_id=self.MAIN_PROGRAM_ID,
+                initialized_token_pair=initialized_token_pair,
+                dex_con_setup_owner=dex_con_setup_owner,
+            ),
+            data={},
+        )
+
+        return self
+
+    def deposit_to_lido(
+        self,
+        ls_state: PublicKey,
+        ref_keys: ReferentialKeys,
+    ):
+        """
+        Deposits SOL from contract managed wallet to Lido.
+        @param ls_state:
+        @param ref_keys:
+        :return:
+        """
+        self._append_instruction(
+            instruction_name="DepositToLido",
+            acc_keys=DepositToLidoParams(
+                ls_state=ls_state, ref_keys=ref_keys, program_id=self.MAIN_PROGRAM_ID
+            ),
+            data={},
+        )
+
+        return self
+
+    def compute_budget(
+        self,
+        ls_state: PublicKey,
+    ):
+        """
+        Send it in one transaction with Rebalance to increase compute budget.
+        @param ls_state:
+        :return:
+        """
+        self._append_instruction(
+            instruction_name="ComputeBudget",
+            acc_keys=ComputeBudgetParams(ls_state=ls_state),
+            data={},
+        )
+
+        return self
+
+    def cancel_swap(
+        self,
+        ls_state: PublicKey,
+        ref_keys: ReferentialKeys,
+        initialized_token_pair: PublicKey,
+        dex_con_setup_owner: PublicKey,
+        authority: PublicKey,
+    ):
+        """
+        Cancels current stSOL->SOL swap operation.
+        @param ls_state:
+        @param ref_keys:
+        @param initialized_token_pair:
+        @param dex_con_setup_owner:
+        @param authority
+        :return:
+        """
+
+        self._append_instruction(
+            instruction_name="CancelSwap",
+            acc_keys=CancelSwapParams(
+                ls_state=ls_state,
+                ref_keys=ref_keys,
+                program_id=self.MAIN_PROGRAM_ID,
+                initialized_token_pair=initialized_token_pair,
+                dex_con_setup_owner=dex_con_setup_owner,
+                authority=authority,
             ),
             data={},
         )

@@ -1,9 +1,12 @@
 import json
 import logging
+import os
 import re
 import subprocess
+import time
 
 import spl.token.instructions as spl_token
+import toml
 from borsh_construct import CStruct
 from solana import system_program
 from solana.keypair import Keypair
@@ -21,7 +24,10 @@ from spl.token._layouts import MINT_LAYOUT
 from spl.token.client import Token
 from spl.token.constants import WRAPPED_SOL_MINT
 
-from config import cfg
+from config import (
+    CREDS_DIR,
+    cfg,
+)
 
 from . import utils
 
@@ -30,7 +36,8 @@ logger = logging.getLogger(__name__)
 
 class SolanaClientMixin:
     def __init__(self):
-        self.client = Client(cfg.validator)
+        self.validator = cfg.validator
+        self.client = Client(self.validator)
 
 
 class Wallet(SolanaClientMixin):
@@ -206,7 +213,7 @@ class Account(SolanaClientMixin):
 
         return self.client.send_transaction(tnx, payer, self.keypair)
 
-    def get_info(self, schema):
+    def get_info(self, schema, is_anchor: bool = False):
         """
         Get account info from solana and parse by current schema
         """
@@ -215,14 +222,21 @@ class Account(SolanaClientMixin):
         client = Client(cfg.validator)
         resp = client.get_account_info(self.public_key)
 
-        data = self.__parse_account_data(resp, schema)
+        data = self.__parse_account_data(resp, schema, is_anchor)
 
         logger.info(f"Parsed account data:\n {json.dumps(data, indent=4, default=str)}")
 
         return data
 
-    def __parse_account_data(self, resp: RPCResponse, schema: CStruct):
-        b58decoded = decode_byte_string(resp["result"]["value"]["data"][0])
+    def __parse_account_data(self, resp: RPCResponse, schema: CStruct, is_anchor: bool):
+        try:
+            b58decoded = decode_byte_string(resp["result"]["value"]["data"][0])
+            if is_anchor:
+                # remove anchor account descriptor
+                b58decoded = bytearray(b58decoded)[8:]
+        except TypeError:
+            raise ValueError(f"Account not found")
+
         return schema.parse(b58decoded)
 
 
@@ -494,3 +508,79 @@ class Solend(SolanaClientMixin):
             ).group(1)
 
             return PublicKey(parsed_pk)
+
+
+class LSbot(SolanaClientMixin):
+    def __init__(
+        self,
+        lsbot_mock_path: str,
+        ls_program_id: Keypair,
+        gas_wallet_path: str,
+        whirpool_id: Keypair,
+        whirpool_pool: PublicKey,
+        main_test_wallet_path: str,
+    ):
+        super().__init__()
+        self.lsbot_mock_path = lsbot_mock_path
+        self.ls_program_id = ls_program_id.public_key
+        self.gas_keypair = gas_wallet_path
+        self.whirpool_id = whirpool_id.public_key
+        self.whirpool_pool = whirpool_pool
+        self.main_test_wallet_path = main_test_wallet_path
+        self.log_config = os.path.join(CREDS_DIR, "logging_settings.toml")
+        self.output = os.path.join(CREDS_DIR, "lsbot_output.txt")
+        self.__process = None
+
+    def kill(self):
+        logger.info(f"Killing lsbot")
+        self.__process.kill()
+        self.__process.wait()
+        self.__process = None
+
+    def run(self, ls_state: PublicKey):
+        logger.info(f"Start lsbot")
+
+        with open(self.log_config) as f:
+            log_file_path = toml.load(f)["log_file"]
+            if os.path.exists(log_file_path):
+                os.remove(log_file_path)
+
+        process = subprocess.Popen(
+            [
+                self.lsbot_mock_path,
+                f"--program-id",
+                f"{self.ls_program_id}",
+                "-u",
+                f"{self.validator}",
+                f"-k",
+                f"{self.gas_keypair}",
+                f"--log-config",
+                f"{self.log_config}",
+                f"--state",
+                f"{ls_state}",
+                f"--whirlpool-id",
+                f"{self.whirpool_id}",
+                f"--whirlpool-pool",
+                f"{self.whirpool_pool}",
+                f"--uer-period",
+                f"10",
+                f"--test-wallets-authority",
+                f"{self.main_test_wallet_path}",
+            ],
+            stdout=subprocess.DEVNULL,
+        )
+        time.sleep(5)
+        poll = process.poll()
+        if poll is not None:
+            raise Exception(f"Starting lsbot failed, exit code: {poll}")
+        self.__process = process
+        logger.info(f"Success starting lsbot, process id: {self.__process.pid}")
+
+    def restart(self, ls_state: PublicKey):
+        logger.info(f"Restarting lsbot")
+        self.kill()
+        self.run(ls_state)
+
+    @property
+    def is_sleep(self):
+        return self.__process is None

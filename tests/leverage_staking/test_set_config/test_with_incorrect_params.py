@@ -10,6 +10,8 @@ from src.entities import (
     LeverageStakingConfigExternal,
     ReferentialKeys,
 )
+from src.helpers import Account
+from src.leverage_staking.layout import LS_STATE_LAYOUT
 from tests.utils import is_rpc_error_found
 
 from .conftest import call_instruction
@@ -20,15 +22,13 @@ logger = logging.getLogger(__name__)
 @pytest.mark.parametrize(
     "key,value",
     [
-        ("ltv_low", 10000000000000000000),
+        ("ltv_low", 10000000000000000),
         ("ltv_high", 10000000000000000000),
         ("ltv_max", 10000000000000000000),
-        ("profit_percent", 10000000000000000000),
-        ("deposit_fee", 10000000000000000000),
-        ("profit_calc_interval", 10000000000000000000),
-        ("swap_max_price_impact", 10000000000000000000),
-        ("gas_refill_max_rate", 10000000000000000000),
-        ("max_pool_value", 10000000000000000000),
+        ("profit_percent", 10000000000000000),
+        ("deposit_fee", 10000000000000000),
+        ("swap_max_price_impact", 10000000000000000),
+        ("gas_refill_max_rate", 10000000000000000),
     ],
 )
 def test_fail_set_config_with_incorrect_params(
@@ -56,12 +56,16 @@ def test_fail_set_config_with_incorrect_params(
     setattr(config, key, value)
 
     with pytest.raises(RPCException) as exc:
-        call_instruction(
+        result = call_instruction(
             strategy_config=config,
             main_test_wallet=main_test_wallet,
             ls_state=init_ls_state_for_feature,
             admin_authority=main_test_wallet,
         )
+        account_data = Account(public_key=result["ls_state"].public_key).get_info(
+            LS_STATE_LAYOUT
+        )
+        logger.info(f"{key}: {account_data[key] / (10**9)}")
 
     result = is_rpc_error_found(exc, "Invalid config")
     assert result

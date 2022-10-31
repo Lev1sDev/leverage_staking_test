@@ -1,11 +1,16 @@
 import abc
 import copy
+import json
 from dataclasses import dataclass
 from typing import List
 
+from borsh_construct import CStruct
 from construct import Container
+from solana.keypair import Keypair
 from solana.publickey import PublicKey
+from solana.rpc.types import RPCResponse
 from solana.transaction import AccountMeta
+from solana.utils.helpers import decode_byte_string
 
 
 class DataStructure(abc.ABC):
@@ -24,6 +29,22 @@ class AccountKeysStructure(abc.ABC):
 
     def as_dict(self):
         return {k: str(v) for k, v in vars(self).items()}
+
+
+class CStructEntity(abc.ABC):
+    CSTRUCT_LAYOUT: CStruct
+
+    @classmethod
+    @abc.abstractmethod
+    def from_cstruct(cls, struct: CStruct):
+        pass
+
+    @classmethod
+    def from_rpc_resp(cls, resp: RPCResponse):
+        parsed_struct = cls.CSTRUCT_LAYOUT.parse(
+            decode_byte_string(resp["result"]["value"]["data"][0])
+        )
+        return cls.from_cstruct(parsed_struct)
 
 
 @dataclass
@@ -81,3 +102,55 @@ class LeverageStakingConfigExternal(DataStructure):
         wallet = PublicKey(bytes(data_as_dict["profit_wallet"]))
         data_as_dict["profit_wallet"] = wallet
         return cls(**data_as_dict)
+
+
+@dataclass
+class DexSettings(DataStructure):
+    dex_id: str
+    single_swap_vol: int
+    slots_to_relax: int
+
+    def as_dict(self):
+        return vars(self)
+
+    def __str__(self) -> str:
+        return self.dex_id
+
+    def get_dex_index(self) -> int:
+        return {"Unknown": 0, "Orca": 1}[self.dex_id]
+
+    def as_log_info(self):
+        return json.dumps(vars(self), sort_keys=True, indent=4)
+
+
+@dataclass
+class DexConfig(DataStructure):
+    primary_mint: PublicKey  # first mint for exchange
+    secondary_mint: PublicKey  # second mint for exchange
+    primary_pyth_feed: PublicKey
+    secondary_pyth_feed: PublicKey
+
+    dex_settings: List[DexSettings]  # DEX list configs
+    mint_owner: Keypair
+
+    def as_dict(self):
+        return {
+            "primary_mint": bytes(self.primary_mint),
+            "secondary_mint": bytes(self.secondary_mint),
+            "primary_pyth_feed": bytes(self.primary_pyth_feed),
+            "secondary_pyth_feed": bytes(self.secondary_pyth_feed),
+            "dex_configs": [el.as_dict() for el in self.dex_settings],
+        }
+
+    def as_log_info(self):
+        return json.dumps(
+            {
+                "primary_mint": str(self.primary_mint),
+                "secondary_mint": str(self.secondary_mint),
+                "primary_pyth_feed": str(self.primary_pyth_feed),
+                "secondary_pyth_feed": str(self.secondary_pyth_feed),
+                "dex_configs": [el.__str__() for el in self.dex_settings],
+            },
+            sort_keys=True,
+            indent=4,
+        )

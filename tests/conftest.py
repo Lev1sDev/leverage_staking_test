@@ -1,13 +1,32 @@
 import json
 import logging
 import os
+from io import StringIO
+from typing import (
+    Dict,
+    Tuple,
+)
 
 import pytest
+import yaml
 from py.xml import html
 from solana.keypair import Keypair
+from solana.publickey import PublicKey
 
-from config import CREDS_DIR
-from src.helpers import Wallet
+from config import (
+    CREDS_DIR,
+    cfg,
+)
+from src.dex_connector import address
+from src.dex_connector.executor import DexConnectorExecutor
+from src.entities import (
+    DexConfig,
+    DexSettings,
+)
+from src.helpers import (
+    LSbot,
+    Wallet,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -61,19 +80,107 @@ def pytest_runtest_makereport(item, call):
 # ------------------ END PYTEST REPORT SETTINGS ------------------
 
 
-@pytest.fixture(autouse=True, scope="session")
+@pytest.fixture(scope="session")
 def main_test_wallet_path() -> str:
     return os.path.join(CREDS_DIR, "main_test_wallet.json")
 
 
-@pytest.fixture(autouse=True, scope="session")
+@pytest.fixture(scope="session")
 def main_test_wallet(main_test_wallet_path: str) -> Keypair:
     kp = Keypair.generate()
 
-    Wallet(keypair=kp).air_drop_sol(100)
+    Wallet(keypair=kp).air_drop_sol(1000)
     logger.info(f"main_test_wallet: {kp.public_key}")
     # save keypair to creds dir
     with open(main_test_wallet_path, "w+") as f:
         json.dump(kp.to_solders().to_bytes_array(), f)
 
     return kp
+
+
+@pytest.fixture(scope="session")
+def dex_configs() -> Dict[Tuple[PublicKey, PublicKey], DexConfig]:
+    with open(cfg.dex_configs, "r") as f:
+        # fix incorrect yml key format
+        raw_data = f.read().strip().replace("[", "").replace("]", "")
+
+        conf_data = yaml.safe_load(StringIO(raw_data))
+
+    dex_configs = {}
+
+    for token_pair, dex_conf_by_id in conf_data.items():
+        primary_mint, secondary_mint = token_pair.split(",")
+
+        primary_mint = PublicKey(primary_mint.strip())
+        secondary_mint = PublicKey(secondary_mint.strip())
+
+        dex_configs[(primary_mint, secondary_mint)] = DexConfig(
+            primary_mint=primary_mint,
+            secondary_mint=secondary_mint,
+            primary_pyth_feed=cfg.dex_primary_pyth_feed,
+            secondary_pyth_feed=cfg.dex_secondary_pyth_feed,
+            dex_settings=[
+                DexSettings(
+                    dex_id=dex_id,
+                    single_swap_vol=dex_config["single_swap_vol"],
+                    slots_to_relax=dex_config["slots_to_relax"],
+                )
+                for dex_id, dex_config in dex_conf_by_id.items()
+            ],
+            mint_owner=cfg.host_identity,
+        )
+
+    return dex_configs
+
+
+@pytest.fixture(scope="session")
+def main_dex_config(
+    dex_configs: Dict[Tuple[PublicKey, PublicKey], DexConfig]
+) -> DexConfig:
+    return dex_configs[next(iter(dex_configs))]
+
+
+@pytest.fixture(scope="module")
+def dex_authority() -> Keypair:
+    return Keypair.generate()
+
+
+@pytest.fixture(scope="module")
+def initialized_token_pair(
+    main_test_wallet: Keypair, main_dex_config: DexConfig, dex_authority: Keypair
+) -> PublicKey:
+    """
+    Initialize main dex token pair
+    As authority and funder used main_test_wallet
+    :return PairState pda address
+    """
+    DexConnectorExecutor().initialize_pair(
+        main_test_wallet=main_test_wallet.public_key,
+        config=main_dex_config,
+        authority=dex_authority.public_key,
+        market=dex_authority.public_key,
+    ).execute(
+        fee_payer=main_test_wallet.public_key, signers=[main_test_wallet, dex_authority]
+    )
+
+    return address.get_token_pair_state(
+        program_id=DexConnectorExecutor.MAIN_PROGRAM_ID,
+        market=dex_authority.public_key,
+        mint_first=main_dex_config.primary_mint,
+        mint_second=main_dex_config.secondary_mint,
+    )
+
+
+@pytest.fixture(scope="session")
+def init_lsbot(main_test_wallet_path: str) -> LSbot:
+    lsbot = LSbot(
+        lsbot_mock_path=cfg.lsbot_mock_path,
+        ls_program_id=cfg.ls_program,
+        gas_wallet_path=cfg.gas_wallet_path,
+        whirpool_id=cfg.dex_whirlpool_program,
+        whirpool_pool=cfg.dex_whirlpool_account,
+        main_test_wallet_path=main_test_wallet_path,
+    )
+    yield lsbot
+    if not lsbot.is_sleep:
+        lsbot.kill()
