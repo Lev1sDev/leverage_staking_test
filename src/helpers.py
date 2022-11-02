@@ -513,7 +513,7 @@ class Solend(SolanaClientMixin):
 class LSbot(SolanaClientMixin):
     def __init__(
         self,
-        lsbot_mock_path: str,
+        ls_bot_mock_path: str,
         ls_program_id: Keypair,
         gas_wallet_path: str,
         whirpool_id: Keypair,
@@ -521,7 +521,7 @@ class LSbot(SolanaClientMixin):
         main_test_wallet_path: str,
     ):
         super().__init__()
-        self.lsbot_mock_path = lsbot_mock_path
+        self.ls_bot_mock_path = ls_bot_mock_path
         self.ls_program_id = ls_program_id.public_key
         self.gas_keypair = gas_wallet_path
         self.whirpool_id = whirpool_id.public_key
@@ -547,7 +547,7 @@ class LSbot(SolanaClientMixin):
 
         process = subprocess.Popen(
             [
-                self.lsbot_mock_path,
+                self.ls_bot_mock_path,
                 f"--program-id",
                 f"{self.ls_program_id}",
                 "-u",
