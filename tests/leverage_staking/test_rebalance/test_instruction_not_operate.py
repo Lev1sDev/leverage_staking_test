@@ -69,7 +69,7 @@ def test_instruction_not_operate(
                 switchboard_sol_price=switchboard_sol_price,
                 switchboard_st_sol_price=switchboard_st_sol_price,
                 bump_seed=bump_seed,
-                trace_id=100,
+                trace_id=1,
             )
             .execute(
                 fee_payer=main_test_wallet.public_key,

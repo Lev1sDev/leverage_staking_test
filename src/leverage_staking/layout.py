@@ -3,6 +3,7 @@ from borsh_construct import (
     U8,
     U32,
     U64,
+    U128,
     Bool,
     CStruct,
     Enum,
@@ -13,6 +14,8 @@ from spl.token._layouts import (  # noqa
 )
 
 PUB_KEY_TYPE = U8[32]
+DECIMAL = U128
+
 
 ref_keys_params = CStruct(
     "pyth_st_sol_price" / PUB_KEY_TYPE,
@@ -57,6 +60,49 @@ CONTRACT_LAYOUT = Enum(
     "ResetProfitCalculator",
     "ClaimReward" / claim_reward,
     enum_name="LeveragedStakingInstruction",
+)
+
+SOLEND_LAYOUT = Enum(
+    "InitLendingMarket"
+    / CStruct("owner" / PUB_KEY_TYPE, "quote_currency" / PUB_KEY_TYPE),
+    "SetLendingMarketOwner",
+    "InitReserve",
+    "RefreshReserve",
+    "DepositReserveLiquidity" / CStruct("liquidity_amount" / U64),
+    "RedeemReserveCollateral",
+    "InitObligation",
+    "RefreshObligation",
+    "DepositObligationCollateral",
+    "WithdrawObligationCollateral",
+    "BorrowObligationLiquidity" / CStruct("liquidity_amount" / U64),
+    "RepayObligationLiquidity" / CStruct("liquidity_amount" / U64),
+    "LiquidateObligation" / CStruct("liquidity_amount" / U64),
+    "FlashLoan",
+    "DepositReserveLiquidityAndObligationCollateral"
+    / CStruct("liquidity_amount" / U64),
+    "WithdrawObligationCollateralAndRedeemReserveLiquidity",
+    "UpdateReserveConfig",
+    "FlashBorrowReserveLiquidity",
+    "FlashRepayReserveLiquidity",
+    enum_name="LendingInstruction",
+)
+
+REBALANCE_STATE_LAYOUT = Enum(
+    "Initial",
+    "Active",
+    "NeedLidoDeposit",
+    "NeedSolendDeposit",
+    "NeedSolendWithdrawForGas",
+    "NeedRepay",
+    "NeedSwap",
+    "NeedSwapForWithdraw",
+    "NeedSwapForProfitTaking",
+    "NeedSwapForGas",
+    "AwaitSwap",
+    "AwaitSwapForWithdraw",
+    "AwaitSwapForGas",
+    "AwaitSwapForProfitTaking",
+    enum_name="RebalanceState",
 )
 
 keys = CStruct(  # size
@@ -211,4 +257,22 @@ RESERVE_LAYOUT = CStruct(
     "liquidity" / reserve_liquidity,
     "collateral" / reserve_collateral,
     "config" / reserve_config,
+)
+
+OBLIGATION_LAYOUT = CStruct(
+    "version" / U8,
+    "last_update" / last_update,
+    "lending_market" / PUB_KEY_TYPE,
+    "owner" / PUB_KEY_TYPE,
+    "deposited_value" / DECIMAL,
+    "borrowed_value" / DECIMAL,
+    "allowed_borrow_value" / DECIMAL,
+    "unhealthy_borrow_value" / DECIMAL,
+    "padding" / U8[64],
+    "deposits_len" / U8,
+    "borrowed_len" / U8,
+    # OBLIGATION_COLLATERAL_LEN + (
+    # OBLIGATION_LIQUIDITY_LEN * (MAX_OBLIGATION_RESERVES - 1)
+    # )
+    "data_flat" / U8[88 + (112 * (10 - 1))],
 )

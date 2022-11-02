@@ -12,7 +12,7 @@ def test_no_swap_requests(
     ref_keys: entities.ReferentialKeys,
     main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
-    initialized_token_pair: PublicKey,
+    session_initialized_token_pair: PublicKey,
 ):
     """
     Check failed CancelSwap transaction
@@ -32,7 +32,7 @@ def test_no_swap_requests(
             .cancel_swap(
                 ls_state=init_ls_state_for_feature.public_key,
                 ref_keys=ref_keys,
-                initialized_token_pair=initialized_token_pair,
+                initialized_token_pair=session_initialized_token_pair,
                 dex_con_setup_owner=main_test_wallet.public_key,
                 authority=main_test_wallet.public_key,
             )

@@ -19,7 +19,7 @@ def test_fail_deposit_with_invalid_source_wallet(
     ref_keys: entities.ReferentialKeys,
     main_test_wallet: Keypair,
     txt_sol_spl_token_wallet: PublicKey,
-    initialized_token_pair: PublicKey,
+    session_initialized_token_pair: PublicKey,
 ):
     """
     Check Deposit instruction with uninitialized Source account
@@ -60,7 +60,7 @@ def test_fail_deposit_with_source_wallet_insufficient_funds(
     txt_sol_spl_token_wallet: PublicKey,
     main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
-    initialized_token_pair: PublicKey,
+    session_initialized_token_pair: PublicKey,
 ):
     """
      Test check fail transaction with source wallet has insufficient funds

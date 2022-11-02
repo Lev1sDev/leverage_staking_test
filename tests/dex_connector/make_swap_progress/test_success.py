@@ -49,9 +49,9 @@ def test_success_transaction(
         - Transaction succeed and returned correct signature
     """
     call(
+        config=main_dex_config,
         authority=dex_authority,
         payer=main_test_wallet,
-        config=main_dex_config,
     )
 
 

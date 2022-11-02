@@ -8,7 +8,10 @@ import time
 import spl.token.instructions as spl_token
 import toml
 from borsh_construct import CStruct
-from solana import system_program
+from solana import (
+    system_program,
+    sysvar,
+)
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
 from solana.rpc.api import Client
@@ -17,7 +20,11 @@ from solana.rpc.types import (
     RPCResponse,
     TxOpts,
 )
-from solana.transaction import Transaction
+from solana.transaction import (
+    AccountMeta,
+    Transaction,
+    TransactionInstruction,
+)
 from solana.utils.helpers import decode_byte_string
 from spl.token import constants as spl_constants
 from spl.token._layouts import MINT_LAYOUT
@@ -30,6 +37,7 @@ from config import (
 )
 
 from . import utils
+from .leverage_staking.layout import SOLEND_LAYOUT
 
 logger = logging.getLogger(__name__)
 
@@ -217,14 +225,16 @@ class Account(SolanaClientMixin):
         """
         Get account info from solana and parse by current schema
         """
-        logger.info(f"Get Account info for key: {self.public_key}")
+        logger.debug(f"Get Account info for key: {self.public_key}")
 
         client = Client(cfg.validator)
         resp = client.get_account_info(self.public_key)
 
         data = self.__parse_account_data(resp, schema, is_anchor)
 
-        logger.info(f"Parsed account data:\n {json.dumps(data, indent=4, default=str)}")
+        logger.debug(
+            f"Parsed account data:\n {json.dumps(data, indent=4, default=str)}"
+        )
 
         return data
 
@@ -246,13 +256,13 @@ class PythAccount(SolanaClientMixin):
 
     def __init__(
         self,
-        price_seed: str,
-        product_seed: str,
-        ref_price: PublicKey,
-        ref_product: PublicKey,
         oracle_kp: Keypair,
         main_test_wallet: Keypair,
         main_test_wallet_path: str,
+        price_seed: str = None,
+        product_seed: str = None,
+        ref_price: PublicKey = None,
+        ref_product: PublicKey = None,
     ):
         super().__init__()
         self.price_seed = price_seed
@@ -385,11 +395,38 @@ class PythAccount(SolanaClientMixin):
 
         subprocess.call(cmd, shell=True)
 
+    def show_price(self, price_addr: PublicKey):
+        with subprocess.Popen(
+            [
+                cfg.pyth_mock_path,
+                f"-u",
+                f"{cfg.validator}",
+                f"-a",
+                f"{self.main_test_wallet_path}",
+                f"-o",
+                f"{self.oracle_kp.public_key}",
+                f"show-price",
+                f"--price-key",
+                f"{price_addr}",
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        ) as process:
+            stdout, stderr = process.communicate()
+
+            if stderr:
+                raise Exception(f"Show price failed \n {stderr}")
+
+            sol_price = re.search(r"price: .*?(\d+)", stdout.decode().strip()).group(1)
+
+            return int(sol_price) * (10**-8)
+
 
 class Solend(SolanaClientMixin):
     def __init__(self, program_id: PublicKey):
         super().__init__()
         self.program_id = program_id
+        self.__client = Client(cfg.validator)
 
     @utils.retry_fn(max_retries=2)
     def setup_lending_market(
@@ -508,6 +545,84 @@ class Solend(SolanaClientMixin):
             ).group(1)
 
             return PublicKey(parsed_pk)
+
+    def refresh_reserve(
+        self,
+        fee_payer: Keypair,
+        reserve: PublicKey,
+        reserve_liquidity_oracle: PublicKey,
+        reserve_liquidity_switchboard_oracle: PublicKey,
+    ):
+        instruction = getattr(SOLEND_LAYOUT.enum, "RefreshReserve")
+        data = {}
+        data = SOLEND_LAYOUT.build(instruction(**data))
+        acc_keys = [
+            AccountMeta(reserve, is_writable=True, is_signer=False),
+            AccountMeta(reserve_liquidity_oracle, is_writable=False, is_signer=False),
+            AccountMeta(
+                reserve_liquidity_switchboard_oracle, is_writable=False, is_signer=False
+            ),
+            AccountMeta(sysvar.SYSVAR_CLOCK_PUBKEY, is_writable=False, is_signer=False),
+        ]
+        instruction = TransactionInstruction(
+            keys=acc_keys,
+            program_id=self.program_id,
+            data=data,
+        )
+        transaction = Transaction(
+            fee_payer=fee_payer.public_key,
+            instructions=[
+                instruction,
+            ],
+        )
+
+        resp = self.__client.send_transaction(
+            transaction,
+            fee_payer,
+            opts=TxOpts(skip_confirmation=False, preflight_commitment=Finalized),
+        )
+        return resp
+
+    def refresh_obligation(
+        self,
+        fee_payer: Keypair,
+        obligation: PublicKey,
+        deposit_reserve: PublicKey = None,
+        borrow_reserve: PublicKey = None,
+    ):
+        instruction = getattr(SOLEND_LAYOUT.enum, "RefreshObligation")
+        data = {}
+        data = SOLEND_LAYOUT.build(instruction(**data))
+        acc_keys = [
+            AccountMeta(obligation, is_writable=True, is_signer=False),
+            AccountMeta(sysvar.SYSVAR_CLOCK_PUBKEY, is_writable=False, is_signer=False),
+        ]
+        if deposit_reserve:
+            acc_keys.append(
+                AccountMeta(deposit_reserve, is_writable=False, is_signer=False),
+            )
+        if borrow_reserve:
+            acc_keys.append(
+                AccountMeta(borrow_reserve, is_writable=False, is_signer=False),
+            )
+        instruction = TransactionInstruction(
+            keys=acc_keys,
+            program_id=self.program_id,
+            data=data,
+        )
+        transaction = Transaction(
+            fee_payer=fee_payer.public_key,
+            instructions=[
+                instruction,
+            ],
+        )
+
+        resp = self.__client.send_transaction(
+            transaction,
+            fee_payer,
+            opts=TxOpts(skip_confirmation=False, preflight_commitment=Finalized),
+        )
+        return resp
 
 
 class LSbot(SolanaClientMixin):

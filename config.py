@@ -45,6 +45,10 @@ class PublicKeyFromFileProvider(EnvironmentProvider):
 class KeyPairProvider(EnvironmentProvider):
     def get(self, name: str) -> Keypair:
         file_name = super().get(name)
+
+        if not file_name:
+            raise FileNotFoundError(f'File {name} not found')
+
         with open(os.path.join(CREDS_DIR, file_name)) as f:
             return Keypair.from_seed(json.loads(f.read())[:32])
 
@@ -74,16 +78,15 @@ class BaseConfig(Config):
     validator = field('VALIDATOR', provider=EnvironmentProvider())
     host_identity = field('HOST_IDENTITY', provider=KeyPairProvider())
     project_env_type = field('PROJECT_ENV_TYPE', provider=EnumProvider(ProjectEnvType))
-    ls_bot_mock_path = field('LS_BOT_MOCK_PATH', provider=CredsFileProvider())
     gas_wallet_path = field('GAS_WALLET', provider=CredsFileProvider())
-    dex_whirlpool_account = field('DEX_WHIRLPOOL_ACCOUNT', provider=PublicKeyFromFileProvider())
-    dex_whirlpool_program = field('DEX_WHIRLPOOL_PROGRAM', provider=KeyPairProvider())
+
 
 
 class LSConfig(BaseConfig):
     ls_program_version = field('LS_PROGRAM_VERSION', provider=EnvironmentProvider())
     ls_program = field('LS_PROGRAM', provider=KeyPairProvider())
     ls_config = field('LS_CONFIG', provider=CredsFileProvider())
+    ls_bot_mock_path = field('LS_BOT_MOCK_PATH', provider=CredsFileProvider())
 
 
 class MainDexConfig(BaseConfig):
@@ -91,6 +94,8 @@ class MainDexConfig(BaseConfig):
     dex_program = field('DEX_PROGRAM', provider=KeyPairProvider())
     dex_primary_pyth_feed = field('DEX_PRIMARY_PYTH_FEED', provider=PublicKeyFromFileProvider())
     dex_secondary_pyth_feed = field('DEX_SECONDARY_PYTH_FEED', provider=PublicKeyFromFileProvider())
+    dex_whirlpool_account = field('DEX_WHIRLPOOL_ACCOUNT', provider=PublicKeyFromFileProvider())
+    dex_whirlpool_program = field('DEX_WHIRLPOOL_PROGRAM', provider=KeyPairProvider())
 
 
 class CommonConfig(LSConfig, MainDexConfig):

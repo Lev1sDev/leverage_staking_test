@@ -25,9 +25,10 @@ class BaseExecutor(ABC):
     CONTRACT_LAYOUT: borsh_construct.Enum
     MAIN_PROGRAM_ID: PublicKey
 
-    def __init__(self):
+    def __init__(self, sleep_timeout: int = 0):
         self.__client = Client(cfg.validator)
         self.__instructions = []
+        self.__sleep_timeout = sleep_timeout
 
     def _append_instruction(
         self,
@@ -37,9 +38,9 @@ class BaseExecutor(ABC):
     ):
         instruction = getattr(self.CONTRACT_LAYOUT.enum, instruction_name)
 
-        logger.info(
+        logger.info(f"Append instruction {instruction_name}")
+        logger.debug(
             (
-                f"Append instruction {instruction_name} with: \n"
                 f"Account Keys: \n {acc_keys.as_account_keys()} \n"
                 f"Data: \n {json.dumps(data, sort_keys=True, indent=4, default=str)}"
             )
@@ -55,10 +56,6 @@ class BaseExecutor(ABC):
             )
         )
 
-    def __get_recent_blockhash(self):
-        response = self.__client.get_recent_blockhash()
-        return response["result"]["value"]["blockhash"]
-
     def execute(self, fee_payer: PublicKey, signers: List[Keypair]):
         if not self.__instructions:
             raise ValueError("Executor has no instructions")
@@ -67,13 +64,12 @@ class BaseExecutor(ABC):
             (
                 f"Execute transaction with:\n"
                 f"Fee Payer: {fee_payer}\n"
-                f"Signers: {fee_payer}\n"
+                f"Signers: {[sig.public_key for sig in signers]}\n"
             )
         )
 
         transaction = Transaction(
             fee_payer=fee_payer,
-            recent_blockhash=self.__get_recent_blockhash(),
             instructions=self.__instructions,
         )
 
@@ -83,7 +79,8 @@ class BaseExecutor(ABC):
             opts=TxOpts(skip_confirmation=False, preflight_commitment=Finalized),
         )
 
-        logger.info(f"Transaction success - signature: {resp['result']}")
+        if self.__sleep_timeout:
+            time.sleep(10)
 
         self.reset()
 
