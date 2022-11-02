@@ -6,9 +6,11 @@ from src.entities import DexConfig
 
 
 def call(
-    main_test_wallet: Keypair, authority: Keypair, market: PublicKey, config: DexConfig
+    main_test_wallet: Keypair, authority: Keypair, market: PublicKey, config: DexConfig,
+    executor: DexConnectorExecutor = None
 ):
-    DexConnectorExecutor().initialize_pair(
+    executor = executor or DexConnectorExecutor()
+    executor.initialize_pair(
         main_test_wallet=main_test_wallet.public_key,
         config=config,
         authority=authority.public_key,

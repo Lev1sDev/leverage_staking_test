@@ -19,8 +19,8 @@ def make_full_swap(
     dex_config: DexConfig,
     authority: PublicKey,
     payer: Keypair,
-    step_timeout: int = 5,  # in seconds
     return_step_result: bool = False,
+    executor: DexConnectorExecutor = None
 ):
     logger.info("Get spl source wallet by first mint from dex_config")
     source_wallet = get_associated_token_address(
@@ -40,7 +40,7 @@ def make_full_swap(
         market=authority,
     )
     while True:
-        executor = DexConnectorExecutor()
+        executor = executor or DexConnectorExecutor()
         logger.info(f"Run make swap progress for queue: {swap_queue_pk}")
 
         executor.make_swap_progress(
@@ -59,5 +59,3 @@ def make_full_swap(
 
         if remaining_amount == 0:
             break
-
-    logger.info("Full swap complete")

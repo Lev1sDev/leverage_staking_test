@@ -25,9 +25,10 @@ class BaseExecutor(ABC):
     CONTRACT_LAYOUT: borsh_construct.Enum
     MAIN_PROGRAM_ID: PublicKey
 
-    def __init__(self):
+    def __init__(self, sleep_timeout: int = 0):
         self.__client = Client(cfg.validator)
         self.__instructions = []
+        self.__sleep_timeout = sleep_timeout
 
     def _append_instruction(
         self,
@@ -84,6 +85,9 @@ class BaseExecutor(ABC):
         )
 
         logger.info(f"Transaction success - signature: {resp['result']}")
+
+        if self.__sleep_timeout:
+            time.sleep(10)
 
         self.reset()
 

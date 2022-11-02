@@ -109,7 +109,7 @@ def dex_configs() -> Dict[Tuple[PublicKey, PublicKey], DexConfig]:
     dex_configs = {}
 
     for token_pair, dex_conf_by_id in conf_data.items():
-        primary_mint, secondary_mint = token_pair.split(",")
+        secondary_mint, primary_mint = token_pair.split(",")
 
         primary_mint = PublicKey(primary_mint.strip())
         secondary_mint = PublicKey(secondary_mint.strip())
