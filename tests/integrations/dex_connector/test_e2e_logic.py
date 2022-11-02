@@ -11,7 +11,10 @@ from config import cfg
 from src.dex_connector import address
 from src.dex_connector.executor import DexConnectorExecutor
 from src.dex_connector.layout import SWAP_QUEUE_LAYOUT
-from src.entities import DexConfig, DexSettings
+from src.entities import (
+    DexConfig,
+    DexSettings,
+)
 from src.helpers import Account
 from tests.dex_connector.claim_swap.conftest import call as claim_swap_call
 from tests.dex_connector.init_pair.conftest import call as init_pair_state_call
@@ -22,14 +25,14 @@ logger = logging.getLogger(__name__)
 
 
 def test_e2e_logic(
-        main_dex_config: DexConfig,
-        main_test_wallet: Keypair,
-        swap_amount: float,
-        price_impact: int,
-        single_swap_vol: int,
-        slots_to_relax: int,
-        spl_mint_from: PublicKey,
-        spl_mint_to: PublicKey,
+    main_dex_config: DexConfig,
+    main_test_wallet: Keypair,
+    swap_amount: float,
+    price_impact: int,
+    single_swap_vol: int,
+    slots_to_relax: int,
+    spl_mint_from: PublicKey,
+    spl_mint_to: PublicKey,
 ):
     """
     (Positive) Test full dex connector logic
@@ -54,7 +57,7 @@ def test_e2e_logic(
     # TODO Validator works slow
     executor = DexConnectorExecutor(sleep_timeout=10)
 
-    amount_as_lamports = int(swap_amount * 10 ** 9)
+    amount_as_lamports = int(swap_amount * 10**9)
 
     dex_authority = Keypair.generate()
     logger.info(f"Use Authority for Token pair: {dex_authority}")
@@ -65,16 +68,18 @@ def test_e2e_logic(
         mint_owner=main_dex_config.mint_owner,
         primary_pyth_feed=main_dex_config.primary_pyth_feed,
         secondary_pyth_feed=main_dex_config.secondary_pyth_feed,
-        dex_settings=[DexSettings(
-            dex_id="Orca",
-            slots_to_relax=slots_to_relax,
-            single_swap_vol=single_swap_vol
-        )]
+        dex_settings=[
+            DexSettings(
+                dex_id="Orca",
+                slots_to_relax=slots_to_relax,
+                single_swap_vol=single_swap_vol,
+            )
+        ],
     )
 
     logger.info(f"Use Dex config:\n{dex_config.as_log_info()}")
 
-    logger.info('Set token pair config...')
+    logger.info("Set token pair config...")
 
     mint_owner = dex_config.mint_owner
     client = Client(cfg.validator)
@@ -107,7 +112,7 @@ def test_e2e_logic(
         authority=dex_authority,
         market=dex_authority.public_key,
         config=dex_config,
-        executor=executor
+        executor=executor,
     )
 
     logger.info("---- Start setup swap ----")
@@ -119,14 +124,14 @@ def test_e2e_logic(
         authority=dex_authority,
         payer=main_test_wallet,
         price_impact=price_impact,
-        executor=executor
+        executor=executor,
     )
     step_balance = client.get_token_account_balance(source_wallet)["result"]["value"][
         "uiAmount"
     ]
     actual_value = abs(start_balance - step_balance - swap_amount)
     assert (
-            actual_value < 10 ** -9
+        actual_value < 10**-9
     ), f"Failed source wallet balance: actual value: {actual_value}"
 
     logger.info("---- Get swap queue for current swap ----")
@@ -145,12 +150,12 @@ def test_e2e_logic(
     swapped_amount = start_queue_data.data[0].swapped_amount
 
     assert (
-            amount_to_swap == amount_as_lamports
+        amount_to_swap == amount_as_lamports
     ), f"Incorrect amount_to_swap: {amount_to_swap}"
     logger.info(f"amount_to_swap: {amount_to_swap} correct")
 
     assert (
-            remaining_amount == amount_as_lamports
+        remaining_amount == amount_as_lamports
     ), f"Incorrect remaining_amount: {remaining_amount}"
     logger.info(f"remaining_amount: {amount_to_swap} correct")
 
@@ -158,34 +163,39 @@ def test_e2e_logic(
     logger.info(f"swapped_amount {swapped_amount} is correct")
 
     step_queue = None
-    i = 0
+    i = 1
     for i, step_queue in enumerate(
-            make_full_swap(
-                dex_config=dex_config,
-                authority=dex_authority.public_key,
-                payer=main_test_wallet,
-                return_step_result=True,
-                executor=executor
-            ),
-            start=1,
+        make_full_swap(
+            dex_config=dex_config,
+            authority=dex_authority.public_key,
+            payer=main_test_wallet,
+            return_step_result=True,
+            executor=executor,
+        ),
+        start=1,
     ):
-        logger.info(f"Check processed swap result for step {i + 1}")
+        logger.info(f"Check processed swap result for step {i}")
         assert (
-                step_queue.data[0].amount_to_swap == amount_as_lamports
+            step_queue.data[0].amount_to_swap == amount_as_lamports
         ), f"Incorrect swap amount"
         logger.info(
             f"Swap amount correct. Current value: {step_queue.data[0].amount_to_swap}"
         )
         assert (
-                amount_as_lamports - single_swap_vol * i == step_queue.data[0].remaining_amount
-        ), f"Single swap value correct: Remaining amount value: {step_queue.data[0].remaining_amount}"
-        logger.info("Remaining amount correct")
+            amount_as_lamports - single_swap_vol * i
+            == step_queue.data[0].remaining_amount
+        ), f"Single swap value correct: Current value: {step_queue.data[0].remaining_amount}"
+        logger.info(
+            f"Remaining amount correct: Current value: {step_queue.data[0].remaining_amount}"
+        )
 
     logger.info(f"Full swap complete for {i} steps")
 
     swapped_amount = step_queue.data[0].swapped_amount
 
-    assert swapped_amount >= amount_as_lamports - amount_as_lamports * (price_impact / 100)
+    assert swapped_amount >= amount_as_lamports - amount_as_lamports * (
+        price_impact / 100
+    )
     logger.info(f"swapped_amount: {step_queue.data[0].swapped_amount} correct")
 
     balance_before = client.get_token_account_balance(target_wallet)["result"]["value"][
@@ -198,7 +208,7 @@ def test_e2e_logic(
         authority=dex_authority,
         with_setup_swap=False,
         payer=main_test_wallet,
-        executor=executor
+        executor=executor,
     )
 
     balance_after = client.get_token_account_balance(target_wallet)["result"]["value"][
@@ -206,5 +216,5 @@ def test_e2e_logic(
     ]
     logger.info(f"target balance after claim swap: {balance_after}")
 
-    assert abs(balance_after - balance_before - swapped_amount * 10 ** -9) < 10 ** -8
+    assert abs(balance_after - balance_before - swapped_amount * 10**-9) < 10**-8
     logger.info(f"target wallet balance correct")

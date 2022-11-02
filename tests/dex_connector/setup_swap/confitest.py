@@ -15,7 +15,7 @@ def call(
     payer: Keypair,
     amount: float = 0.2,
     price_impact: int = 20,
-    executor: DexConnectorExecutor = None
+    executor: DexConnectorExecutor = None,
 ):
     logger.info("Get spl source wallet by first mint from dex_config")
     source_wallet = get_associated_token_address(

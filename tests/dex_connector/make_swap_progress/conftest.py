@@ -20,18 +20,19 @@ def make_full_swap(
     authority: PublicKey,
     payer: Keypair,
     return_step_result: bool = False,
-    executor: DexConnectorExecutor = None
+    executor: DexConnectorExecutor = None,
 ):
-    logger.info("Get spl source wallet by first mint from dex_config")
     source_wallet = get_associated_token_address(
         dex_config.mint_owner.public_key, dex_config.primary_mint
     )
-    logger.info("Get spl target wallet by second mint from dex_config")
+    logger.info(f"Spl source wallet: {source_wallet}")
+
     target_wallet = get_associated_token_address(
         dex_config.mint_owner.public_key, dex_config.secondary_mint
     )
+    logger.info(f"Spl target wallet: {target_wallet}")
 
-    logger.info(f"Start full swap for wallets: {source_wallet} and {target_wallet}")
+    logger.info(f"---- Start full swap ----")
 
     swap_queue_pk = address.get_swap_queue(
         program_id=cfg.dex_program.public_key,

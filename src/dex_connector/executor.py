@@ -165,7 +165,10 @@ class DexConnectorExecutor(BaseExecutor):
                 target_wallet=target_wallet,
                 owner=owner,
             ),
-            data={"amount": int(amount * 10 ** 9), "price_impact": int(price_impact * 10 ** 18)},
+            data={
+                "amount": int(amount * 10**9),
+                "price_impact": int(price_impact * 10**18),
+            },
         )
 
         return self
