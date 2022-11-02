@@ -5,7 +5,6 @@ services:
       - .env
     build: .
     image: "leverage_staking"
-    command: [ "make", "test" ]
     volumes:
       - ./report_results/leverage_staking:/app/reports
       - /home/sol:/app/.creds
@@ -15,7 +14,6 @@ services:
       - .env
     build: .
     image: "leverage_staking"
-    command: [ "make", "test" ]
     volumes:
       - ./report_results/dex_connector:/app/reports
       - /home/sol:/app/.creds

@@ -10,8 +10,8 @@ if [ -z "${SOLANA_ROOT_DIR}" ]; then
 fi
 
 if [ -z "${VALIDATOR}" ]; then
-  echo 'validator is not set. use default http://at-own-validator-05.tt-int.net:8899'
-  VALIDATOR='http://at-own-validator-05.tt-int.net:8899'
+  echo 'validator is not set. use default http://at-own-validator-07.tx-int.net:8899'
+  VALIDATOR='http://at-own-validator-07.tx-int.net:8899'
 fi
 
 export PATH=${PATH}:$SOLANA_ROOT_DIR/.local/share/solana/install/active_release/bin
@@ -21,26 +21,22 @@ ENV_F_PATH=.env
 rm -f $ENV_F_PATH
 touch $ENV_F_PATH
 
+echo "PROJECT_ENV_TYPE=${PROJECT_ENV_TYPE}" >>$ENV_F_PATH
+
 echo "VALIDATOR=${VALIDATOR}" >>$ENV_F_PATH
+echo "GAS_WALLET=${GAS_WALLET}" >>$ENV_F_PATH
 
-echo "PROGRAM_VERSION=${PROGRAM_VERSION}" >>$ENV_F_PATH
+echo "HOST_IDENTITY=${HOST_IDENTITY}" >>$ENV_F_PATH
+
+echo "LS_PROGRAM_VERSION=${LS_PROGRAM_VERSION}" >>$ENV_F_PATH
+echo "LS_BOT_MOCK_PATH=${LS_BOT_MOCK_PATH}" >>$ENV_F_PATH
 echo "LS_PROGRAM=${LS_PROGRAM}" >>$ENV_F_PATH
-echo "SPL_RECORD=${SPL_RECORD}" >>$ENV_F_PATH
-echo "SOLEND_PROGRAM=${SOLEND_PROGRAM}" >>$ENV_F_PATH
-
-echo "PYTH_MOCK_PATH=${PYTH_MOCK_PATH}" >>$ENV_F_PATH
-echo "SOLEND_MOCK_PATH=${SOLEND_MOCK_PATH}" >>$ENV_F_PATH
-
-echo "SOL_REF_ADDR=${SOL_REF_ADDR}" >>$ENV_F_PATH
-echo "SOL_REF_PRODUCT=${SOL_REF_PRODUCT}" >>$ENV_F_PATH
-
-echo "ST_SOL_REF_ADDR=${ST_SOL_REF_ADDR}" >>$ENV_F_PATH
-echo "ST_SOL_REF_PRODUCT=${ST_SOL_REF_PRODUCT}" >>$ENV_F_PATH
-
-echo "ST_SOL_SWAP_QUEUE=${ST_SOL_SWAP_QUEUE}" >>$ENV_F_PATH
-echo "LDO_SWAP_QUEUE=${LDO_SWAP_QUEUE}" >>$ENV_F_PATH
-echo "LIDO_ID=${LIDO_ID}" >>$ENV_F_PATH
-echo "LIDO_STATE=${LIDO_STATE}" >>$ENV_F_PATH
-
-echo "USE_PRE_INIT_CONFIG=${USE_PRE_INIT_CONFIG}" >>$ENV_F_PATH
 echo "LS_CONFIG=${LS_CONFIG}" >>$ENV_F_PATH
+
+
+echo "DEX_CONFIGS=${DEX_CONFIGS}" >>$ENV_F_PATH
+echo "DEX_PROGRAM=${DEX_PROGRAM}" >>$ENV_F_PATH
+echo "DEX_PRIMARY_PYTH_FEED=${DEX_PRIMARY_PYTH_FEED}" >>$ENV_F_PATH
+echo "DEX_SECONDARY_PYTH_FEED=${DEX_SECONDARY_PYTH_FEED}" >>$ENV_F_PATH
+echo "DEX_WHIRLPOOL_ACCOUNT=${DEX_WHIRLPOOL_ACCOUNT}" >>$ENV_F_PATH
+echo "DEX_WHIRLPOOL_PROGRAM=${DEX_WHIRLPOOL_PROGRAM}" >>$ENV_F_PATH

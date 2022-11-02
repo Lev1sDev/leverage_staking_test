@@ -174,7 +174,7 @@ def initialized_token_pair(
 @pytest.fixture(scope="session")
 def init_lsbot(main_test_wallet_path: str) -> LSbot:
     lsbot = LSbot(
-        lsbot_mock_path=cfg.lsbot_mock_path,
+        ls_bot_mock_path=cfg.ls_bot_mock_path,
         ls_program_id=cfg.ls_program,
         gas_wallet_path=cfg.gas_wallet_path,
         whirpool_id=cfg.dex_whirlpool_program,
