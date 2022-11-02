@@ -17,7 +17,7 @@ from src.leverage_staking.layout import (
     OBLIGATION_LAYOUT,
 )
 from tests.leverage_staking.test_deposit.conftest import (
-    call_instruction as call_deposit_instruction
+    call_instruction as call_deposit_instruction,
 )
 
 logger = logging.getLogger(__name__)
@@ -39,7 +39,7 @@ def test_success_deposit(
         - Source wallet (Sol wallet)
         - Target wallet (txt_sol_spl_token_wallet)
         - main test account (Fee payer)
-        - Initialised token pair
+        - Initialized token pair
     Scenario steps:
         - Start lsbot
         - Make deposit 0.1 SOL

@@ -26,13 +26,15 @@ from src.entities import (
     DexSettings,
 )
 from src.helpers import (
+    Account,
     LSbot,
-    Wallet, Account,
+    Wallet,
 )
 from src.leverage_staking import (
     LeverageStakingExecutor,
     address,
 )
+from src.leverage_staking.layout import LS_STATE_LAYOUT
 from src.leverage_staking.utils import create_ls_state_account
 
 logger = logging.getLogger(__name__)
@@ -110,7 +112,7 @@ def init_ls_state_for_feature(
     ref_keys: entities.ReferentialKeys,
     strategy_config: entities.LeverageStakingConfigExternal,
     main_test_wallet: Keypair,
-    init_lsbot: LSbot,
+    init_ls_bot,
 ) -> Keypair:
     logger.info("Create initialized leveraged staking state")
 
@@ -125,10 +127,10 @@ def init_ls_state_for_feature(
 
     logger.info(f"Create ls state success: PublicKey: {ls_keypair.public_key}")
 
-    if init_lsbot.is_sleep:
-        init_lsbot.run(ls_keypair.public_key)
+    if init_ls_bot.is_sleep:
+        init_ls_bot.run(ls_keypair.public_key)
     else:
-        init_lsbot.restart(ls_keypair.public_key)
+        init_ls_bot.restart(ls_keypair.public_key)
 
     return ls_keypair
 
@@ -158,7 +160,7 @@ def txt_sol_spl_token_wallet(
 
 @pytest.fixture(scope="session")
 def session_initialized_token_pair(
-        main_test_wallet: Keypair, main_dex_config: DexConfig
+    main_test_wallet: Keypair, main_dex_config: DexConfig
 ):
     """
     Initialize main dex token pair
@@ -279,8 +281,8 @@ def initialized_token_pair(
 
 
 @pytest.fixture(scope="session")
-def init_lsbot(main_test_wallet_path: str) -> LSbot:
-    lsbot = LSbot(
+def init_ls_bot(main_test_wallet_path: str) -> LSbot:
+    ls_bot = LSbot(
         ls_bot_mock_path=cfg.ls_bot_mock_path,
         ls_program_id=cfg.ls_program,
         gas_wallet_path=cfg.gas_wallet_path,
@@ -288,9 +290,9 @@ def init_lsbot(main_test_wallet_path: str) -> LSbot:
         whirpool_pool=cfg.dex_whirlpool_account,
         main_test_wallet_path=main_test_wallet_path,
     )
-    yield lsbot
-    if not lsbot.is_sleep:
-        lsbot.kill()
+    yield ls_bot
+    if not ls_bot.is_sleep:
+        ls_bot.kill()
 
 
 @pytest.fixture(scope="session", autouse=True)

@@ -11,13 +11,9 @@ else
 
 
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/fake-pyth ./.creds/
-  if [[ ! -f "./.creds/lsbot" ]]; then
-    scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/lsbot ./.creds/
-  fi
+  scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/lsbot ./.creds/
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/solend-mock ./.creds/
-  if [[ ! -f "./.creds/logging_settings.toml" ]]; then
-    scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/logging_settings.toml ./.creds/
-  fi
+  scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/logging_settings.toml ./.creds/
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/spl_record-keypair.json ./.creds/
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/leveraged_staking_cli_config.toml ./.creds/
   scp "${SSH_USER}"@leveraged-staking-test.tx-int.net:/home/sol/sol_price_addr ./.creds/

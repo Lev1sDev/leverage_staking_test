@@ -225,7 +225,7 @@ reserve_liquidity = CStruct(
 reserve_collateral = CStruct(
     "mint_pubkey" / PUB_KEY_TYPE,
     "mint_total_supply" / U64,
-    "supply_pubkey" / PUB_KEY_TYPE
+    "supply_pubkey" / PUB_KEY_TYPE,
 )
 
 reserve_fees = CStruct(
@@ -257,7 +257,6 @@ RESERVE_LAYOUT = CStruct(
     "liquidity" / reserve_liquidity,
     "collateral" / reserve_collateral,
     "config" / reserve_config,
-
 )
 
 OBLIGATION_LAYOUT = CStruct(
