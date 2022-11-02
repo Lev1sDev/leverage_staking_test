@@ -18,8 +18,8 @@ from config import (
     CREDS_DIR,
     cfg,
 )
-from src.dex_connector import address
 from src import entities
+from src.dex_connector import address
 from src.dex_connector.executor import DexConnectorExecutor
 from src.entities import (
     DexConfig,
@@ -27,12 +27,11 @@ from src.entities import (
 )
 from src.helpers import (
     LSbot,
-    Wallet
+    Wallet, Account,
 )
-from src.leverage_staking import address, LeverageStakingExecutor
-from src.helpers import (
-    LSbot,
-    Wallet,
+from src.leverage_staking import (
+    LeverageStakingExecutor,
+    address,
 )
 from src.leverage_staking.utils import create_ls_state_account
 
@@ -158,11 +157,14 @@ def txt_sol_spl_token_wallet(
 
 
 @pytest.fixture(scope="session")
-def ls_initialized_token_pair(main_test_wallet: Keypair, main_dex_config: DexConfig):
+def session_initialized_token_pair(
+        main_test_wallet: Keypair, main_dex_config: DexConfig
+):
     """
     Initialize main dex token pair
     As authority and funder used main_test_wallet
     """
+    # TODO не проходит инициализация с другим authority
     DexConnectorExecutor().initialize_pair(
         main_test_wallet=main_test_wallet.public_key,
         config=main_dex_config,
@@ -289,3 +291,29 @@ def init_lsbot(main_test_wallet_path: str) -> LSbot:
     yield lsbot
     if not lsbot.is_sleep:
         lsbot.kill()
+
+
+@pytest.fixture(scope="session", autouse=True)
+def check_ls_state_version(
+    ref_keys: entities.ReferentialKeys,
+    strategy_config: entities.LeverageStakingConfigExternal,
+    main_test_wallet: Keypair,
+):
+    """
+    Check Leveraged Staking program version
+    """
+    logger.info(f"Check Leveraged Staking program version is {cfg.ls_program_version}")
+
+    ls_keypair = create_ls_state_account(main_test_wallet)
+
+    LeverageStakingExecutor().init(
+        ref_keys=ref_keys,
+        strategy_config=strategy_config,
+        ls_state=ls_keypair.public_key,
+        funder_account=main_test_wallet.public_key,
+    ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
+
+    account_info = Account(ls_keypair.public_key).get_info(LS_STATE_LAYOUT)
+    program_version = bytearray(account_info["program_version"][:-3]).decode()
+    if cfg.ls_program_version != program_version:
+        raise Exception("Incorrect Leveraged Staking program version")

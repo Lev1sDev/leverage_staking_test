@@ -22,7 +22,7 @@ def test_success_withdraw_transaction(
     sol_spl_token_wallet: PublicKey,
     txt_sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
-    initialized_token_pair: PublicKey,
+    session_initialized_token_pair: PublicKey,
 ):
     """
     Check success SetupWithdraw transaction
@@ -74,7 +74,7 @@ def test_success_withdraw_balance_source_wallet(
     sol_spl_token_wallet: PublicKey,
     txt_sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
-    initialized_token_pair: PublicKey,
+    session_initialized_token_pair: PublicKey,
 ):
     """
     Check source wallet balance after SetupWithdraw and ClaimWithdraw instructions
@@ -133,7 +133,7 @@ def test_success_withdraw_balance_target_wallet(
     sol_spl_token_wallet: PublicKey,
     txt_sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
-    initialized_token_pair: PublicKey,
+    session_initialized_token_pair: PublicKey,
 ):
     """
     Check target wallet balance after SetupWithdraw and ClaimWithdraw instructions

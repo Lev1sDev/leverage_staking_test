@@ -16,8 +16,8 @@ from src.leverage_staking.layout import (
     LS_STATE_LAYOUT,
     OBLIGATION_LAYOUT,
 )
-from tests.integrations.leverage_staking.conftest import (
-    call_deposit_instruction,
+from tests.leverage_staking.test_deposit.conftest import (
+    call_instruction as call_deposit_instruction
 )
 
 logger = logging.getLogger(__name__)
@@ -30,7 +30,7 @@ def test_success_deposit(
     txt_sol_spl_token_wallet: PublicKey,
     sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
-    ls_initialized_token_pair: PublicKey,
+    session_initialized_token_pair: PublicKey,
 ):
     """
     (Positive) Test deposit logic
@@ -47,7 +47,7 @@ def test_success_deposit(
         - Check SOL amount
         - Check txtSOL amount
         - Check LTV health
-        - Check LTV LTV increase
+        - Check LTV increase
     """
     client = Client(cfg.validator)
     pyth = PythAccount(
@@ -85,6 +85,7 @@ def test_success_deposit(
     )
 
     count = 0
+    count_for_exit = 0
     while count < 2:
         time.sleep(5)
         obligation_info = Account(obligation).get_info(OBLIGATION_LAYOUT)
@@ -96,6 +97,9 @@ def test_success_deposit(
             count += 1
         else:
             count = 0
+        count_for_exit += 1
+        if count_for_exit > 50:
+            raise Exception("Too long waiting for correct ltv")
 
     ls_state = Account(init_ls_state_for_feature.public_key).get_info(LS_STATE_LAYOUT)
     exchange_rate = ls_state["exchange_rate"]

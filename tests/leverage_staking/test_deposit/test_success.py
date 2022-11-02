@@ -14,7 +14,7 @@ def test_success_deposit_transaction(
     txt_sol_spl_token_wallet: PublicKey,
     sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
-    initialized_token_pair: PublicKey,
+    session_initialized_token_pair: PublicKey,
 ):
     """
     Check success deposit transaction
@@ -47,7 +47,7 @@ def test_success_deposit_balance_source_wallet(
     sol_spl_token_wallet: PublicKey,
     txt_sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
-    initialized_token_pair: PublicKey,
+    session_initialized_token_pair: PublicKey,
 ):
     """
     Check source wallet balance after deposit
@@ -87,7 +87,7 @@ def test_success_deposit_balance_target_wallet(
     sol_spl_token_wallet: PublicKey,
     txt_sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
-    initialized_token_pair: PublicKey,
+    session_initialized_token_pair: PublicKey,
 ):
     """
     Check target wallet balance after deposit

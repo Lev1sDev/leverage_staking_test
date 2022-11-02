@@ -426,10 +426,6 @@ class Solend(SolanaClientMixin):
         self.program_id = program_id
         self.__client = Client(cfg.validator)
 
-    def __get_recent_blockhash(self):
-        response = self.__client.get_recent_blockhash()
-        return response["result"]["value"]["blockhash"]
-
     @utils.retry_fn(max_retries=2)
     def setup_lending_market(
         self,
@@ -573,7 +569,6 @@ class Solend(SolanaClientMixin):
         )
         transaction = Transaction(
             fee_payer=fee_payer.public_key,
-            recent_blockhash=self.__get_recent_blockhash(),
             instructions=[
                 instruction,
             ],
@@ -615,7 +610,6 @@ class Solend(SolanaClientMixin):
         )
         transaction = Transaction(
             fee_payer=fee_payer.public_key,
-            recent_blockhash=self.__get_recent_blockhash(),
             instructions=[
                 instruction,
             ],
