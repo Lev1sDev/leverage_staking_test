@@ -81,12 +81,13 @@ class BaseConfig(Config):
     gas_wallet_path = field('GAS_WALLET', provider=CredsFileProvider())
 
 
-
 class LSConfig(BaseConfig):
     ls_program_version = field('LS_PROGRAM_VERSION', provider=EnvironmentProvider())
     ls_program = field('LS_PROGRAM', provider=KeyPairProvider())
     ls_config = field('LS_CONFIG', provider=CredsFileProvider())
     ls_bot_mock_path = field('LS_BOT_MOCK_PATH', provider=CredsFileProvider())
+    pyth_mock_path = field('PYTH_MOCK_PATH', provider=CredsFileProvider())
+    spl_record = field('SPL_RECORD', provider=KeyPairProvider())
 
 
 class MainDexConfig(BaseConfig):
