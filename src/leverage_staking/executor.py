@@ -8,7 +8,7 @@ from solana.publickey import PublicKey
 from config import cfg
 from src.entities import (
     LeverageStakingConfigExternal,
-    ReferentialKeys,
+    ReferentialKeys, DexConfig,
 )
 from src.executor import BaseExecutor
 from src.leverage_staking import entities
@@ -292,6 +292,7 @@ class LeverageStakingExecutor(BaseExecutor):
         ref_keys: ReferentialKeys,
         initialized_token_pair: PublicKey,
         dex_con_setup_owner: PublicKey,
+        dex_config: DexConfig
     ):
         """
         Swaps stSOLs through DEX connector. Pays to Texture and the Bot.
@@ -299,6 +300,7 @@ class LeverageStakingExecutor(BaseExecutor):
         @param ref_keys:
         @param initialized_token_pair:
         @param dex_con_setup_owner:
+        @param dex_config:
         :return:
         """
 
@@ -310,6 +312,7 @@ class LeverageStakingExecutor(BaseExecutor):
                 program_id=self.MAIN_PROGRAM_ID,
                 initialized_token_pair=initialized_token_pair,
                 dex_con_setup_owner=dex_con_setup_owner,
+                dex_config=dex_config
             ),
             data={},
         )
@@ -360,6 +363,7 @@ class LeverageStakingExecutor(BaseExecutor):
         ref_keys: ReferentialKeys,
         initialized_token_pair: PublicKey,
         dex_con_setup_owner: PublicKey,
+        dex_config: DexConfig,
         authority: PublicKey,
     ):
         """
@@ -368,6 +372,7 @@ class LeverageStakingExecutor(BaseExecutor):
         @param ref_keys:
         @param initialized_token_pair:
         @param dex_con_setup_owner:
+        @param dex_config:
         @param authority
         :return:
         """
@@ -380,6 +385,7 @@ class LeverageStakingExecutor(BaseExecutor):
                 program_id=self.MAIN_PROGRAM_ID,
                 initialized_token_pair=initialized_token_pair,
                 dex_con_setup_owner=dex_con_setup_owner,
+                dex_config=dex_config,
                 authority=authority,
             ),
             data={},
