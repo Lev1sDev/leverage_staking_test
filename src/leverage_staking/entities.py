@@ -11,7 +11,7 @@ from config import cfg
 from src.entities import (
     AccountKeysStructure,
     DataStructure,
-    ReferentialKeys,
+    ReferentialKeys, DexConfig,
 )
 from src.leverage_staking import address
 
@@ -355,6 +355,7 @@ class SwapAndPayParams(AccountKeysStructure):
     program_id: PublicKey
     initialized_token_pair: PublicKey
     dex_con_setup_owner: PublicKey
+    dex_config: DexConfig
 
     def as_account_keys(self) -> List[AccountMeta]:
         ref_keys = self.ref_keys
@@ -364,8 +365,8 @@ class SwapAndPayParams(AccountKeysStructure):
         dex_con_wallet = address.find_dex_connector_wallet(
             self.dex_con_setup_owner,
             ref_keys.dex_connector_id,
-            cfg.dex_primary_mint,
-            cfg.dex_secondary_mint,
+            self.dex_config.primary_mint,
+            self.dex_config.secondary_mint,
         )
         operational_authority = address.find_operational_authority(
             self.ls_state, self.program_id
@@ -410,6 +411,7 @@ class CancelSwapParams(AccountKeysStructure):
     program_id: PublicKey
     initialized_token_pair: PublicKey
     dex_con_setup_owner: PublicKey
+    dex_config: DexConfig
     authority: PublicKey
 
     def as_account_keys(self) -> List[AccountMeta]:
@@ -426,8 +428,8 @@ class CancelSwapParams(AccountKeysStructure):
         sol_dex_con_wallet = address.find_dex_connector_wallet(
             self.dex_con_setup_owner,
             ref_keys.dex_connector_id,
-            cfg.dex_secondary_mint,
-            cfg.dex_primary_mint,
+            self.dex_config.primary_mint,
+            self.dex_config.secondary_mint,
         )
         operational_authority = address.find_operational_authority(
             self.ls_state, self.program_id
