@@ -365,8 +365,8 @@ class SwapAndPayParams(AccountKeysStructure):
         dex_con_wallet = address.find_dex_connector_wallet(
             self.dex_con_setup_owner,
             ref_keys.dex_connector_id,
-            self.dex_config.primary_mint,
             self.dex_config.secondary_mint,
+            self.dex_config.primary_mint,
         )
         operational_authority = address.find_operational_authority(
             self.ls_state, self.program_id
@@ -422,8 +422,8 @@ class CancelSwapParams(AccountKeysStructure):
         st_sol_dex_con_wallet = address.find_dex_connector_wallet(
             self.dex_con_setup_owner,
             ref_keys.dex_connector_id,
-            cfg.dex_primary_mint,
-            cfg.dex_secondary_mint,
+            self.dex_config.secondary_mint,
+            self.dex_config.primary_mint,
         )
         sol_dex_con_wallet = address.find_dex_connector_wallet(
             self.dex_con_setup_owner,

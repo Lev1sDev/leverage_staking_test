@@ -35,4 +35,4 @@ def test_invalid_amount(
                 signers=[main_test_wallet],
             )
         )
-    assert is_rpc_error_found(exc, "invalid amount")
+    assert is_rpc_error_found(exc, "too small deposit")

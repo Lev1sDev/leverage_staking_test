@@ -172,6 +172,13 @@ def session_initialized_token_pair(
         config=main_dex_config,
     ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
 
+    return dex_address.get_token_pair_state(
+        program_id=DexConnectorExecutor.MAIN_PROGRAM_ID,
+        market=main_test_wallet.public_key,
+        mint_first=main_dex_config.primary_mint,
+        mint_second=main_dex_config.secondary_mint,
+    )
+
 
 @pytest.fixture(scope="session")
 def ref_keys(
