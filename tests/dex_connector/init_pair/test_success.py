@@ -15,6 +15,7 @@ from config import cfg
 from src.dex_connector import address
 from src.dex_connector.layout import DEX_STATE_LAYOUT
 from src.entities import DexConfig
+from src.helpers import Account
 
 from .conftest import call
 
@@ -22,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 
 def test_success_transaction(
-    main_dex_config: DexConfig, main_test_wallet: Keypair, dex_authority: Keypair
+        main_dex_config: DexConfig, main_test_wallet: Keypair
 ):
     """
     InitializePair state with correct params
@@ -35,6 +36,7 @@ def test_success_transaction(
     Then
         - Transaction succeed and returned correct signature
     """
+    dex_authority = Keypair.generate()
 
     call(
         main_test_wallet=main_test_wallet,
@@ -45,7 +47,7 @@ def test_success_transaction(
 
 
 def test_account_state_data(
-    main_dex_config: DexConfig, main_test_wallet: Keypair, dex_authority: Keypair
+        main_dex_config: DexConfig, main_test_wallet: Keypair
 ):
     """
     Check account state data after initialized account
@@ -60,6 +62,9 @@ def test_account_state_data(
     Then
         - Account state data success parsed
     """
+
+    dex_authority = Keypair.generate()
+
     call(
         main_test_wallet=main_test_wallet,
         config=main_dex_config,
@@ -109,9 +114,6 @@ def test_check_dex_settings(initialized_token_pair: PublicKey, name: str, value:
     """
     logger.info(f"Check {name} value in token pair state: value - {value}")
 
-    resp = Client(cfg.validator).get_account_info(initialized_token_pair)
-    data = DEX_STATE_LAYOUT.parse(
-        decode_byte_string(resp["result"]["value"]["data"][0])
-    )
+    state_data = Account(public_key=initialized_token_pair).get_info(DEX_STATE_LAYOUT)
 
-    assert getattr(data.dexs[0], name) == value
+    assert getattr(state_data.dexs[0], name) == value

@@ -11,7 +11,7 @@ from config import cfg
 from src.entities import (
     AccountKeysStructure,
     DataStructure,
-    ReferentialKeys,
+    ReferentialKeys, DexConfig,
 )
 from src.leverage_staking import address
 
@@ -355,6 +355,7 @@ class SwapAndPayParams(AccountKeysStructure):
     program_id: PublicKey
     initialized_token_pair: PublicKey
     dex_con_setup_owner: PublicKey
+    dex_config: DexConfig
 
     def as_account_keys(self) -> List[AccountMeta]:
         ref_keys = self.ref_keys
@@ -410,6 +411,7 @@ class CancelSwapParams(AccountKeysStructure):
     program_id: PublicKey
     initialized_token_pair: PublicKey
     dex_con_setup_owner: PublicKey
+    dex_config: DexConfig
     authority: PublicKey
 
     def as_account_keys(self) -> List[AccountMeta]:

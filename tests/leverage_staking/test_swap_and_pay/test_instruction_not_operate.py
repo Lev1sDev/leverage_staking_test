@@ -4,6 +4,7 @@ from solana.publickey import PublicKey
 from solana.rpc.core import RPCException
 
 from src import entities
+from src.entities import DexConfig
 from src.leverage_staking import LeverageStakingExecutor
 from tests.utils import is_rpc_error_found
 
@@ -13,6 +14,7 @@ def test_instruction_not_operate(
     main_test_wallet: Keypair,
     init_ls_state_for_feature: Keypair,
     session_initialized_token_pair: PublicKey,
+    main_dex_config: DexConfig
 ):
     """
     Check failed SwapAndPay transaction
@@ -36,6 +38,7 @@ def test_instruction_not_operate(
                 ref_keys=ref_keys,
                 initialized_token_pair=session_initialized_token_pair,
                 dex_con_setup_owner=main_test_wallet.public_key,
+                dex_config=main_dex_config
             )
             .execute(
                 fee_payer=main_test_wallet.public_key,
