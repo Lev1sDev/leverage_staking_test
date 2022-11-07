@@ -31,6 +31,7 @@ def test_success_deposit(
     sol_spl_token_wallet: PublicKey,
     init_ls_state_for_feature: Keypair,
     session_initialized_token_pair: PublicKey,
+    amount: float,
 ):
     """
     (Positive) Test deposit logic
@@ -73,7 +74,6 @@ def test_success_deposit(
         init_ls_state_for_feature.public_key, cfg.ls_program.public_key
     )
 
-    amount = 0.1
     amount_deposit = int(amount * (10**9))
     call_deposit_instruction(
         ref_keys=ref_keys,

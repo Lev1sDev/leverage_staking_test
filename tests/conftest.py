@@ -19,7 +19,7 @@ from config import (
     cfg,
 )
 from src import entities
-from src.dex_connector import address
+from src.dex_connector import address as dex_address
 from src.dex_connector.executor import DexConnectorExecutor
 from src.entities import (
     DexConfig,
@@ -32,7 +32,7 @@ from src.helpers import (
 )
 from src.leverage_staking import (
     LeverageStakingExecutor,
-    address,
+    address as ls_address,
 )
 from src.leverage_staking.layout import LS_STATE_LAYOUT
 from src.leverage_staking.utils import create_ls_state_account
@@ -151,7 +151,7 @@ def txt_sol_spl_token_wallet(
     init_ls_state_for_feature: Keypair, main_test_wallet: Keypair
 ) -> PublicKey:
     new_keypair = Keypair()
-    mint = address.find_txt_sol_mint(
+    mint = ls_address.find_txt_sol_mint(
         init_ls_state_for_feature.public_key, cfg.ls_program.public_key
     )
     Wallet(keypair=new_keypair).create_spl_token_account(main_test_wallet, mint)
@@ -171,6 +171,13 @@ def session_initialized_token_pair(
         main_test_wallet=main_test_wallet.public_key,
         config=main_dex_config,
     ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
+
+    return dex_address.get_token_pair_state(
+        program_id=DexConnectorExecutor.MAIN_PROGRAM_ID,
+        market=main_test_wallet.public_key,
+        mint_first=main_dex_config.primary_mint,
+        mint_second=main_dex_config.secondary_mint,
+    )
 
 
 @pytest.fixture(scope="session")
@@ -272,7 +279,7 @@ def initialized_token_pair(
         fee_payer=main_test_wallet.public_key, signers=[main_test_wallet, dex_authority]
     )
 
-    return address.get_token_pair_state(
+    return dex_address.get_token_pair_state(
         program_id=DexConnectorExecutor.MAIN_PROGRAM_ID,
         market=dex_authority.public_key,
         mint_first=main_dex_config.primary_mint,
