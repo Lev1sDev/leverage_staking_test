@@ -125,6 +125,13 @@ def init_ls_state_for_feature(
         funder_account=main_test_wallet.public_key,
     ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
 
+    LeverageStakingExecutor().init_invest(
+        ls_state=ls_keypair.public_key,
+        ref_keys=ref_keys,
+        c_sol_mint=cfg.sol_collateral_mint,
+        admin_authority=main_test_wallet.public_key,
+    ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
+
     logger.info(f"Create ls state success: PublicKey: {ls_keypair.public_key}")
 
     if init_ls_bot.is_sleep:
@@ -211,6 +218,10 @@ def strategy_config() -> entities.LeverageStakingConfigExternal:
             swap_max_price_impact=data["swap_max_price_impact"],
             gas_refill_max_rate=data["gas_refill_max_rate"],
             max_pool_value=data["max_pool_value"],
+            csol_safety_factor=data["csol_safety_factor"],
+            max_withdraw=data["max_withdraw"],
+            rewards_apr=data["rewards_apr"],
+            manual_preferred_stsol_price=data["manual_preferred_stsol_price"],
         )
 
 
@@ -302,27 +313,27 @@ def init_ls_bot(main_test_wallet_path: str) -> LSbot:
         ls_bot.kill()
 
 
-@pytest.fixture(scope="session", autouse=True)
-def check_ls_state_version(
-    ref_keys: entities.ReferentialKeys,
-    strategy_config: entities.LeverageStakingConfigExternal,
-    main_test_wallet: Keypair,
-):
-    """
-    Check Leveraged Staking program version
-    """
-    logger.info(f"Check Leveraged Staking program version is {cfg.ls_program_version}")
-
-    ls_keypair = create_ls_state_account(main_test_wallet)
-
-    LeverageStakingExecutor().init(
-        ref_keys=ref_keys,
-        strategy_config=strategy_config,
-        ls_state=ls_keypair.public_key,
-        funder_account=main_test_wallet.public_key,
-    ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
-
-    account_info = Account(ls_keypair.public_key).get_info(LS_STATE_LAYOUT)
-    program_version = bytearray(account_info["program_version"][:-3]).decode()
-    if cfg.ls_program_version != program_version:
-        raise Exception("Incorrect Leveraged Staking program version")
+# @pytest.fixture(scope="session", autouse=True)
+# def check_ls_state_version(
+#     ref_keys: entities.ReferentialKeys,
+#     strategy_config: entities.LeverageStakingConfigExternal,
+#     main_test_wallet: Keypair,
+# ):
+#     """
+#     Check Leveraged Staking program version
+#     """
+#     logger.info(f"Check Leveraged Staking program version is {cfg.ls_program_version}")
+#
+#     ls_keypair = create_ls_state_account(main_test_wallet)
+#
+#     LeverageStakingExecutor().init(
+#         ref_keys=ref_keys,
+#         strategy_config=strategy_config,
+#         ls_state=ls_keypair.public_key,
+#         funder_account=main_test_wallet.public_key,
+#     ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
+#
+#     account_info = Account(ls_keypair.public_key).get_info(LS_STATE_LAYOUT)
+#     program_version = bytearray(account_info["program_version"][:-3]).decode()
+#     if cfg.ls_program_version != program_version:
+#         raise Exception("Incorrect Leveraged Staking program version")

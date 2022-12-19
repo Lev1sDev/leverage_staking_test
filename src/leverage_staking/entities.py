@@ -7,11 +7,11 @@ from solana.system_program import SYS_PROGRAM_ID
 from solana.transaction import AccountMeta
 from spl.token import constants as spl_constants
 
-from config import cfg
 from src.entities import (
     AccountKeysStructure,
     DataStructure,
-    ReferentialKeys, DexConfig,
+    DexConfig,
+    ReferentialKeys,
 )
 from src.leverage_staking import address
 
@@ -21,8 +21,7 @@ class ReferentialKeysParams(DataStructure):
     pyth_st_sol_price: PublicKey
     pyth_sol_price: PublicKey
     dex_connector_id: PublicKey
-    ldo_mint: PublicKey
-    slnd_mint: PublicKey
+    ltv_admin: PublicKey
     lido_id: PublicKey
     lido_state: PublicKey
     gas_wallet: PublicKey
@@ -50,7 +49,6 @@ class InitContractParams(AccountKeysStructure):
         )
         st_sol_wallet = address.find_st_sol_wallet(ls_state, program_id)
         cst_sol_wallet = address.find_cst_sol_wallet(ls_state, program_id)
-        txt_sol_wallet = address.find_txt_sol_wallet(ls_state, program_id)
         operational_authority = address.find_operational_authority(ls_state, program_id)
         obligation = address.find_obligation(ls_state, program_id)
         native_sol_wallet = address.find_native_sol_wallet(ls_state, program_id)
@@ -62,7 +60,6 @@ class InitContractParams(AccountKeysStructure):
             AccountMeta(spl_token_sol_wallet, is_writable=True, is_signer=False),
             AccountMeta(st_sol_wallet, is_writable=True, is_signer=False),
             AccountMeta(cst_sol_wallet, is_writable=True, is_signer=False),
-            AccountMeta(txt_sol_wallet, is_writable=True, is_signer=False),
             AccountMeta(obligation, is_writable=True, is_signer=False),
             AccountMeta(self.funding_account, is_writable=True, is_signer=True),
             AccountMeta(txt_sol_mint, is_writable=True, is_signer=False),
@@ -150,12 +147,12 @@ class SetupWithdrawParams(AccountKeysStructure):
     admin_authority: PublicKey
 
     def as_account_keys(self) -> List[AccountMeta]:
-        txt_sol_wallet = address.find_txt_sol_wallet(self.ls_state, self.program_id)
+        txt_sol_mint = address.find_txt_sol_mint(self.ls_state, self.program_id)
 
         return [
             AccountMeta(self.ls_state, is_writable=True, is_signer=False),
             AccountMeta(self.source_wallet, is_writable=True, is_signer=False),
-            AccountMeta(txt_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(txt_sol_mint, is_writable=True, is_signer=False),
             AccountMeta(self.admin_authority, is_writable=False, is_signer=True),
             AccountMeta(self.target_wallet, is_writable=False, is_signer=False),
             AccountMeta(
@@ -463,4 +460,35 @@ class ComputeBudgetParams(AccountKeysStructure):
     def as_account_keys(self) -> List[AccountMeta]:
         return [
             AccountMeta(self.ls_state, is_writable=True, is_signer=False),
+        ]
+
+
+@dataclass
+class InitInvestParams(AccountKeysStructure):
+    ls_state: PublicKey
+    program_id: PublicKey
+    c_sol_mint: PublicKey
+    admin_authority: PublicKey
+    ref_keys: ReferentialKeys
+
+    def as_account_keys(self) -> List[AccountMeta]:
+        operational_authority = address.find_operational_authority(
+            self.ls_state, self.program_id
+        )
+        c_sol_wallet = address.find_c_sol_wallet(self.ls_state, self.program_id)
+
+        return [
+            AccountMeta(self.ls_state, is_writable=True, is_signer=False),
+            AccountMeta(c_sol_wallet, is_writable=True, is_signer=False),
+            AccountMeta(operational_authority, is_writable=False, is_signer=False),
+            AccountMeta(
+                self.ref_keys.solend_sol_reserve, is_writable=False, is_signer=False
+            ),
+            AccountMeta(self.c_sol_mint, is_writable=False, is_signer=False),
+            AccountMeta(self.admin_authority, is_writable=False, is_signer=False),
+            AccountMeta(
+                spl_constants.TOKEN_PROGRAM_ID, is_writable=False, is_signer=False
+            ),
+            AccountMeta(SYS_PROGRAM_ID, is_writable=False, is_signer=False),
+            AccountMeta(sysvar.SYSVAR_RENT_PUBKEY, is_writable=False, is_signer=False),
         ]

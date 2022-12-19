@@ -7,8 +7,9 @@ from solana.publickey import PublicKey
 
 from config import cfg
 from src.entities import (
+    DexConfig,
     LeverageStakingConfigExternal,
-    ReferentialKeys, DexConfig,
+    ReferentialKeys,
 )
 from src.executor import BaseExecutor
 from src.leverage_staking import entities
@@ -19,6 +20,7 @@ from src.leverage_staking.entities import (
     DepositParams,
     DepositToLidoParams,
     InitContractParams,
+    InitInvestParams,
     RebalanceParams,
     ReferentialKeysParams,
     SetConfigParams,
@@ -68,8 +70,7 @@ class LeverageStakingExecutor(BaseExecutor):
                     pyth_st_sol_price=ref_keys.pyth_st_sol_price,
                     pyth_sol_price=ref_keys.pyth_sol_price,
                     dex_connector_id=ref_keys.dex_connector_id,
-                    ldo_mint=ref_keys.ldo_mint,
-                    slnd_mint=ref_keys.slnd_mint,
+                    ltv_admin=funder_account,
                     lido_id=ref_keys.lido_id,
                     lido_state=ref_keys.lido_state,
                     gas_wallet=ref_keys.gas_wallet,
@@ -292,7 +293,7 @@ class LeverageStakingExecutor(BaseExecutor):
         ref_keys: ReferentialKeys,
         initialized_token_pair: PublicKey,
         dex_con_setup_owner: PublicKey,
-        dex_config: DexConfig
+        dex_config: DexConfig,
     ):
         """
         Swaps stSOLs through DEX connector. Pays to Texture and the Bot.
@@ -312,7 +313,7 @@ class LeverageStakingExecutor(BaseExecutor):
                 program_id=self.MAIN_PROGRAM_ID,
                 initialized_token_pair=initialized_token_pair,
                 dex_con_setup_owner=dex_con_setup_owner,
-                dex_config=dex_config
+                dex_config=dex_config,
             ),
             data={},
         )
@@ -387,6 +388,35 @@ class LeverageStakingExecutor(BaseExecutor):
                 dex_con_setup_owner=dex_con_setup_owner,
                 dex_config=dex_config,
                 authority=authority,
+            ),
+            data={},
+        )
+
+        return self
+
+    def init_invest(
+        self,
+        ls_state: PublicKey,
+        ref_keys: ReferentialKeys,
+        c_sol_mint: PublicKey,
+        admin_authority: PublicKey,
+    ):
+        """
+        Initializes state data fields used then by Invest instruction.
+        @param ls_state:
+        @param ref_keys:
+        @param c_sol_mint:
+        @param admin_authority:
+        :return:
+        """
+        self._append_instruction(
+            instruction_name="InitInvest",
+            acc_keys=InitInvestParams(
+                ls_state=ls_state,
+                program_id=self.MAIN_PROGRAM_ID,
+                ref_keys=ref_keys,
+                c_sol_mint=c_sol_mint,
+                admin_authority=admin_authority,
             ),
             data={},
         )

@@ -53,7 +53,7 @@ def test_check_strategy_config_data(
     init_ls_state_for_feature: Keypair,
 ):
     """
-    Test strategy config after set config with incorreect admin_authority
+    Test strategy config after set config with incorrect admin_authority
     Given
         - Initialized Leveraged staking state account with
         - Default main test account(fee payer)
@@ -91,6 +91,8 @@ def test_check_strategy_config_data(
         swap_max_price_impact=actual_acc_info["swap_max_price_impact"] // (10**9),
         gas_refill_max_rate=actual_acc_info["gas_refill_max_rate"] // (10**9),
         max_pool_value=actual_acc_info["max_pool_value"],
+        csol_safety_factor=actual_acc_info["csol_safety_factor"],
+        max_withdraw=actual_acc_info["max_withdraw"],
     )
 
     assert actual_config == config

@@ -14,6 +14,7 @@ CST_SOL_WALLET_SEED = b"4CSW"
 TXT_SOL_WALLET_SEED = b"5TXW"
 UNWRAP_SOL_WALLET_SEED = b"6UNW"
 OBLIGATION_SEED = b"7OBL"
+C_SOL_WALLET_SEED = b"8CSO"
 MINT_AUTHORITY = b"mint_authority"
 RESERVE_ACCOUNT = b"reserve_account"
 
@@ -124,4 +125,10 @@ def find_lido_reserve(lido_state: PublicKey, lido_program: PublicKey) -> PublicK
 def find_unwrap_sol_wallet(ls_state: PublicKey, program_id: PublicKey) -> PublicKey:
     return PublicKey.find_program_address(
         [bytes(ls_state), UNWRAP_SOL_WALLET_SEED], program_id
+    )[0]
+
+
+def find_c_sol_wallet(ls_state: PublicKey, program_id: PublicKey) -> PublicKey:
+    return PublicKey.find_program_address(
+        [bytes(ls_state), C_SOL_WALLET_SEED], program_id
     )[0]

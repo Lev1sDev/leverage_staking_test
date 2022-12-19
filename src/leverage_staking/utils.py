@@ -3,11 +3,10 @@ from solana.keypair import Keypair
 from config import cfg
 from src.helpers import Account
 
-DEFAULT_U_SIZE = 4256 + (112 * 128) + (24 + 128 * 10000) + (24 * 240) + (1024 * 1024)
+DEFAULT_U_SIZE = 4256 + (112 * 128 + 8 + 128 * 10000) + (40 * 240) + (1024 * 1024)
 # ACCOUNT_SIZE = (
 #       ProgramStateHeader
-#       + (WithdrawRequest * MAX_WITHDRAW_REQUESTS)
-#       + WITHDRAW_QUEUE_DATA_PADDING
+#       + WITHDRAW_QUEUE_DATA_AREA_SIZE
 #       + (ExchangeRate * MAX_EXCHANGE_RATE_SAMPLES)
 #       + (1024 * 1024)
 

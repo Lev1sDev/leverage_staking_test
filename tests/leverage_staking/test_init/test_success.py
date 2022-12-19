@@ -28,9 +28,9 @@ CONTRACT_ACCOUNTS_DATA = [
         lambda ls, m_acc: address.find_st_sol_wallet(ls, cfg.ls_program.public_key),
     ),
     (
-        "Txt sol wallet",
+        "CSt sol wallet",
         spl_constance.ACCOUNT_LEN,
-        lambda ls, m_acc: address.find_txt_sol_wallet(ls, cfg.ls_program.public_key),
+        lambda ls, m_acc: address.find_cst_sol_wallet(ls, cfg.ls_program.public_key),
     ),
     ("Funding account", DEFAULT_NATIVE_ACCOUNT_SIZE, lambda ls, m_acc: m_acc),
 ]
