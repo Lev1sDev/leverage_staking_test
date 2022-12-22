@@ -163,32 +163,48 @@ class SetupWithdrawParams(AccountKeysStructure):
 
 @dataclass
 class ClaimWithdrawParams(AccountKeysStructure):
+    ref_keys: ReferentialKeys
     ls_state: PublicKey
     source_wallet: PublicKey
     target_wallet: PublicKey
     program_id: PublicKey
+    c_sol_mint: PublicKey
+    solend_sol_supply: PublicKey
+    switchboard_sol_price: PublicKey
 
     def as_account_keys(self) -> List[AccountMeta]:
+        ref_keys = self.ref_keys
         operational_authority = address.find_operational_authority(
             self.ls_state, self.program_id
         )
         spl_token_sol_wallet = address.find_spl_token_sol_wallet(
             self.ls_state, self.program_id
         )
-        txt_sol_wallet = address.find_txt_sol_wallet(self.ls_state, self.program_id)
-        txt_sol_mint = address.find_txt_sol_mint(self.ls_state, self.program_id)
+        c_sol_wallet = address.find_c_sol_wallet(self.ls_state, self.program_id)
+        lending_market_authority = address.find_lending_authority(
+            ref_keys.solend_lending_market, ref_keys.solend_id
+        )
 
         return [
             AccountMeta(self.ls_state, is_writable=True, is_signer=False),
             AccountMeta(spl_token_sol_wallet, is_writable=True, is_signer=False),
             AccountMeta(self.target_wallet, is_writable=True, is_signer=False),
-            AccountMeta(self.source_wallet, is_writable=True, is_signer=False),
-            AccountMeta(txt_sol_wallet, is_writable=True, is_signer=False),
-            AccountMeta(txt_sol_mint, is_writable=True, is_signer=False),
+            AccountMeta(ref_keys.solend_sol_reserve, is_writable=True, is_signer=False),
+            AccountMeta(self.solend_sol_supply, is_writable=True, is_signer=False),
+            AccountMeta(self.c_sol_mint, is_writable=True, is_signer=False),
+            AccountMeta(c_sol_wallet, is_writable=True, is_signer=False),
             AccountMeta(operational_authority, is_writable=False, is_signer=False),
+            AccountMeta(
+                ref_keys.solend_lending_market, is_writable=False, is_signer=False
+            ),
+            AccountMeta(lending_market_authority, is_writable=False, is_signer=False),
+            AccountMeta(ref_keys.pyth_sol_price, is_writable=False, is_signer=False),
+            AccountMeta(self.switchboard_sol_price, is_writable=False, is_signer=False),
+            AccountMeta(ref_keys.solend_id, is_writable=False, is_signer=False),
             AccountMeta(
                 spl_constants.TOKEN_PROGRAM_ID, is_writable=False, is_signer=False
             ),
+            AccountMeta(sysvar.SYSVAR_CLOCK_PUBKEY, is_writable=False, is_signer=False),
         ]
 
 
@@ -212,9 +228,6 @@ class UpdateExchangeRateParams(AccountKeysStructure):
         st_sol_swap_queue = address.find_st_sol_to_sol_swap_queue(
             self.admin_authority, ref_keys.dex_connector_id, ref_keys.st_sol_mint
         )
-        ldo_swap_queue = address.find_ldo_sol_to_sol_swap_queue(
-            self.admin_authority, ref_keys.dex_connector_id, ref_keys.ldo_mint
-        )
 
         return [
             AccountMeta(self.ls_state, is_writable=True, is_signer=False),
@@ -231,7 +244,6 @@ class UpdateExchangeRateParams(AccountKeysStructure):
             AccountMeta(ref_keys.pyth_st_sol_price, is_writable=False, is_signer=False),
             AccountMeta(ref_keys.pyth_sol_price, is_writable=False, is_signer=False),
             AccountMeta(st_sol_swap_queue, is_writable=False, is_signer=False),
-            AccountMeta(ldo_swap_queue, is_writable=False, is_signer=False),
         ]
 
 
@@ -247,7 +259,6 @@ class RebalanceParams(AccountKeysStructure):
     solend_fee_receiver: PublicKey
     switchboard_sol_price: PublicKey
     switchboard_st_sol_price: PublicKey
-    bump_seed: int
 
     def as_account_keys(self) -> List[AccountMeta]:
         ref_keys = self.ref_keys
@@ -261,7 +272,7 @@ class RebalanceParams(AccountKeysStructure):
         )
         obligation = address.find_obligation(self.ls_state, self.program_id)
         lending_market_authority = address.find_lending_authority(
-            ref_keys.solend_lending_market, self.bump_seed, ref_keys.solend_id
+            ref_keys.solend_lending_market, ref_keys.solend_id
         )
 
         return [
@@ -491,4 +502,15 @@ class InitInvestParams(AccountKeysStructure):
             ),
             AccountMeta(SYS_PROGRAM_ID, is_writable=False, is_signer=False),
             AccountMeta(sysvar.SYSVAR_RENT_PUBKEY, is_writable=False, is_signer=False),
+        ]
+
+@dataclass
+class SetRewardsTsParams(AccountKeysStructure):
+    ls_state: PublicKey
+    admin_authority: PublicKey
+
+    def as_account_keys(self) -> List[AccountMeta]:
+        return [
+            AccountMeta(self.ls_state, is_writable=True, is_signer=False),
+            AccountMeta(self.admin_authority, is_writable=False, is_signer=True),
         ]

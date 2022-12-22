@@ -1,4 +1,5 @@
 import logging
+import time
 
 import pytest
 from solana.keypair import Keypair
@@ -31,6 +32,19 @@ def init_ls_state_for_uxr(
         strategy_config=strategy_config,
         ls_state=ls_keypair.public_key,
         funder_account=main_test_wallet.public_key,
+    ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
+
+    LeverageStakingExecutor().init_invest(
+        ls_state=ls_keypair.public_key,
+        ref_keys=ref_keys,
+        c_sol_mint=cfg.sol_collateral_mint,
+        admin_authority=main_test_wallet.public_key,
+    ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
+
+    LeverageStakingExecutor().set_rewards_ts(
+        ls_state=ls_keypair.public_key,
+        admin_authority=main_test_wallet.public_key,
+        timestamp=int(time.time()),
     ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
 
     logger.info(f"Create ls state success: PublicKey: {ls_keypair.public_key}")

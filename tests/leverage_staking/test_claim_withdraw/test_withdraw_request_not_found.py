@@ -5,10 +5,13 @@ from solana.keypair import Keypair
 from solana.publickey import PublicKey
 from solana.rpc.core import RPCException
 
+from config import cfg
+from src.helpers import Account
 from src.leverage_staking import (
     LeverageStakingExecutor,
     entities,
 )
+from src.leverage_staking.layout import RESERVE_LAYOUT
 from tests.utils import is_rpc_error_found
 
 logger = logging.getLogger(__name__)
@@ -36,6 +39,14 @@ def test_withdraw_request_not_found(
         - Transaction failed: withdraw request with target wallet not found
     """
 
+    sol_reserve = Account(public_key=ref_keys.solend_sol_reserve).get_info(
+        RESERVE_LAYOUT
+    )
+    sol_reserve_liquidity_supply = PublicKey(sol_reserve["liquidity"]["supply_pubkey"])
+    switchboard_sol_price = PublicKey(
+        sol_reserve["liquidity"]["switchboard_oracle_pubkey"]
+    )
+
     with pytest.raises(RPCException) as exc:
         (
             LeverageStakingExecutor()
@@ -45,9 +56,13 @@ def test_withdraw_request_not_found(
                 main_test_wallet.public_key,
             )
             .claim_withdraw(
+                ref_keys=ref_keys,
                 ls_state=init_ls_state_for_feature.public_key,
                 source_wallet=txt_sol_spl_token_wallet,
                 target_wallet=sol_spl_token_wallet,
+                c_sol_mint=cfg.sol_collateral_mint,
+                solend_sol_supply=sol_reserve_liquidity_supply,
+                switchboard_sol_price=switchboard_sol_price,
             )
             .execute(
                 fee_payer=main_test_wallet.public_key,

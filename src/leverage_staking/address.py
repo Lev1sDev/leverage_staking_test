@@ -11,7 +11,6 @@ NATIVE_SOL_WALLET_SEED = b"1NAW"
 SPL_TOKEN_SOL_WALLET_SEED = b"2STW"
 ST_SOL_WALLET_SEED = b"3STW"
 CST_SOL_WALLET_SEED = b"4CSW"
-TXT_SOL_WALLET_SEED = b"5TXW"
 UNWRAP_SOL_WALLET_SEED = b"6UNW"
 OBLIGATION_SEED = b"7OBL"
 C_SOL_WALLET_SEED = b"8CSO"
@@ -58,12 +57,6 @@ def find_cst_sol_wallet(ls_state: PublicKey, program_id: PublicKey) -> PublicKey
     )[0]
 
 
-def find_txt_sol_wallet(ls_state: PublicKey, program_id: PublicKey) -> PublicKey:
-    return PublicKey.find_program_address(
-        [bytes(ls_state), TXT_SOL_WALLET_SEED], program_id
-    )[0]
-
-
 def find_obligation(ls_state: PublicKey, program_id: PublicKey) -> PublicKey:
     return PublicKey.find_program_address(
         [bytes(ls_state), OBLIGATION_SEED], program_id
@@ -93,10 +86,11 @@ def find_ldo_sol_to_sol_swap_queue(
 
 
 def find_lending_authority(
-    lending_market: PublicKey, bump_seed: int, lending_program_id: PublicKey
+    lending_market: PublicKey, lending_program_id: PublicKey
 ) -> PublicKey:
-    seed = [bytes(lending_market), bytes([bump_seed])]
-    return PublicKey.create_program_address(seed, lending_program_id)
+    return PublicKey.find_program_address([bytes(lending_market)], lending_program_id)[
+        0
+    ]
 
 
 def find_dex_connector_wallet(

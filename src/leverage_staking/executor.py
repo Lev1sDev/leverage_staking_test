@@ -24,6 +24,7 @@ from src.leverage_staking.entities import (
     RebalanceParams,
     ReferentialKeysParams,
     SetConfigParams,
+    SetRewardsTsParams,
     SetupWithdrawParams,
     SwapAndPayParams,
     UpdateExchangeRateParams,
@@ -186,24 +187,36 @@ class LeverageStakingExecutor(BaseExecutor):
 
     def claim_withdraw(
         self,
+        ref_keys: ReferentialKeys,
         ls_state: PublicKey,
         source_wallet: PublicKey,
         target_wallet: PublicKey,
+        c_sol_mint: PublicKey,
+        solend_sol_supply: PublicKey,
+        switchboard_sol_price: PublicKey,
     ):
         """
         Claim SOL transfer(s) for all existing withdrawal requests.
+        @param ref_keys:
         @param ls_state:
         @param source_wallet:
         @param target_wallet:
+        @param c_sol_mint:
+        @param solend_sol_supply:
+        @param switchboard_sol_price:
         :return:
         """
         self._append_instruction(
             instruction_name="ClaimWithdraw",
             acc_keys=ClaimWithdrawParams(
+                ref_keys=ref_keys,
                 ls_state=ls_state,
                 program_id=self.MAIN_PROGRAM_ID,
                 source_wallet=source_wallet,
                 target_wallet=target_wallet,
+                c_sol_mint=c_sol_mint,
+                solend_sol_supply=solend_sol_supply,
+                switchboard_sol_price=switchboard_sol_price,
             ),
             data={},
         )
@@ -248,7 +261,6 @@ class LeverageStakingExecutor(BaseExecutor):
         solend_fee_receiver: PublicKey,
         switchboard_sol_price: PublicKey,
         switchboard_st_sol_price: PublicKey,
-        bump_seed: int,
         trace_id: int,
     ):
         """
@@ -280,7 +292,6 @@ class LeverageStakingExecutor(BaseExecutor):
                 solend_fee_receiver=solend_fee_receiver,
                 switchboard_sol_price=switchboard_sol_price,
                 switchboard_st_sol_price=switchboard_st_sol_price,
-                bump_seed=bump_seed,
             ),
             data=dict(trace_id=trace_id),
         )
@@ -419,6 +430,30 @@ class LeverageStakingExecutor(BaseExecutor):
                 admin_authority=admin_authority,
             ),
             data={},
+        )
+
+        return self
+
+    def set_rewards_ts(
+        self,
+        ls_state: PublicKey,
+        admin_authority: PublicKey,
+        timestamp: int,
+    ):
+        """
+        Set rewards timestamp
+        @param ls_state:
+        @param admin_authority:
+        @param timestamp:
+        :return:
+        """
+        self._append_instruction(
+            instruction_name="SetRewardsTs",
+            acc_keys=SetRewardsTsParams(
+                ls_state=ls_state,
+                admin_authority=admin_authority,
+            ),
+            data=dict(timestamp=timestamp),
         )
 
         return self

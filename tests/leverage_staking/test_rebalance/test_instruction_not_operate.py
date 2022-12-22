@@ -53,7 +53,6 @@ def test_instruction_not_operate(
     lending_market = Account(public_key=ref_keys.solend_lending_market).get_info(
         LENDING_MARKET_LAYOUT
     )
-    bump_seed = lending_market["bump_seed"]
 
     with pytest.raises(RPCException) as exc:
         (
@@ -68,7 +67,6 @@ def test_instruction_not_operate(
                 solend_fee_receiver=main_test_wallet.public_key,
                 switchboard_sol_price=switchboard_sol_price,
                 switchboard_st_sol_price=switchboard_st_sol_price,
-                bump_seed=bump_seed,
                 trace_id=1,
             )
             .execute(
