@@ -152,4 +152,5 @@ def test_correct_update_exchange_rate_after_deposit(
         "exchange_rate"
     ]
 
-    assert account_data["txt_sol_supply"] / account_data["pool_value"] == 0.5
+    ex_rate = round(account_data["txt_sol_supply"] / account_data["pool_value"], 2)
+    assert ex_rate == 0.5

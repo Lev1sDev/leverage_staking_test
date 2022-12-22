@@ -93,11 +93,9 @@ def test_check_strategy_config_data(
         max_pool_value=actual_acc_info["max_pool_value"],
         csol_safety_factor=actual_acc_info["csol_safety_factor"],
         max_withdraw=actual_acc_info["max_withdraw"],
-<<<<<<< HEAD
-=======
-        rewards_apr=actual_acc_info["rewards_apr"],
-        manual_preferred_stsol_price=actual_acc_info["manual_preferred_stsol_price"],
->>>>>>> draft
+        rewards_apr=actual_acc_info["rewards_apr"] // (10**9),
+        manual_preferred_stsol_price=actual_acc_info["manual_preferred_dex_price"]
+        // (10**9),
     )
 
     assert actual_config == config

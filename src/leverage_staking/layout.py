@@ -260,8 +260,14 @@ LS_STATE_LAYOUT = CStruct(
     "seeds2" / seeds2,
     "max_withdraw" / U64,
     "csol_safety_factor" / I128,
-    "padding3" / U32,
-    "future_padding" / U8[3440],
+    # justice fee related fields
+    "rewards_apr" / I128,
+    "last_rewards_ts" / U64,
+    # emergancy mode related fields
+    "manual_preferred_dex_price" / I128,
+    "exchange_rate_justice_fee_rate" / I128,
+    "prev_exchange_rate_justice_fee_rate" / I128,
+    "future_padding" / U8[3016],
 )
 
 
