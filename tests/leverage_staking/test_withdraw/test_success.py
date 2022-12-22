@@ -7,7 +7,10 @@ from solana.rpc.core import RPCException
 from config import cfg
 from src import entities
 from src.helpers import Account
-from src.leverage_staking.layout import SPL_TOKEN_ACCOUNT_LAYOUT, RESERVE_LAYOUT
+from src.leverage_staking.layout import (
+    RESERVE_LAYOUT,
+    SPL_TOKEN_ACCOUNT_LAYOUT,
+)
 from tests.leverage_staking.test_deposit.conftest import (
     call_instruction as call_deposit,
 )

@@ -44,7 +44,7 @@ def init_ls_state_for_uxr(
     LeverageStakingExecutor().set_rewards_ts(
         ls_state=ls_keypair.public_key,
         admin_authority=main_test_wallet.public_key,
-        timestamp=int(time.time())
+        timestamp=int(time.time()),
     ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
 
     logger.info(f"Create ls state success: PublicKey: {ls_keypair.public_key}")

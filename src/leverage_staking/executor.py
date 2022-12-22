@@ -24,10 +24,10 @@ from src.leverage_staking.entities import (
     RebalanceParams,
     ReferentialKeysParams,
     SetConfigParams,
+    SetRewardsTsParams,
     SetupWithdrawParams,
     SwapAndPayParams,
     UpdateExchangeRateParams,
-    SetRewardsTsParams,
 )
 from src.leverage_staking.layout import CONTRACT_LAYOUT
 

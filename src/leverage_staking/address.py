@@ -88,9 +88,9 @@ def find_ldo_sol_to_sol_swap_queue(
 def find_lending_authority(
     lending_market: PublicKey, lending_program_id: PublicKey
 ) -> PublicKey:
-    return PublicKey.find_program_address(
-        [bytes(lending_market)], lending_program_id
-    )[0]
+    return PublicKey.find_program_address([bytes(lending_market)], lending_program_id)[
+        0
+    ]
 
 
 def find_dex_connector_wallet(
