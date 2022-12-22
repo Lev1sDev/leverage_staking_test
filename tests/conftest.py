@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import time
 from io import StringIO
 from typing import (
     Dict,
@@ -13,6 +14,7 @@ import yaml
 from py.xml import html
 from solana.keypair import Keypair
 from solana.publickey import PublicKey
+from solana.rpc.api import Client
 
 from config import (
     CREDS_DIR,
@@ -125,6 +127,19 @@ def init_ls_state_for_feature(
         funder_account=main_test_wallet.public_key,
     ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
 
+    LeverageStakingExecutor().init_invest(
+        ls_state=ls_keypair.public_key,
+        ref_keys=ref_keys,
+        c_sol_mint=cfg.sol_collateral_mint,
+        admin_authority=main_test_wallet.public_key,
+    ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
+
+    LeverageStakingExecutor().set_rewards_ts(
+        ls_state=ls_keypair.public_key,
+        admin_authority=main_test_wallet.public_key,
+        timestamp=int(time.time()),
+    ).execute(fee_payer=main_test_wallet.public_key, signers=[main_test_wallet])
+
     logger.info(f"Create ls state success: PublicKey: {ls_keypair.public_key}")
 
     if init_ls_bot.is_sleep:
@@ -211,6 +226,10 @@ def strategy_config() -> entities.LeverageStakingConfigExternal:
             swap_max_price_impact=data["swap_max_price_impact"],
             gas_refill_max_rate=data["gas_refill_max_rate"],
             max_pool_value=data["max_pool_value"],
+            csol_safety_factor=data["csol_safety_factor"],
+            max_withdraw=data["max_withdraw"],
+            rewards_apr=data["rewards_apr"],
+            manual_preferred_stsol_price=data["manual_preferred_stsol_price"],
         )
 
 

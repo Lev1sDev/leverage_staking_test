@@ -22,9 +22,7 @@ from .conftest import call
 logger = logging.getLogger(__name__)
 
 
-def test_success_transaction(
-        main_dex_config: DexConfig, main_test_wallet: Keypair
-):
+def test_success_transaction(main_dex_config: DexConfig, main_test_wallet: Keypair):
     """
     InitializePair state with correct params
     Given
@@ -46,9 +44,7 @@ def test_success_transaction(
     )
 
 
-def test_account_state_data(
-        main_dex_config: DexConfig, main_test_wallet: Keypair
-):
+def test_account_state_data(main_dex_config: DexConfig, main_test_wallet: Keypair):
     """
     Check account state data after initialized account
     Given

@@ -88,6 +88,9 @@ class LSConfig(BaseConfig):
     ls_bot_mock_path = field('LS_BOT_MOCK_PATH', provider=CredsFileProvider())
     pyth_mock_path = field('PYTH_MOCK_PATH', provider=CredsFileProvider())
     spl_record = field('SPL_RECORD', provider=KeyPairProvider())
+    sol_collateral_mint = field(
+        'SOL_COLLATERAL_MINT', provider=PublicKeyFromFileProvider()
+    )
 
 
 class MainDexConfig(BaseConfig):

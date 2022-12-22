@@ -1,12 +1,15 @@
 from borsh_construct import (
     I128,
     U8,
+    U16,
     U32,
     U64,
     U128,
     Bool,
     CStruct,
     Enum,
+    Option,
+    String,
     Vec,
 )
 from spl.token._layouts import (  # noqa
@@ -21,8 +24,7 @@ ref_keys_params = CStruct(
     "pyth_st_sol_price" / PUB_KEY_TYPE,
     "pyth_sol_price" / PUB_KEY_TYPE,
     "dex_connector_id" / PUB_KEY_TYPE,
-    "ldo_mint" / PUB_KEY_TYPE,
-    "slnd_mint" / PUB_KEY_TYPE,
+    "ltv_admin" / PUB_KEY_TYPE,
     "lido_id" / PUB_KEY_TYPE,
     "lido_state" / PUB_KEY_TYPE,
     "gas_wallet" / PUB_KEY_TYPE,
@@ -39,10 +41,41 @@ strategy_config = CStruct(
     "swap_max_price_impact" / U64,
     "gas_refill_max_rate" / U64,
     "max_pool_value" / U64,
+    "csol_safety_factor" / U64,
+    "max_withdraw" / U64,
+    "rewards_apr" / U64,
+    "manual_preferred_stsol_price" / Option(U64),
 )
 
 claim_reward = CStruct(
     "claim_status_index" / U64, "amount" / U64, "proof" / Vec(U8[32])
+)
+
+creator = CStruct(
+    "address" / PUB_KEY_TYPE,
+    "verified" / Bool,
+    "share" / U8,
+)
+
+collection = CStruct(
+    "verified" / Bool,
+    "key" / PUB_KEY_TYPE,
+)
+
+uses = CStruct(
+    "use_method" / Enum("Burn", "Multiple", "Single", enum_name="UseMethod"),
+    "remaining" / U64,
+    "total" / U64,
+)
+
+data_v2 = CStruct(
+    "name" / String,
+    "symbol" / String,
+    "uri" / String,
+    "seller_fee_basis_points" / U16,
+    "creators" / Option(Vec(creator)),
+    "collection" / Option(collection),
+    "uses" / Option(uses),
 )
 
 CONTRACT_LAYOUT = Enum(
@@ -59,6 +92,15 @@ CONTRACT_LAYOUT = Enum(
     "ComputeBudget",
     "ResetProfitCalculator",
     "ClaimReward" / claim_reward,
+    "InitInvest",
+    "Invest" / CStruct("amount" / U64),
+    "Harvest",
+    "Deinvest",
+    "SetRefKeys" / CStruct("keys" / ref_keys_params),
+    "SetTxtMetadata" / CStruct("metadata" / data_v2),
+    "SetRewardsTs" / CStruct("timestamp" / U64),
+    "ClearTxtRateHistory",
+    "ModifySwap",
     enum_name="LeveragedStakingInstruction",
 )
 
@@ -124,6 +166,17 @@ keys = CStruct(  # size
     "profit_wallet" / PUB_KEY_TYPE,
 )
 
+keys2 = CStruct(
+    "c_sol_mint" / PUB_KEY_TYPE,
+    "ltv_admin" / PUB_KEY_TYPE,
+    "txt_sol_metadata" / PUB_KEY_TYPE,
+    "free_for_use3" / PUB_KEY_TYPE,
+    "free_for_use4" / PUB_KEY_TYPE,
+    "free_for_use5" / PUB_KEY_TYPE,
+    "free_for_use6" / PUB_KEY_TYPE,
+    "free_for_use7" / PUB_KEY_TYPE,
+)
+
 exchange_rate = CStruct(
     "computed_at" / U64,
     "txt_sol_supply" / U64,
@@ -149,6 +202,17 @@ seeds = CStruct(
     "obligation" / U8,
 )
 
+seeds2 = CStruct(
+    "c_sol_wallet" / U8,
+    "free_for_use1" / U8,
+    "free_for_use2" / U8,
+    "free_for_use3" / U8,
+    "free_for_use4" / U8,
+    "free_for_use5" / U8,
+    "free_for_use6" / U8,
+    "free_for_use7" / U8,
+)
+
 LS_STATE_LAYOUT = CStruct(
     "state_fmt_version" / U8,
     "program_version" / U8[8],
@@ -158,9 +222,9 @@ LS_STATE_LAYOUT = CStruct(
     "rebalance_state" / U8,
     "options" / U8,
     "padding" / U8[1],
-    "loan" / U64,
-    "withdraw_reserve" / U64,
-    "withdraw_queue_length" / U64,
+    "withdraw_amount_txt" / U64,
+    "reserved" / U64,
+    "withdraw_amount_sol" / U64,
     "exchange_rate_history_length" / U64,
     # ref keys
     "keys" / keys,
@@ -168,7 +232,7 @@ LS_STATE_LAYOUT = CStruct(
     "exchange_rate" / exchange_rate,
     # Profit calculator
     "prev_exchange_rate" / prev_exchange_rate,
-    "remaining_amount" / U64,
+    "prev_profit_amount" / U64,
     # Stats fields
     "pool_value" / U64,
     "pool_value_slot" / U64,
@@ -189,7 +253,21 @@ LS_STATE_LAYOUT = CStruct(
     "profit_calc_interval" / U64,
     "swap_max_price_impact" / I128,
     "max_pool_value" / U64,
-    "future_padding" / U8[3440],
+    # withdrawn SOL invest support
+    "invested" / U64,
+    "pending_withdrawal" / U64,
+    "keys2" / keys2,
+    "seeds2" / seeds2,
+    "max_withdraw" / U64,
+    "csol_safety_factor" / I128,
+    # justice fee related fields
+    "rewards_apr" / I128,
+    "last_rewards_ts" / U64,
+    # emergancy mode related fields
+    "manual_preferred_dex_price" / I128,
+    "exchange_rate_justice_fee_rate" / I128,
+    "prev_exchange_rate_justice_fee_rate" / I128,
+    "future_padding" / U8[3016],
 )
 
 

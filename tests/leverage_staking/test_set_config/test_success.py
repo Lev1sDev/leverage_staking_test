@@ -54,6 +54,9 @@ def test_success_transaction(
         ("swap_max_price_impact", 499999999, True),
         ("gas_refill_max_rate", 499999999, True),
         ("max_pool_value", 99999999999, False),
+        ("max_pool_value", 99999999999, False),
+        ("csol_safety_factor", 1, True),
+        ("max_withdraw", 500000000, False),
     ],
 )
 def test_success_change_strategy_config(
