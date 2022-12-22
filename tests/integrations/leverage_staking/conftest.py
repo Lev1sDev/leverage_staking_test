@@ -10,6 +10,7 @@ def pytest_addoption(parser):
         required=False,
     )
 
+
 @pytest.fixture
 def amount(request) -> float:
     return request.config.getoption("--amount")

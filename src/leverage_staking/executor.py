@@ -7,8 +7,9 @@ from solana.publickey import PublicKey
 
 from config import cfg
 from src.entities import (
+    DexConfig,
     LeverageStakingConfigExternal,
-    ReferentialKeys, DexConfig,
+    ReferentialKeys,
 )
 from src.executor import BaseExecutor
 from src.leverage_staking import entities
@@ -19,12 +20,14 @@ from src.leverage_staking.entities import (
     DepositParams,
     DepositToLidoParams,
     InitContractParams,
+    InitInvestParams,
     RebalanceParams,
     ReferentialKeysParams,
     SetConfigParams,
     SetupWithdrawParams,
     SwapAndPayParams,
     UpdateExchangeRateParams,
+    SetRewardsTsParams,
 )
 from src.leverage_staking.layout import CONTRACT_LAYOUT
 
@@ -68,8 +71,7 @@ class LeverageStakingExecutor(BaseExecutor):
                     pyth_st_sol_price=ref_keys.pyth_st_sol_price,
                     pyth_sol_price=ref_keys.pyth_sol_price,
                     dex_connector_id=ref_keys.dex_connector_id,
-                    ldo_mint=ref_keys.ldo_mint,
-                    slnd_mint=ref_keys.slnd_mint,
+                    ltv_admin=funder_account,
                     lido_id=ref_keys.lido_id,
                     lido_state=ref_keys.lido_state,
                     gas_wallet=ref_keys.gas_wallet,
@@ -185,24 +187,36 @@ class LeverageStakingExecutor(BaseExecutor):
 
     def claim_withdraw(
         self,
+        ref_keys: ReferentialKeys,
         ls_state: PublicKey,
         source_wallet: PublicKey,
         target_wallet: PublicKey,
+        c_sol_mint: PublicKey,
+        solend_sol_supply: PublicKey,
+        switchboard_sol_price: PublicKey,
     ):
         """
         Claim SOL transfer(s) for all existing withdrawal requests.
+        @param ref_keys:
         @param ls_state:
         @param source_wallet:
         @param target_wallet:
+        @param c_sol_mint:
+        @param solend_sol_supply:
+        @param switchboard_sol_price:
         :return:
         """
         self._append_instruction(
             instruction_name="ClaimWithdraw",
             acc_keys=ClaimWithdrawParams(
+                ref_keys=ref_keys,
                 ls_state=ls_state,
                 program_id=self.MAIN_PROGRAM_ID,
                 source_wallet=source_wallet,
                 target_wallet=target_wallet,
+                c_sol_mint=c_sol_mint,
+                solend_sol_supply=solend_sol_supply,
+                switchboard_sol_price=switchboard_sol_price,
             ),
             data={},
         )
@@ -247,7 +261,6 @@ class LeverageStakingExecutor(BaseExecutor):
         solend_fee_receiver: PublicKey,
         switchboard_sol_price: PublicKey,
         switchboard_st_sol_price: PublicKey,
-        bump_seed: int,
         trace_id: int,
     ):
         """
@@ -279,7 +292,6 @@ class LeverageStakingExecutor(BaseExecutor):
                 solend_fee_receiver=solend_fee_receiver,
                 switchboard_sol_price=switchboard_sol_price,
                 switchboard_st_sol_price=switchboard_st_sol_price,
-                bump_seed=bump_seed,
             ),
             data=dict(trace_id=trace_id),
         )
@@ -292,7 +304,7 @@ class LeverageStakingExecutor(BaseExecutor):
         ref_keys: ReferentialKeys,
         initialized_token_pair: PublicKey,
         dex_con_setup_owner: PublicKey,
-        dex_config: DexConfig
+        dex_config: DexConfig,
     ):
         """
         Swaps stSOLs through DEX connector. Pays to Texture and the Bot.
@@ -312,7 +324,7 @@ class LeverageStakingExecutor(BaseExecutor):
                 program_id=self.MAIN_PROGRAM_ID,
                 initialized_token_pair=initialized_token_pair,
                 dex_con_setup_owner=dex_con_setup_owner,
-                dex_config=dex_config
+                dex_config=dex_config,
             ),
             data={},
         )
@@ -389,6 +401,59 @@ class LeverageStakingExecutor(BaseExecutor):
                 authority=authority,
             ),
             data={},
+        )
+
+        return self
+
+    def init_invest(
+        self,
+        ls_state: PublicKey,
+        ref_keys: ReferentialKeys,
+        c_sol_mint: PublicKey,
+        admin_authority: PublicKey,
+    ):
+        """
+        Initializes state data fields used then by Invest instruction.
+        @param ls_state:
+        @param ref_keys:
+        @param c_sol_mint:
+        @param admin_authority:
+        :return:
+        """
+        self._append_instruction(
+            instruction_name="InitInvest",
+            acc_keys=InitInvestParams(
+                ls_state=ls_state,
+                program_id=self.MAIN_PROGRAM_ID,
+                ref_keys=ref_keys,
+                c_sol_mint=c_sol_mint,
+                admin_authority=admin_authority,
+            ),
+            data={},
+        )
+
+        return self
+
+    def set_rewards_ts(
+        self,
+        ls_state: PublicKey,
+        admin_authority: PublicKey,
+        timestamp: int,
+    ):
+        """
+        Set rewards timestamp
+        @param ls_state:
+        @param admin_authority:
+        @param timestamp:
+        :return:
+        """
+        self._append_instruction(
+            instruction_name="SetRewardsTs",
+            acc_keys=SetRewardsTsParams(
+                ls_state=ls_state,
+                admin_authority=admin_authority,
+            ),
+            data=dict(timestamp=timestamp),
         )
 
         return self

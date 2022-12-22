@@ -81,6 +81,10 @@ class LeverageStakingConfigExternal(DataStructure):
     swap_max_price_impact: int
     gas_refill_max_rate: int
     max_pool_value: int
+    csol_safety_factor: int
+    max_withdraw: int
+    rewards_apr: int
+    manual_preferred_stsol_price: int
 
     def as_dict(self):
         return {
@@ -93,6 +97,10 @@ class LeverageStakingConfigExternal(DataStructure):
             "swap_max_price_impact": self.swap_max_price_impact,
             "gas_refill_max_rate": self.gas_refill_max_rate,
             "max_pool_value": self.max_pool_value,
+            "csol_safety_factor": self.csol_safety_factor,
+            "max_withdraw": self.max_withdraw,
+            "rewards_apr": self.rewards_apr,
+            "manual_preferred_stsol_price": self.manual_preferred_stsol_price,
         }
 
     @classmethod
