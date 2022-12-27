@@ -27,7 +27,6 @@ class SwapRequest(CStructEntity):
     amount_to_swap: int
     remaining_amount: int
     swapped_amount: int
-    price_impact: int
 
     @classmethod
     def from_cstruct(cls, struct: CStruct) -> "SwapRequest":
@@ -39,7 +38,6 @@ class SwapRequest(CStructEntity):
                 amount_to_swap=struct.amount_to_swap,
                 remaining_amount=struct.remaining_amount,
                 swapped_amount=struct.swapped_amount,
-                price_impact=struct.price_impact,
             )
         )
 

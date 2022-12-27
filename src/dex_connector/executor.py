@@ -22,6 +22,8 @@ from src.dex_connector.layout import (
     PYTH_PRICE_SOURCE,
     SWAP_QUEUE_LAYOUT,
     WHIRLPOOL_STATE_LAYOUT,
+    PRICE_LIMIT,
+    REQUEST_SELECTION,
 )
 from src.entities import DexConfig
 from src.executor import BaseExecutor
@@ -132,8 +134,10 @@ class DexConnectorExecutor(BaseExecutor):
 
     def setup_swap(
         self,
+        swap_id: int,
+        single_swap_vol: int,
         amount: float,
-        price_impact: float,
+        # price_impact: float,
         config: DexConfig,
         source_wallet: PublicKey,
         target_wallet: PublicKey,
@@ -165,10 +169,12 @@ class DexConnectorExecutor(BaseExecutor):
                 target_wallet=target_wallet,
                 owner=owner,
             ),
-            data={
-                "amount": int(amount * 10**9),
-                "price_impact": int(price_impact * 10**18),
-            },
+            data=dict(
+                id=swap_id,
+                amount=int(amount * 10**9),
+                single_swap_vol=int(single_swap_vol * 10**9),
+                price_limit=PRICE_LIMIT.enum.Unlimited(),
+            ),
         )
 
         return self
@@ -209,7 +215,9 @@ class DexConnectorExecutor(BaseExecutor):
                 ),
                 owner=dex_config.mint_owner.public_key,
             ),
-            data={},
+            data=dict(
+                selection=REQUEST_SELECTION.enum.First()
+            ),
         )
 
         return self
@@ -240,7 +248,9 @@ class DexConnectorExecutor(BaseExecutor):
                     dex_config.mint_owner.public_key, dex_config.secondary_mint
                 ),
             ),
-            data={},
+            data=dict(
+                selection=REQUEST_SELECTION.enum.First()
+            ),
         )
 
         return self

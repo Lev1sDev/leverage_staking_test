@@ -3,7 +3,6 @@ from solana.keypair import Keypair
 from config import cfg
 from src.helpers import Account
 
-
 DEFAULT_U_SIZE = (
     4224
     + (112 * 128 + 24 + 128 * 10000)

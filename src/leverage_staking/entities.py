@@ -504,6 +504,7 @@ class InitInvestParams(AccountKeysStructure):
             AccountMeta(sysvar.SYSVAR_RENT_PUBKEY, is_writable=False, is_signer=False),
         ]
 
+
 @dataclass
 class SetRewardsTsParams(AccountKeysStructure):
     ls_state: PublicKey
