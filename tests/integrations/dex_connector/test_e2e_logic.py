@@ -123,7 +123,7 @@ def test_e2e_logic(
         amount=swap_amount,
         authority=dex_authority,
         payer=main_test_wallet,
-        price_impact=price_impact,
+        impact=price_impact,
         executor=executor,
     )
     step_balance = client.get_token_account_balance(source_wallet)["result"]["value"][

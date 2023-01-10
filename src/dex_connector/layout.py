@@ -15,9 +15,9 @@ from borsh_construct import (
     Bool,
     CStruct,
     Enum,
+    Option,
     TupleStruct,
     Vec,
-    Option,
 )
 
 TUPLE_DATA = "tuple_data"
@@ -65,7 +65,7 @@ REQUEST_SELECTION = ExtEnum(
 )
 PRICE_LIMIT = ExtEnum(
     "Unlimited",
-    "PriceWithImpact" / CStruct("price" / U64, "impact" / U64),
+    "PriceWithImpact" / CStruct("price" / Option(I128), "impact" / I128),
     "MinimumPrice",
     "MinTargetAmount",
     enum_name="PriceLimit",

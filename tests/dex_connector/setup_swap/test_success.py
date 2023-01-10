@@ -32,7 +32,11 @@ def test_success_transaction(
     Then
         - Transaction succeed and returned correct signature
     """
-    call(config=main_dex_config, payer=main_test_wallet, authority=dex_authority)
+    call(
+        config=main_dex_config,
+        payer=main_test_wallet,
+        authority=dex_authority,
+    )
 
 
 def test_check_target_wallet_value_after_setup_swap(

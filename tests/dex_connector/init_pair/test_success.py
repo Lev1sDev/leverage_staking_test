@@ -89,7 +89,7 @@ def test_account_state_data(main_dex_config: DexConfig, main_test_wallet: Keypai
 @pytest.mark.parametrize(
     "name,value",
     [
-        ("single_swap_vol", 100000000000),
+        ("single_swap_vol", 100000000),
         ("slots_to_relax", 1),
     ],
 )
