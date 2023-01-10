@@ -13,8 +13,11 @@ def call(
     config: DexConfig,
     authority: Keypair,
     payer: Keypair,
+    swap_id: int = 1,
     amount: float = 0.2,
-    price_impact: int = 20,
+    impact: int = 20,
+    single_swap_vol: int = None,
+    price: int = None,
     executor: DexConnectorExecutor = None,
 ):
     logger.info("Get spl source wallet by first mint from dex_config")
@@ -29,8 +32,11 @@ def call(
     executor = executor or DexConnectorExecutor()
 
     executor.setup_swap(
+        swap_id=swap_id,
+        single_swap_vol=single_swap_vol,
         amount=amount,
-        price_impact=price_impact,
+        price=price,
+        impact=impact,
         config=config,
         authority=authority.public_key,
         owner=config.mint_owner.public_key,

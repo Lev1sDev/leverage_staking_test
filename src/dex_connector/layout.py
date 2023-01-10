@@ -15,6 +15,7 @@ from borsh_construct import (
     Bool,
     CStruct,
     Enum,
+    Option,
     TupleStruct,
     Vec,
 )
@@ -55,6 +56,20 @@ PYTH_PRICE_SOURCE = ExtEnum(
     "Indirect" / CStruct("a_to_x" / PYTH_PRICE_PARAMS, "b_to_x" / PYTH_PRICE_PARAMS),
     enum_name="PythPriceSource",
 )
+REQUEST_SELECTION = ExtEnum(
+    "First",
+    "Id",
+    "Ids",
+    "All",
+    enum_name="RequestSelection",
+)
+PRICE_LIMIT = ExtEnum(
+    "Unlimited",
+    "PriceWithImpact" / CStruct("price" / Option(I128), "impact" / I128),
+    "MinimumPrice",
+    "MinTargetAmount",
+    enum_name="PriceLimit",
+)
 
 DEX_INSTRUCTIONS_LAYOUT = ExtEnum(
     "InitializePair"
@@ -65,11 +80,14 @@ DEX_INSTRUCTIONS_LAYOUT = ExtEnum(
     "SetSwapConfig" / CStruct("dex_configs" / Vec(DEX_CONFIG)),
     "SetupSwap"
     / CStruct(
+        "id" / U64,
         "amount" / U64,
-        "price_impact" / I128,
+        "single_swap_vol" / Option(U64),
+        "price_limit" / PRICE_LIMIT,
     ),
-    "CancelSwap",
-    "ClaimSwap",
+    "ModifySwap",
+    "CancelSwap" / CStruct("selection" / REQUEST_SELECTION),
+    "ClaimSwap" / CStruct("selection" / REQUEST_SELECTION),
     "MakeSwapProgress",
     enum_name="DexConnectorInstruction",
 )
@@ -85,7 +103,7 @@ DEX_STATE_LAYOUT = CStruct(
     "authority" / U8[32],
     "pyth_price_feeds" / TupleStruct(U8[32], U8[32]),
     "future_padding" / U8[259],
-    "program_version" / U8,
+    "program_version" / U8[10],
     "dexs_len" / U16,
     "dexs"
     / CStruct(
@@ -98,14 +116,22 @@ DEX_STATE_LAYOUT = CStruct(
     )[175],
 )
 
+PRICE_LIMIT_LAYOUT = CStruct(
+    "mode" / U8,
+    "future_padding" / U8[7],
+    "data" / U8[32],
+)
+
 SWAP_REQUEST_LAYOUT = CStruct(
+    "id" / U64,
     "owner" / U8[32],
     "target_wallet" / U8[32],
     "created_at" / U64,  # solana_program::clock::Slot
     "amount_to_swap" / U64,
     "remaining_amount" / U64,
     "swapped_amount" / U64,
-    "price_impact" / I128,
+    "single_swap_vol" / U64,
+    "price_limit" / PRICE_LIMIT_LAYOUT,
 )
 
 SWAP_QUEUE_LAYOUT = CStruct(
@@ -115,7 +141,8 @@ SWAP_QUEUE_LAYOUT = CStruct(
     "start" / U16,
     "end" / U16,
     "future_padding" / U8[40],
-    "data" / SWAP_REQUEST_LAYOUT[91],
+    "data" / SWAP_REQUEST_LAYOUT[67],
+    "future_padding2" / U8[8],
 )
 
 WHIRLPOOL_STATE_LAYOUT = CStruct(
